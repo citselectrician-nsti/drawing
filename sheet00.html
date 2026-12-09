@@ -74,6 +74,64 @@
       .dual-canvas-grid { grid-template-columns: 1fr; }
       .viewport-pane { min-height: 300px; }
     }
+  
+    /* Mobile Responsive Fix: Dynamic Header Offset, Always-Visible Step/Sheet Nav & Single-Step Mobile List */
+    .mobile-nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.4rem 0.65rem;
+      background: var(--accent-soft);
+      border-bottom: 1.5px solid var(--border-color);
+    }
+    .mobile-nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .mobile-nav-btn {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-color);
+      border-radius: 7px;
+      min-height: 38px;
+      padding: 0.25rem 0.6rem;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-decoration: none;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mobile-nav-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .mobile-step-pill {
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0 0.4rem;
+      color: var(--text-primary);
+    }
+    @media (max-width: 920px) {
+      aside.sidebar {
+        position: fixed;
+        top: var(--header-h, 130px) !important;
+        bottom: 0;
+        left: 0;
+        width: 88vw;
+        max-width: 360px;
+        z-index: 40;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.32);
+      }
+      /* In mobile view, show ONLY the active step inside the sidebar list so it doesn't crowd the screen */
+      #stepListContainer .step-item:not(.active) {
+        display: none !important;
+      }
+    }
+
   </style>
 </head>
 <body data-theme="light">
@@ -511,5 +569,59 @@
     if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
     resizeThree(); updateUI(); animate();
   </script>
+<script>
+    // Mobile Header Height Sync + Always-Visible Step & Sheet Navigation
+    (function initMobileNav() {
+      const headerEl = document.querySelector("header.topbar");
+      function syncHeaderHeight() {
+        if (headerEl) {
+          document.documentElement.style.setProperty("--header-h", headerEl.offsetHeight + "px");
+        }
+      }
+      syncHeaderHeight();
+      window.addEventListener("resize", syncHeaderHeight);
+
+      // Auto-collapse sidebar on mobile so canvas + step navigation are immediately visible
+      const sb = document.getElementById("sidebar");
+      if (window.innerWidth <= 920 && sb) {
+        sb.classList.add("collapsed");
+      }
+
+      // Inject Always-Visible Step Prev/Next & Sheet Prev/Next Strip above the stage
+      const stage = document.querySelector("main.stage-container");
+      if (stage) {
+        const strip = document.createElement("div");
+        strip.className = "mobile-nav-strip";
+        strip.innerHTML = `
+          <div class="mobile-nav-group">
+            <button type="button" id="stagePrevStepBtn" class="mobile-nav-btn">◀ Prev Step</button>
+            <span id="stageStepIndicator" class="mobile-step-pill">Step 1 / 6</span>
+            <button type="button" id="stageNextStepBtn" class="mobile-nav-btn">Next Step ▶</button>
+          </div>
+          <div class="mobile-nav-group">
+            <a href="index.html" class="mobile-nav-btn">◀ Home</a>
+            <a href="sheet01.html" class="mobile-nav-btn">S01 ▶</a>
+          </div>
+        `;
+        stage.insertBefore(strip, stage.firstChild);
+
+        document.getElementById("stagePrevStepBtn").onclick = () => document.getElementById("prevStepBtn").click();
+        document.getElementById("stageNextStepBtn").onclick = () => document.getElementById("nextStepBtn").click();
+
+        // Keep indicator synced whenever updateUI runs
+        const origUpdateUI = window.updateUI;
+        if (typeof origUpdateUI === "function") {
+          window.updateUI = function() {
+            origUpdateUI();
+            const ind = document.getElementById("stageStepIndicator");
+            const total = (I18N[state.lang] && I18N[state.lang].steps) ? I18N[state.lang].steps.length : 6;
+            if (ind) ind.textContent = `Step ${state.step + 1} / ${total}`;
+            syncHeaderHeight();
+          };
+          window.updateUI();
+        }
+      }
+    })();
+    </script>
 </body>
 </html>

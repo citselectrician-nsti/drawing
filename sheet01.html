@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>CITS ED | Sheet 01: Circles, Tangents & Ellipse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root { --font-scale: 1; --bg-app: #f1f5f9; --bg-panel: #ffffff; --bg-canvas: #f8fafc; --bg-teleprompter: #0f172a; --text-teleprompter: #f8fafc; --text-primary: #0f172a; --text-secondary: #334155; --border-color: #cbd5e1; --accent: #0369a1; --accent-soft: #e0f2fe; --danger: #dc2626; --success: #15803d; }
+    [data-theme="projector"] { --bg-app: #ffffff; --bg-panel: #ffffff; --bg-canvas: #ffffff; --bg-teleprompter: #000000; --text-teleprompter: #ffff00; --text-primary: #000000; --text-secondary: #000000; --border-color: #000000; --accent: #003566; --accent-soft: #ffea00; --danger: #d90429; --success: #006400; }
+    [data-theme="dark"] { --bg-app: #090d16; --bg-panel: #111827; --bg-canvas: #0b1120; --bg-teleprompter: #020617; --text-teleprompter: #38bdf8; --text-primary: #f8fafc; --text-secondary: #cbd5e1; --border-color: #334155; --accent: #38bdf8; --accent-soft: #1e293b; --danger: #f87171; --success: #4ade80; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: calc(16px * var(--font-scale)); }
+    body { font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Malayalam', sans-serif; background: var(--bg-app); color: var(--text-primary); min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
+    header.topbar { background: var(--bg-panel); border-bottom: 2px solid var(--border-color); padding: 0.5rem 0.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; z-index: 30; }
+    .brand-area { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .brand-badge { background: var(--accent); color: #fff; font-weight: 700; padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.82rem; }
+    [data-theme="dark"] .brand-badge { color: #090d16; }
+    .brand-title { font-weight: 700; font-size: 0.98rem; }
+    .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn-group { display: inline-flex; border: 1.5px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--bg-panel); }
+    button, a.nav-home { font-family: inherit; cursor: pointer; border: none; background: transparent; color: var(--text-primary); font-weight: 600; font-size: 0.84rem; min-height: 40px; min-width: 40px; padding: 0.35rem 0.6rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; text-decoration: none; }
+    button:hover, a.nav-home:hover { background: var(--accent-soft); }
+    button.active { background: var(--accent); color: #ffffff; }
+    [data-theme="dark"] button.active { color: #090d16; }
+    .btn-outline { border: 1.5px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); }
+    .workspace { flex: 1; display: flex; position: relative; min-height: 0; }
+    aside.sidebar { width: 340px; max-width: 90vw; background: var(--bg-panel); border-right: 2px solid var(--border-color); display: flex; flex-direction: column; overflow-y: auto; transition: margin-left 0.25s ease, transform 0.25s ease; z-index: 20; }
+    aside.sidebar.collapsed { margin-left: -340px; }
+    details.accordion { border-bottom: 1.5px solid var(--border-color); }
+    details.accordion summary { list-style: none; padding: 0.72rem 0.85rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 46px; }
+    details.accordion summary::-webkit-details-marker { display: none; }
+    details.accordion[open] summary { background: var(--accent-soft); border-bottom: 1px solid var(--border-color); }
+    .accordion-body { padding: 0.8rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .step-item { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.48rem 0.65rem; line-height: 1.3; }
+    .control-label { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; }
+    input[type="range"] { width: 100%; height: 28px; accent-color: var(--accent); }
+    main.stage-container { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg-canvas); }
+    .view-switcher-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem; padding: 0.45rem 0.75rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); }
+    .dual-canvas-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; min-height: 400px; }
+    .dual-canvas-grid.mode-3d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-3d .pane-2d { display: none; }
+    .dual-canvas-grid.mode-2d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-2d .pane-3d { display: none; }
+    .viewport-pane { border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-canvas); overflow: hidden; display: flex; flex-direction: column; min-height: 350px; }
+    .pane-header { padding: 0.35rem 0.65rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem; font-weight: 700; font-size: 0.84rem; }
+    .pane-tools { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .pane-tools button { min-height: 34px; min-width: 34px; padding: 0.2rem 0.45rem; font-size: 0.78rem; border: 1px solid var(--border-color); border-radius: 6px; }
+    #threeContainer { flex: 1; width: 100%; height: 100%; touch-action: none; }
+    .sheet-scroll-area { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 0.5rem; touch-action: pan-x pan-y pinch-zoom; }
+    #drawingSvg { background: #ffffff; border: 2px solid #000000; transform-origin: center center; transition: transform 0.15s ease-out; max-width: none; }
+    [data-theme="dark"] #drawingSvg { background: #0f172a; border-color: #38bdf8; }
+    .teleprompter-bar { background: var(--bg-teleprompter); color: var(--text-teleprompter); padding: 0.65rem 0.9rem; border-top: 2px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .subtitle-box { flex: 1; min-width: 240px; }
+    .step-badge-live { display: inline-block; background: var(--accent); color: #ffffff; font-weight: 700; font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 4px; margin-bottom: 0.25rem; }
+    [data-theme="dark"] .step-badge-live { color: #090d16; }
+    .teleprompter-text { font-size: 1rem; font-weight: 600; line-height: 1.45; }
+    .narration-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .narration-controls button { background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; }
+    .narration-controls button.active { background: var(--accent); }
+    .quiz-card { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .quiz-opt { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 6px; padding: 0.45rem 0.6rem; }
+    .quiz-opt.correct { background: var(--success); color: #fff; }
+    .quiz-opt.wrong { background: var(--danger); color: #fff; }
+    @media (max-width: 920px) {
+      aside.sidebar { position: fixed; top: 56px; bottom: 0; left: 0; box-shadow: 4px 0 20px rgba(0,0,0,0.25); }
+      aside.sidebar.collapsed { transform: translateX(-105%); margin-left: 0; }
+      .dual-canvas-grid { grid-template-columns: 1fr; }
+      .viewport-pane { min-height: 300px; }
+    }
+  
+    /* Mobile Responsive Fix: Dynamic Header Offset, Always-Visible Step/Sheet Nav & Single-Step Mobile List */
+    .mobile-nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.4rem 0.65rem;
+      background: var(--accent-soft);
+      border-bottom: 1.5px solid var(--border-color);
+    }
+    .mobile-nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .mobile-nav-btn {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-color);
+      border-radius: 7px;
+      min-height: 38px;
+      padding: 0.25rem 0.6rem;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-decoration: none;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mobile-nav-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .mobile-step-pill {
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0 0.4rem;
+      color: var(--text-primary);
+    }
+    @media (max-width: 920px) {
+      aside.sidebar {
+        position: fixed;
+        top: var(--header-h, 130px) !important;
+        bottom: 0;
+        left: 0;
+        width: 88vw;
+        max-width: 360px;
+        z-index: 40;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.32);
+      }
+      /* In mobile view, show ONLY the active step inside the sidebar list so it doesn't crowd the screen */
+      #stepListContainer .step-item:not(.active) {
+        display: none !important;
+      }
+    }
+
+  </style>
+</head>
+<body data-theme="light">
+  <header class="topbar">
+    <div class="brand-area">
+      <a href="index.html" class="nav-home btn-outline">🏠</a>
+      <button id="toggleSidebarBtn" class="btn-outline">☰ <span data-i18n="panelBtn">Panel</span></button>
+      <span class="brand-badge">SHEET 01</span>
+      <span class="brand-title" data-i18n="appTitle">Circles, Tangents & Ellipse</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="btn-group">
+        <button class="lang-btn active" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        <button class="lang-btn" data-lang="ml">മലയാളം</button>
+      </div>
+      <div class="btn-group">
+        <button id="fontDownBtn">A-</button>
+        <button id="fontResetBtn">A</button>
+        <button id="fontUpBtn">A+</button>
+      </div>
+      <div class="btn-group">
+        <button class="theme-btn active" data-theme-val="light" data-i18n="light">Light</button>
+        <button class="theme-btn" data-theme-val="projector" data-i18n="projector">Projector</button>
+        <button class="theme-btn" data-theme-val="dark" data-i18n="dark">Dark</button>
+      </div>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar">
+      <details class="accordion" open>
+        <summary><span data-i18n="accSteps">📐 Step-by-Step Construction</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <div class="btn-group" style="width:100%;">
+            <button id="prevStepBtn" style="flex:1;">⏮ <span data-i18n="prev">Prev</span></button>
+            <button id="autoPlayBtn" style="flex:1;">▶ <span data-i18n="auto">Auto</span></button>
+            <button id="nextStepBtn" style="flex:1;"><span data-i18n="next">Next</span> ⏭</button>
+          </div>
+          <div id="stepListContainer" style="display:flex; flex-direction:column; gap:0.4rem;"></div>
+        </div>
+      </details>
+      <details class="accordion" open>
+        <summary><span data-i18n="accInteractive">🎛️ 3D Model & Geometry Sliders</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <div class="btn-group" style="width:100%;">
+            <button id="modePulleyBtn" class="active" style="flex:1;" data-i18n="modePulley">3D Belt & Pulleys</button>
+            <button id="modeConeBtn" style="flex:1;" data-i18n="modeCone">3D Cone → Ellipse</button>
+          </div>
+          <div>
+            <div class="control-label"><span data-i18n="majorAxisLabel">Ellipse Major Axis (AB):</span><span id="majorValText">160 mm</span></div>
+            <input type="range" id="majorSlider" min="120" max="200" value="160" />
+          </div>
+          <div>
+            <div class="control-label"><span data-i18n="minorAxisLabel">Ellipse Minor Axis (CD):</span><span id="minorValText">90 mm</span></div>
+            <input type="range" id="minorSlider" min="60" max="120" value="90" />
+          </div>
+        </div>
+      </details>
+      <details class="accordion">
+        <summary><span data-i18n="accQuiz">🎯 Classroom Quiz (Roll No. 1–21)</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <button id="pickRollBtn" class="btn-outline" style="width:100%; background:var(--accent-soft);">🎲 <span data-i18n="pickTrainee">Pick Random Trainee (1–21)</span></button>
+          <div id="rollDisplay" style="font-weight:700; text-align:center; padding:0.4rem; border:1.5px dashed var(--accent); border-radius:8px;">Roll No. 1–21</div>
+          <div id="quizContainer" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        </div>
+      </details>
+    </aside>
+    <main class="stage-container">
+      <div class="view-switcher-bar">
+        <div class="btn-group">
+          <button class="layout-btn active" data-layout="split" data-i18n="viewSplit">Split (3D + 2D)</button>
+          <button class="layout-btn" data-layout="3d" data-i18n="view3D">3D Only</button>
+          <button class="layout-btn" data-layout="2d" data-i18n="view2D">2D Sheet Only</button>
+        </div>
+        <div class="pane-tools">
+          <button id="camIsoBtn">Isometric</button>
+          <button id="camFrontBtn">Front</button>
+          <button id="camTopBtn">Top</button>
+          <button id="camResetBtn">↺</button>
+        </div>
+      </div>
+      <div id="dualCanvasGrid" class="dual-canvas-grid">
+        <section class="viewport-pane pane-3d">
+          <div class="pane-header"><span data-i18n="pane3dTitle">🧊 3D Practical Application (Pulleys & Cone Section)</span><div class="pane-tools"><button id="zoom3dInBtn">+</button><button id="zoom3dOutBtn">−</button></div></div>
+          <div id="threeContainer"></div>
+        </section>
+        <section class="viewport-pane pane-2d">
+          <div class="pane-header"><span data-i18n="pane2dTitle">📄 2D Compass Construction Sheet</span><div class="pane-tools"><button id="zoom2dOutBtn">−</button><span id="zoom2dLabel" style="padding:0 0.35rem; align-self:center; font-size:0.78rem;">100%</span><button id="zoom2dInBtn">+</button><button id="zoom2dFitBtn">Fit</button></div></div>
+          <div class="sheet-scroll-area">
+            <svg id="drawingSvg" width="640" height="460" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="620" height="440" fill="none" stroke="currentColor" stroke-width="2.5" />
+              <rect x="16" y="16" width="608" height="428" fill="none" stroke="currentColor" stroke-width="1" />
+              <g id="svgTangentsGroup"></g>
+              <g id="svgEllipseGroup"></g>
+              <g transform="translate(342, 368)">
+                <rect x="0" y="0" width="282" height="76" fill="var(--bg-panel, #ffffff)" stroke="currentColor" stroke-width="1.8" />
+                <line x1="0" y1="25" x2="282" y2="25" stroke="currentColor" stroke-width="1.2" />
+                <line x1="0" y1="50" x2="282" y2="50" stroke="currentColor" stroke-width="1.2" />
+                <text x="8" y="17" fill="currentColor" font-weight="bold" font-size="11">CITS ELECTRICIAN • SHEET 01</text>
+                <text x="8" y="42" fill="currentColor" font-weight="bold" font-size="9.5">CIRCLES, TANGENTS & ELLIPSE</text>
+                <text x="8" y="67" fill="#0369a1" font-weight="bold" font-size="9.5">CONCENTRIC CIRCLE & BELT TANGENTS</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </div>
+      <footer class="teleprompter-bar">
+        <div class="subtitle-box"><span id="liveStepBadge" class="step-badge-live">STEP 1 / 6</span><div id="teleprompterText" class="teleprompter-text"></div></div>
+        <div class="narration-controls"><button id="narratePlayBtn" class="active">🔊 <span data-i18n="narrateBtn">Narrate</span></button><button id="narrateStopBtn">⏹ <span data-i18n="stopBtn">Stop</span></button><button id="speechRateBtn">1.0x</button></div>
+      </footer>
+    </main>
+  </div>
+  <script>
+    const I18N = {
+      en: { panelBtn: "Panel", appTitle: "Circles, Tangents & Ellipse", light: "Light", projector: "Projector", dark: "Dark", accSteps: "📐 Step-by-Step Construction", prev: "Prev", auto: "Auto", next: "Next", accInteractive: "🎛️ 3D Model & Geometry Sliders", modePulley: "3D Belt & Pulleys", modeCone: "3D Cone → Ellipse", majorAxisLabel: "Ellipse Major Axis (AB):", minorAxisLabel: "Ellipse Minor Axis (CD):", accQuiz: "🎯 Classroom Quiz (Roll No. 1–21)", pickTrainee: "Pick Random Trainee (1–21)", viewSplit: "Split (3D + 2D)", view3D: "3D Only", view2D: "2D Sheet Only", pane3dTitle: "🧊 3D Practical Application (Pulleys & Cone Section)", pane2dTitle: "📄 2D Compass Construction Sheet", narrateBtn: "Narrate", stopBtn: "Stop",
+        steps: [
+          { title: "Step 1: Two Unequal Circles & Centerline", text: "Draw the centerline O1-O2 between two pulleys of radii R1 (45 mm) and R2 (25 mm). A tangent touches a circle at exactly one point at 90° to the radius." },
+          { title: "Step 2: External Belt Tangent (R1 - R2)", text: "External Tangent: Draw a construction circle of radius (R1 - R2) around O1. Bisect O1-O2 to find the point of tangency T1, then draw parallel external tangents like an open belt drive." },
+          { title: "Step 3: Internal Cross-Belt Tangent (R1 + R2)", text: "Internal Tangent: Draw a construction circle of radius (R1 + R2) around O1. Internal tangents cross between the two circles—just like a crossed belt drive!" },
+          { title: "Step 4: Ellipse Major & Minor Circles", text: "Concentric Circle Method: Draw two circles with diameters equal to Major Axis (AB) and Minor Axis (CD), then divide them into 12 equal 30° radial sectors." },
+          { title: "Step 5: Project Vertical & Horizontal Intersections", text: "Where each radial line cuts the outer circle, drop a vertical line. Where it cuts the inner circle, draw a horizontal line. Their intersection gives an exact point on the Ellipse!" },
+          { title: "Step 6: Smooth Ellipse Curve & 3D Cone Section", text: "Join all 12 plotted points smoothly using a French curve. Switch the 3D view to '3D Cone → Ellipse' to see how an inclined cut through a cone creates this exact ellipse!" }
+        ],
+        quiz: [
+          { q: "To construct an External Tangent to two circles of radii R1 and R2, what is the radius of the auxiliary construction circle?", opts: ["R1 + R2", "R1 - R2", "R1 × R2"], ans: 1 },
+          { q: "What is the angle between a tangent line and the radius at the point of contact?", opts: ["45°", "60°", "90° (Perpendicular)"], ans: 2 },
+          { q: "When an inclined cutting plane cuts all generators of a right circular cone, which curve is formed?", opts: ["Ellipse", "Parabola", "Hyperbola"], ans: 0 }
+        ]
+      },
+      hi: { panelBtn: "पैनल", appTitle: "वृत्त, स्पर्श रेखाएं और दीर्घवृत्त", light: "लाइट", projector: "प्रोजेक्टर", dark: "डार्क", accSteps: "📐 स्टेप-बाय-स्टेप निर्माण", prev: "पीछे", auto: "ऑटो", next: "आगे", accInteractive: "🎛️ 3D मॉडल और स्लाइडर", modePulley: "3D बेल्ट और पुली", modeCone: "3D शंकु → दीर्घवृत्त", majorAxisLabel: "दीर्घवृत्त मेजर एक्सिस (AB):", minorAxisLabel: "दीर्घवृत्त माइनर एक्सिस (CD):", accQuiz: "🎯 क्लासरूम क्विज़ (रोल नं. 1–21)", pickTrainee: "रैंडम ट्रेनी चुनें (1–21)", viewSplit: "स्प्लिट (3D + 2D)", view3D: "केवल 3D", view2D: "केवल 2D शीट", pane3dTitle: "🧊 3D व्यावहारिक उदाहरण (पुली बेल्ट और शंकु)", pane2dTitle: "📄 2D कंपास निर्माण शीट", narrateBtn: "आवाज़ सुनें", stopBtn: "रोकें",
+        steps: [
+          { title: "स्टेप 1: दो असमान वृत्त और सेंटरलाइन", text: "R1 (45 mm) और R2 (25 mm) रेडियस वाले दो सर्कल के बीच सेंटरलाइन O1-O2 खींचें। Tangent लाइन सर्कल के रेडियस से 90 डिग्री पर टच करती है।" },
+          { title: "स्टेप 2: बाहरी स्पर्श रेखा (External Tangent: R1 - R2)", text: "External Tangent: O1 सेंटर से (R1 - R2) रेडियस का छोटा सर्कल बनाएं। इससे ओपन बेल्ट ड्राइव जैसी बाहरी Tangent लाइन बनती है।" },
+          { title: "स्टेप 3: आंतरिक क्रॉस स्पर्श रेखा (Internal Tangent: R1 + R2)", text: "Internal Tangent: O1 सेंटर से (R1 + R2) रेडियस का बड़ा सर्कल बनाएं। ये Tangent लाइन दोनों सर्कल के बीच से क्रॉस होती हैं, जैसे क्रॉस-बेल्ट ड्राइव।" },
+          { title: "स्टेप 4: दीर्घवृत्त (Ellipse) के दो संकेंद्रित वृत्त", text: "Concentric Circle Method: Major Axis (AB) और Minor Axis (CD) के दो सर्कल बनाएं और उन्हें 30 डिग्री के 12 बराबर हिस्सों में बांटें।" },
+          { title: "स्टेप 5: लंबवत और क्षैतिज रेखाओं का कटान बिंदु", text: "बाहर वाले सर्कल के पॉइंट से नीचे Vertical लाइन और अंदर वाले सर्कल से Horizontal लाइन खींचें। दोनों जहाँ मिलें, वही Ellipse का पॉइंट है।" },
+          { title: "स्टेप 6: स्मूथ दीर्घवृत्त वक्र और 3D शंकु (Cone Section)", text: "French Curve से सभी 12 पॉइंट को स्मूथ जोड़ दें। 3D व्यू में '3D Cone → Ellipse' दबाकर देखें कि कोन को तिरछा काटने पर Ellipse कैसे बनता है।" }
+        ],
+        quiz: [
+          { q: "R1 और R2 त्रिज्या वाले दो वृत्तों पर External Tangent खींचने के लिए सहायक वृत्त की त्रिज्या क्या होती है?", opts: ["R1 + R2", "R1 - R2", "R1 × R2"], ans: 1 },
+          { q: "स्पर्श बिंदु पर स्पर्श रेखा (Tangent) और त्रिज्या (Radius) के बीच कितना कोण होता है?", opts: ["45°", "60°", "90° (लंबवत)"], ans: 2 },
+          { q: "जब कोई तिरछा कटिंग प्लेन शंकु (Cone) की सभी जनरेटर रेखाओं को काटता है, तो कौन सा वक्र बनता है?", opts: ["दीर्घवृत्त (Ellipse)", "परवलय (Parabola)", "अतिपरवलय (Hyperbola)"], ans: 0 }
+        ]
+      },
+      ml: { panelBtn: "പാനൽ", appTitle: "വൃത്തങ്ങൾ, ടാൻജെന്റുകൾ & എലിപ്സ്", light: "ലൈറ്റ്", projector: "പ്രൊജക്ടർ", dark: "ഡാർക്ക്", accSteps: "📐 ഘട്ടം ഘട്ടമായുള്ള നിർമ്മാണം", prev: "പിന്നിലേക്ക്", auto: "ഓട്ടോ", next: "അടുത്തത്", accInteractive: "🎛️ 3D മോഡലും സ്ലൈഡറുകളും", modePulley: "3D ബെൽറ്റ് & പുള്ളി", modeCone: "3D കോൺ → എലിപ്സ്", majorAxisLabel: "എലിപ്സ് മേജർ ആക്സിസ് (AB):", minorAxisLabel: "എലിപ്സ് മൈനർ ആക്സിസ് (CD):", accQuiz: "🎯 ക്ലാസ് റൂം ക്വിസ് (റോൾ നമ്പർ 1–21)", pickTrainee: "ട്രെയിനിയെ തിരഞ്ഞെടുക്കുക (1–21)", viewSplit: "സ്പ്ലിറ്റ് (3D + 2D)", view3D: "3D മാത്രം", view2D: "2D ഷീറ്റ് മാത്രം", pane3dTitle: "🧊 3D പ്രായോഗിക ഉദാഹരണം (പുള്ളി & കോൺ)", pane2dTitle: "📄 2D കോമ്പസ് നിർമ്മാണ ഷീറ്റ്", narrateBtn: "ശബ്ദം കേൾക്കുക", stopBtn: "നിർത്തുക",
+        steps: [
+          { title: "ഘട്ടം 1: രണ്ട് വ്യത്യസ്ത വൃത്തങ്ങളും സെന്റർ ലൈനും", text: "R1 (45 mm), R2 (25 mm) റേഡിയസുള്ള രണ്ട് സർക്കിളുകൾക്കിടയിൽ O1-O2 സെന്റർ ലൈൻ വരയ്ക്കുക. Tangent ലൈൻ എപ്പോഴും റേഡിയസിന് 90 ഡിഗ്രിയിൽ ആയിരിക്കും." },
+          { title: "ഘട്ടം 2: എക്സ്റ്റേണൽ ബെൽറ്റ് ടാൻജെന്റ് (R1 - R2)", text: "External Tangent: O1 സെന്ററിൽ നിന്ന് (R1 - R2) റേഡിയസിൽ ഒരു സർക്കിൾ വരയ്ക്കുക. ഓപ്പൺ ബെൽറ്റ് ഡ്രൈവ് പോലെ പുറത്തുകൂടിയുള്ള Tangent വരയ്ക്കാം." },
+          { title: "ഘട്ടം 3: ഇന്റേണൽ ക്രോസ് ടാൻജെന്റ് (R1 + R2)", text: "Internal Tangent: O1 സെന്ററിൽ നിന്ന് (R1 + R2) റേഡിയസിൽ സർക്കിൾ വരയ്ക്കുക. ക്രോസ് ബെൽറ്റ് ഡ്രൈവ് പോലെ രണ്ട് സർക്കിളുകൾക്കിടയിലൂടെ Tangent കടന്നുപോകും." },
+          { title: "ഘട്ടം 4: എലിപ്സിനുള്ള രണ്ട് ഏകകേന്ദ്ര വൃത്തങ്ങൾ", text: "Concentric Circle Method: Major Axis (AB), Minor Axis (CD) അളവിൽ രണ്ട് സർക്കിളുകൾ വരച്ച് 30 ഡിഗ്രി വീതമുള്ള 12 ഭാഗങ്ങളാക്കുക." },
+          { title: "ഘട്ടം 5: ലംബവും തിരശ്ചീനവുമായ വരകൾ കൂട്ടിമുട്ടിക്കുക", text: "പുറത്തെ സർക്കിളിൽ നിന്ന് താഴേക്ക് Vertical ലൈനും അകത്തെ സർക്കിളിൽ നിന്ന് Horizontal ലൈനും വരയ്ക്കുക. ഇവ കൂട്ടിമുട്ടുന്നതാണ് Ellipse പോയിന്റ്." },
+          { title: "ഘട്ടം 6: എലിപ്സ് വക്രവും 3D കോൺ സെക്ഷനും", text: "French Curve ഉപയോഗിച്ച് 12 പോയിന്റുകളും യോജിപ്പിക്കുക. 3D-യിൽ '3D Cone → Ellipse' നോക്കിയാൽ കോൺ ചെരിച്ചു മുറിക്കുമ്പോൾ Ellipse കിട്ടുന്നത് കാണാം." }
+        ],
+        quiz: [
+          { q: "R1, R2 ആരമുള്ള രണ്ട് വൃത്തങ്ങൾക്ക് External Tangent വരയ്ക്കാൻ ഉപയോഗിക്കുന്ന സഹായ വൃത്തത്തിന്റെ ആരം എത്ര?", opts: ["R1 + R2", "R1 - R2", "R1 × R2"], ans: 1 },
+          { q: "സ്പർശബിന്ദുവിൽ ടാൻജെന്റും ആരവും (Radius) തമ്മിലുള്ള കോൺ എത്രയാണ്?", opts: ["45°", "60°", "90° (ലംബം)"], ans: 2 },
+          { q: "ഒരു വൃത്തസ്തൂപികയെ (Cone) ചെരിച്ചു മുറിക്കുമ്പോൾ ലഭിക്കുന്ന ജ്യാമിതീയ രൂപം ഏതാണ്?", opts: ["എലിപ്സ് (Ellipse)", "പരാബോള (Parabola)", "ഹൈപ്പർബോള (Hyperbola)"], ans: 0 }
+        ]
+      }
+    };
+    const state = { lang: "en", theme: "light", fontScale: 1, step: 0, model3d: "pulley", majorAxis: 160, minorAxis: 90, zoom2d: 1, autoPlayTimer: null, speechRate: 1.0 };
+    const container = document.getElementById("threeContainer");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(0, 3.8, 8.2);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+    const dLight = new THREE.DirectionalLight(0xffffff, 0.7);
+    dLight.position.set(5, 8, 7);
+    scene.add(dLight);
+    const pulleyGroup = new THREE.Group();
+    scene.add(pulleyGroup);
+    const wheel1 = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.45, 36), new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.35 }));
+    wheel1.rotation.x = Math.PI / 2; wheel1.position.set(-1.7, 0, 0); pulleyGroup.add(wheel1);
+    const wheel2 = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.45, 36), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.35 }));
+    wheel2.rotation.x = Math.PI / 2; wheel2.position.set(1.9, 0, 0); pulleyGroup.add(wheel2);
+    const extLines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1.5, 1.38, 0.25), new THREE.Vector3(1.95, 0.79, 0.25), new THREE.Vector3(-1.5, -1.38, 0.25), new THREE.Vector3(1.95, -0.79, 0.25)]), new THREE.LineBasicMaterial({ color: 0xdc2626 }));
+    pulleyGroup.add(extLines);
+    const intLines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1.1, 1.25, -0.25), new THREE.Vector3(1.6, -0.73, -0.25), new THREE.Vector3(-1.1, -1.25, -0.25), new THREE.Vector3(1.6, 0.73, -0.25)]), new THREE.LineBasicMaterial({ color: 0xd97706 }));
+    pulleyGroup.add(intLines);
+    const coneGroup = new THREE.Group(); coneGroup.visible = false; scene.add(coneGroup);
+    coneGroup.add(new THREE.Mesh(new THREE.ConeGeometry(1.7, 3.6, 40, 1, true), new THREE.MeshPhongMaterial({ color: 0x0284c7, transparent: true, opacity: 0.35, side: THREE.DoubleSide })));
+    const cutPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 3.2), new THREE.MeshPhongMaterial({ color: 0xdc2626, transparent: true, opacity: 0.25, side: THREE.DoubleSide }));
+    cutPlane.rotation.x = -Math.PI / 2.6; cutPlane.position.y = -0.1; coneGroup.add(cutPlane);
+    const ePts = new THREE.EllipseCurve(0, 0, 1.25, 0.85, 0, 2 * Math.PI, false, 0).getPoints(64).map((p) => new THREE.Vector3(p.x, p.y, 0.02));
+    cutPlane.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ePts), new THREE.LineBasicMaterial({ color: 0xdc2626 })));
+    function resizeThree() { const w = container.clientWidth || 400, h = container.clientHeight || 340; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
+    window.addEventListener("resize", resizeThree);
+    function animate() { requestAnimationFrame(animate); wheel1.rotation.y += 0.012; wheel2.rotation.y += 0.021; controls.update(); renderer.render(scene, camera); }
+    function render2DSheet() {
+      const strokeMain = state.theme === "dark" ? "#f8fafc" : "#000000", sw = state.theme === "projector" ? 3 : 2;
+      const tg = document.getElementById("svgTangentsGroup");
+      let tHtml = `<line x1="35" y1="215" x2="295" y2="215" stroke="#dc2626" stroke-width="1" stroke-dasharray="6,3,2,3" /><circle cx="95" cy="215" r="52" fill="none" stroke="${strokeMain}" stroke-width="${sw}" /><circle cx="245" cy="215" r="28" fill="none" stroke="${strokeMain}" stroke-width="${sw}" /><text x="82" y="285" fill="${strokeMain}" font-size="11" font-weight="bold">R1 = 45</text><text x="230" y="260" fill="${strokeMain}" font-size="11" font-weight="bold">R2 = 25</text>`;
+      if (state.step >= 1) tHtml += `<circle cx="95" cy="215" r="24" fill="none" stroke="#0369a1" stroke-width="1.2" stroke-dasharray="4,3" /><line x1="87" y1="164" x2="241" y2="187" stroke="#dc2626" stroke-width="2.4" /><line x1="87" y1="266" x2="241" y2="243" stroke="#dc2626" stroke-width="2.4" /><text x="115" y="155" fill="#dc2626" font-size="11" font-weight="bold">External Tangent (R1 - R2)</text>`;
+      if (state.step >= 2) tHtml += `<circle cx="95" cy="215" r="80" fill="none" stroke="#15803d" stroke-width="1.2" stroke-dasharray="4,3" /><line x1="122" y1="171" x2="230" y2="239" stroke="#d97706" stroke-width="2.2" /><line x1="122" y1="259" x2="230" y2="191" stroke="#d97706" stroke-width="2.2" /><text x="108" y="318" fill="#d97706" font-size="11" font-weight="bold">Internal Tangent (R1 + R2)</text>`;
+      tg.innerHTML = tHtml;
+      const eg = document.getElementById("svgEllipseGroup"), cx = 465, cy = 195, a = state.majorAxis * 0.72, b = state.minorAxis * 0.72;
+      let eHtml = `<line x1="${cx - a - 15}" y1="${cy}" x2="${cx + a + 15}" y2="${cy}" stroke="#dc2626" stroke-width="1" stroke-dasharray="6,3,2,3" /><line x1="${cx}" y1="${cy - a - 15}" x2="${cx}" y2="${cy + a + 15}" stroke="#dc2626" stroke-width="1" stroke-dasharray="6,3,2,3" />`;
+      if (state.step >= 3) eHtml += `<circle cx="${cx}" cy="${cy}" r="${a}" fill="none" stroke="#0369a1" stroke-width="1.4" stroke-dasharray="5,3" /><circle cx="${cx}" cy="${cy}" r="${b}" fill="none" stroke="#15803d" stroke-width="1.4" stroke-dasharray="5,3" /><text x="${cx - a - 12}" y="${cy - 5}" fill="${strokeMain}" font-weight="bold" font-size="11">A</text><text x="${cx + a + 4}" y="${cy - 5}" fill="${strokeMain}" font-weight="bold" font-size="11">B</text><text x="${cx + 4}" y="${cy - b - 4}" fill="${strokeMain}" font-weight="bold" font-size="11">C</text><text x="${cx + 4}" y="${cy + b + 12}" fill="${strokeMain}" font-weight="bold" font-size="11">D</text>`;
+      if (state.step >= 4) { for (let i = 0; i < 12; i++) { const ang = (i * 30 * Math.PI) / 180, xOut = cx + a * Math.cos(ang), yOut = cy - a * Math.sin(ang), xIn = cx + b * Math.cos(ang), yIn = cy - b * Math.sin(ang); eHtml += `<line x1="${cx}" y1="${cy}" x2="${xOut}" y2="${yOut}" stroke="#94a3b8" stroke-width="0.9" /><line x1="${xOut}" y1="${yOut}" x2="${xOut}" y2="${yIn}" stroke="#0369a1" stroke-width="1" /><line x1="${xIn}" y1="${yIn}" x2="${xOut}" y2="${yIn}" stroke="#15803d" stroke-width="1" /><circle cx="${xOut}" cy="${yIn}" r="3" fill="#dc2626" />`; } }
+      if (state.step >= 5) eHtml += `<ellipse cx="${cx}" cy="${cy}" rx="${a}" ry="${b}" fill="rgba(220,38,38,0.1)" stroke="#dc2626" stroke-width="${sw + 0.6}" />`;
+      eg.innerHTML = eHtml;
+    }
+    function speakCurrentStep() { if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); const utter = new SpeechSynthesisUtterance(I18N[state.lang].steps[state.step].text); utter.lang = { en: "en-IN", hi: "hi-IN", ml: "ml-IN" }[state.lang] || "en-IN"; utter.rate = state.speechRate; const matched = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(state.lang)); if (matched) utter.voice = matched; window.speechSynthesis.speak(utter); }
+    function updateUI() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+      const stepList = document.getElementById("stepListContainer"); stepList.innerHTML = "";
+      dict.steps.forEach((st, idx) => { const b = document.createElement("button"); b.className = "step-item" + (idx === state.step ? " active" : ""); b.textContent = st.title; b.onclick = () => { state.step = idx; updateUI(); speakCurrentStep(); }; stepList.appendChild(b); });
+      document.getElementById("liveStepBadge").textContent = `STEP ${state.step + 1} / ${dict.steps.length}`;
+      document.getElementById("teleprompterText").textContent = dict.steps[state.step].text;
+      const qContainer = document.getElementById("quizContainer"); qContainer.innerHTML = "";
+      dict.quiz.forEach((item, qIdx) => { const card = document.createElement("div"); card.className = "quiz-card"; card.innerHTML = `<div style="font-weight:700; font-size:0.85rem;">Q${qIdx + 1}. ${item.q}</div>`; item.opts.forEach((opt, oIdx) => { const ob = document.createElement("button"); ob.className = "quiz-opt"; ob.textContent = opt; ob.onclick = () => ob.classList.add(oIdx === item.ans ? "correct" : "wrong"); card.appendChild(ob); }); qContainer.appendChild(card); });
+      pulleyGroup.visible = state.model3d === "pulley"; coneGroup.visible = state.model3d === "cone"; extLines.visible = state.step >= 1; intLines.visible = state.step >= 2; render2DSheet();
+    }
+    document.getElementById("toggleSidebarBtn").onclick = () => { document.getElementById("sidebar").classList.toggle("collapsed"); setTimeout(resizeThree, 260); };
+    document.querySelectorAll(".lang-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".lang-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.lang = b.dataset.lang; updateUI(); speakCurrentStep(); }; });
+    document.querySelectorAll(".theme-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".theme-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.theme = b.dataset.themeVal; document.body.setAttribute("data-theme", state.theme); render2DSheet(); }; });
+    document.getElementById("fontDownBtn").onclick = () => { state.fontScale = Math.max(0.85, +(state.fontScale - 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.getElementById("fontResetBtn").onclick = () => { state.fontScale = 1; document.documentElement.style.setProperty("--font-scale", 1); };
+    document.getElementById("fontUpBtn").onclick = () => { state.fontScale = Math.min(1.5, +(state.fontScale + 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.querySelectorAll(".layout-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".layout-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); const g = document.getElementById("dualCanvasGrid"); g.className = "dual-canvas-grid"; if (b.dataset.layout === "3d") g.classList.add("mode-3d"); if (b.dataset.layout === "2d") g.classList.add("mode-2d"); setTimeout(resizeThree, 50); }; });
+    document.getElementById("prevStepBtn").onclick = () => { state.step = (state.step + 5) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("nextStepBtn").onclick = () => { state.step = (state.step + 1) % 6; state.model3d = state.step >= 3 ? "cone" : "pulley"; document.getElementById("modePulleyBtn").classList.toggle("active", state.model3d === "pulley"); document.getElementById("modeConeBtn").classList.toggle("active", state.model3d === "cone"); updateUI(); speakCurrentStep(); };
+    document.getElementById("autoPlayBtn").onclick = (e) => { if (state.autoPlayTimer) { clearInterval(state.autoPlayTimer); state.autoPlayTimer = null; e.currentTarget.classList.remove("active"); } else { e.currentTarget.classList.add("active"); speakCurrentStep(); state.autoPlayTimer = setInterval(() => document.getElementById("nextStepBtn").click(), 5500); } };
+    document.getElementById("modePulleyBtn").onclick = () => { state.model3d = "pulley"; document.getElementById("modePulleyBtn").classList.add("active"); document.getElementById("modeConeBtn").classList.remove("active"); updateUI(); };
+    document.getElementById("modeConeBtn").onclick = () => { state.model3d = "cone"; document.getElementById("modeConeBtn").classList.add("active"); document.getElementById("modePulleyBtn").classList.remove("active"); updateUI(); };
+    document.getElementById("majorSlider").oninput = (e) => { state.majorAxis = Number(e.target.value); document.getElementById("majorValText").textContent = `${state.majorAxis} mm`; render2DSheet(); };
+    document.getElementById("minorSlider").oninput = (e) => { state.minorAxis = Number(e.target.value); document.getElementById("minorValText").textContent = `${state.minorAxis} mm`; render2DSheet(); };
+    document.getElementById("camIsoBtn").onclick = () => { camera.position.set(4.5, 4.2, 6.8); controls.update(); };
+    document.getElementById("camFrontBtn").onclick = () => { camera.position.set(0, 0, 8.5); controls.update(); };
+    document.getElementById("camTopBtn").onclick = () => { camera.position.set(0, 8.5, 0.2); controls.update(); };
+    document.getElementById("camResetBtn").onclick = () => { camera.position.set(0, 3.8, 8.2); controls.update(); };
+    document.getElementById("zoom3dInBtn").onclick = () => { camera.position.multiplyScalar(0.85); controls.update(); };
+    document.getElementById("zoom3dOutBtn").onclick = () => { camera.position.multiplyScalar(1.15); controls.update(); };
+    const svgEl = document.getElementById("drawingSvg");
+    function apply2DZoom() { svgEl.style.transform = `scale(${state.zoom2d})`; document.getElementById("zoom2dLabel").textContent = `${Math.round(state.zoom2d * 100)}%`; }
+    document.getElementById("zoom2dInBtn").onclick = () => { state.zoom2d = Math.min(3, +(state.zoom2d + 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dOutBtn").onclick = () => { state.zoom2d = Math.max(0.5, +(state.zoom2d - 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dFitBtn").onclick = () => { state.zoom2d = 1; apply2DZoom(); };
+    document.getElementById("narratePlayBtn").onclick = speakCurrentStep;
+    document.getElementById("narrateStopBtn").onclick = () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
+    document.getElementById("speechRateBtn").onclick = (e) => { const rates = [0.8, 1.0, 1.2]; state.speechRate = rates[(rates.indexOf(state.speechRate) + 1) % rates.length]; e.target.textContent = `${state.speechRate.toFixed(1)}x`; };
+    document.getElementById("pickRollBtn").onclick = () => { const roll = Math.floor(Math.random() * 21) + 1; document.getElementById("rollDisplay").textContent = `🎓 Roll No. #${roll}`; };
+    resizeThree(); updateUI(); animate();
+  </script>
+<script>
+    // Mobile Header Height Sync + Always-Visible Step & Sheet Navigation
+    (function initMobileNav() {
+      const headerEl = document.querySelector("header.topbar");
+      function syncHeaderHeight() {
+        if (headerEl) {
+          document.documentElement.style.setProperty("--header-h", headerEl.offsetHeight + "px");
+        }
+      }
+      syncHeaderHeight();
+      window.addEventListener("resize", syncHeaderHeight);
+
+      // Auto-collapse sidebar on mobile so canvas + step navigation are immediately visible
+      const sb = document.getElementById("sidebar");
+      if (window.innerWidth <= 920 && sb) {
+        sb.classList.add("collapsed");
+      }
+
+      // Inject Always-Visible Step Prev/Next & Sheet Prev/Next Strip above the stage
+      const stage = document.querySelector("main.stage-container");
+      if (stage) {
+        const strip = document.createElement("div");
+        strip.className = "mobile-nav-strip";
+        strip.innerHTML = `
+          <div class="mobile-nav-group">
+            <button type="button" id="stagePrevStepBtn" class="mobile-nav-btn">◀ Prev Step</button>
+            <span id="stageStepIndicator" class="mobile-step-pill">Step 1 / 6</span>
+            <button type="button" id="stageNextStepBtn" class="mobile-nav-btn">Next Step ▶</button>
+          </div>
+          <div class="mobile-nav-group">
+            <a href="sheet00.html" class="mobile-nav-btn">◀ S00</a>
+            <a href="sheet02.html" class="mobile-nav-btn">S02 ▶</a>
+          </div>
+        `;
+        stage.insertBefore(strip, stage.firstChild);
+
+        document.getElementById("stagePrevStepBtn").onclick = () => document.getElementById("prevStepBtn").click();
+        document.getElementById("stageNextStepBtn").onclick = () => document.getElementById("nextStepBtn").click();
+
+        // Keep indicator synced whenever updateUI runs
+        const origUpdateUI = window.updateUI;
+        if (typeof origUpdateUI === "function") {
+          window.updateUI = function() {
+            origUpdateUI();
+            const ind = document.getElementById("stageStepIndicator");
+            const total = (I18N[state.lang] && I18N[state.lang].steps) ? I18N[state.lang].steps.length : 6;
+            if (ind) ind.textContent = `Step ${state.step + 1} / ${total}`;
+            syncHeaderHeight();
+          };
+          window.updateUI();
+        }
+      }
+    })();
+    </script>
+</body>
+</html>
