@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>CITS ED | SHEET 05: Projections of Solids & Missing Views</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root { --font-scale: 1; --bg-app: #f1f5f9; --bg-panel: #ffffff; --bg-canvas: #f8fafc; --bg-teleprompter: #0f172a; --text-teleprompter: #f8fafc; --text-primary: #0f172a; --text-secondary: #334155; --border-color: #cbd5e1; --accent: #0369a1; --accent-soft: #e0f2fe; --danger: #dc2626; --success: #15803d; }
+    [data-theme="projector"] { --bg-app: #ffffff; --bg-panel: #ffffff; --bg-canvas: #ffffff; --bg-teleprompter: #000000; --text-teleprompter: #ffff00; --text-primary: #000000; --text-secondary: #000000; --border-color: #000000; --accent: #003566; --accent-soft: #ffea00; --danger: #d90429; --success: #006400; }
+    [data-theme="dark"] { --bg-app: #090d16; --bg-panel: #111827; --bg-canvas: #0b1120; --bg-teleprompter: #020617; --text-teleprompter: #38bdf8; --text-primary: #f8fafc; --text-secondary: #cbd5e1; --border-color: #334155; --accent: #38bdf8; --accent-soft: #1e293b; --danger: #f87171; --success: #4ade80; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: calc(16px * var(--font-scale)); }
+    body { font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Malayalam', sans-serif; background: var(--bg-app); color: var(--text-primary); min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
+    header.topbar { background: var(--bg-panel); border-bottom: 2px solid var(--border-color); padding: 0.5rem 0.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; z-index: 30; }
+    .brand-area { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .brand-badge { background: var(--accent); color: #fff; font-weight: 700; padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.82rem; }
+    [data-theme="dark"] .brand-badge { color: #090d16; }
+    .brand-title { font-weight: 700; font-size: 0.96rem; }
+    .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn-group { display: inline-flex; border: 1.5px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--bg-panel); }
+    button, a.nav-home { font-family: inherit; cursor: pointer; border: none; background: transparent; color: var(--text-primary); font-weight: 600; font-size: 0.84rem; min-height: 40px; min-width: 40px; padding: 0.35rem 0.6rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; text-decoration: none; }
+    button:hover, a.nav-home:hover { background: var(--accent-soft); }
+    button.active { background: var(--accent); color: #ffffff; }
+    [data-theme="dark"] button.active { color: #090d16; }
+    .btn-outline { border: 1.5px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); }
+    .workspace { flex: 1; display: flex; position: relative; min-height: 0; }
+    aside.sidebar { width: 350px; max-width: 90vw; background: var(--bg-panel); border-right: 2px solid var(--border-color); display: flex; flex-direction: column; overflow-y: auto; transition: margin-left 0.25s ease, transform 0.25s ease; z-index: 20; }
+    aside.sidebar.collapsed { margin-left: -350px; }
+    details.accordion { border-bottom: 1.5px solid var(--border-color); }
+    details.accordion summary { list-style: none; padding: 0.72rem 0.85rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 46px; }
+    details.accordion summary::-webkit-details-marker { display: none; }
+    details.accordion[open] summary { background: var(--accent-soft); border-bottom: 1px solid var(--border-color); }
+    .accordion-body { padding: 0.8rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .step-item { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.48rem 0.65rem; line-height: 1.3; }
+    .dim-box { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.55rem; background: var(--bg-canvas); font-size: 0.83rem; line-height: 1.45; }
+    .control-label { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; }
+    input[type="range"] { width: 100%; height: 28px; accent-color: var(--accent); }
+    main.stage-container { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg-canvas); }
+    .view-switcher-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem; padding: 0.45rem 0.75rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); }
+    .dual-canvas-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; min-height: 400px; }
+    .dual-canvas-grid.mode-3d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-3d .pane-2d { display: none; }
+    .dual-canvas-grid.mode-2d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-2d .pane-3d { display: none; }
+    .viewport-pane { border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-canvas); overflow: hidden; display: flex; flex-direction: column; min-height: 350px; }
+    .pane-header { padding: 0.35rem 0.65rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem; font-weight: 700; font-size: 0.84rem; }
+    .pane-tools { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .pane-tools button { min-height: 34px; min-width: 34px; padding: 0.2rem 0.45rem; font-size: 0.78rem; border: 1px solid var(--border-color); border-radius: 6px; }
+    #threeContainer { flex: 1; width: 100%; height: 100%; touch-action: none; }
+    .sheet-scroll-area { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 0.5rem; touch-action: pan-x pan-y pinch-zoom; }
+    #drawingSvg { background: #ffffff; border: 2px solid #000000; transform-origin: center center; transition: transform 0.15s ease-out; max-width: none; }
+    [data-theme="dark"] #drawingSvg { background: #0f172a; border-color: #38bdf8; }
+    .teleprompter-bar { background: var(--bg-teleprompter); color: var(--text-teleprompter); padding: 0.65rem 0.9rem; border-top: 2px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .subtitle-box { flex: 1; min-width: 240px; }
+    .step-badge-live { display: inline-block; background: var(--accent); color: #ffffff; font-weight: 700; font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 4px; margin-bottom: 0.25rem; }
+    [data-theme="dark"] .step-badge-live { color: #090d16; }
+    .teleprompter-text { font-size: 1rem; font-weight: 600; line-height: 1.45; }
+    .voice-hint { font-size: 0.78rem; color: #fbbf24; margin-top: 0.2rem; display: none; }
+    .narration-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .narration-controls button { background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; }
+    .narration-controls button.active { background: var(--accent); }
+    .quiz-card { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .quiz-opt { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 6px; padding: 0.45rem 0.6rem; }
+    .quiz-opt.correct { background: var(--success); color: #fff; }
+    .quiz-opt.wrong { background: var(--danger); color: #fff; }
+    @media (max-width: 920px) {
+      aside.sidebar { position: fixed; top: 56px; bottom: 0; left: 0; box-shadow: 4px 0 20px rgba(0,0,0,0.25); }
+      aside.sidebar.collapsed { transform: translateX(-105%); margin-left: 0; }
+      .dual-canvas-grid { grid-template-columns: 1fr; }
+      .viewport-pane { min-height: 300px; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="topbar">
+    <div class="brand-area">
+      <a href="index.html" class="nav-home btn-outline" title="Home">🏠</a>
+      <button id="toggleSidebarBtn" class="btn-outline">☰ <span data-i18n="panelBtn">Panel</span></button>
+      <span class="brand-badge">SHEET 05</span>
+      <span class="brand-title" data-i18n="appTitle">Projections of Solids & Missing Views</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="btn-group">
+        <button class="lang-btn active" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        <button class="lang-btn" data-lang="ml">മലയാളം</button>
+      </div>
+      <div class="btn-group">
+        <button id="fontDownBtn">A-</button>
+        <button id="fontResetBtn">A</button>
+        <button id="fontUpBtn">A+</button>
+      </div>
+      <div class="btn-group">
+        <button class="theme-btn active" data-theme-val="light" data-i18n="light">Light</button>
+        <button class="theme-btn" data-theme-val="projector" data-i18n="projector">Projector</button>
+        <button class="theme-btn" data-theme-val="dark" data-i18n="dark">Dark</button>
+      </div>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar">
+      <details class="accordion" open>
+        <summary><span data-i18n="accSteps">📐 Step-by-Step Construction</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <div class="btn-group" style="width:100%;">
+            <button id="prevStepBtn" style="flex:1;">⏮ <span data-i18n="prev">Prev</span></button>
+            <button id="autoPlayBtn" style="flex:1;">▶ <span data-i18n="auto">Auto</span></button>
+            <button id="nextStepBtn" style="flex:1;"><span data-i18n="next">Next</span> ⏭</button>
+          </div>
+          <div id="stepListContainer" style="display:flex; flex-direction:column; gap:0.4rem;"></div>
+        </div>
+      </details>
+
+      <details class="accordion" open>
+        <summary><span data-i18n="accDims">📏 Interactive Controls & Dimensions</span><span>▼</span></summary>
+        <div class="accordion-body">
+          
+  <div class="btn-group" style="width:100%;">
+    <button id="revealMissingBtn" style="flex:1; background:var(--accent-soft);">👁️ Reveal / Hide Missing Lines</button>
+  </div>
+
+          <div id="dimFormulaBox" class="dim-box"></div>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span data-i18n="accQuiz">🎯 Classroom Quiz (Roll No. 1–21)</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <button id="pickRollBtn" class="btn-outline" style="width:100%; background:var(--accent-soft);">🎲 <span data-i18n="pickTrainee">Pick Random Trainee (1–21)</span></button>
+          <div id="rollDisplay" style="font-weight:700; text-align:center; padding:0.4rem; border:1.5px dashed var(--accent); border-radius:8px;">Roll No. 1–21</div>
+          <div id="quizContainer" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        </div>
+      </details>
+    </aside>
+
+    <main class="stage-container">
+      <div class="view-switcher-bar">
+        <div class="btn-group">
+          <button class="layout-btn active" data-layout="split" data-i18n="viewSplit">Split (3D + 2D)</button>
+          <button class="layout-btn" data-layout="3d" data-i18n="view3D">3D Only</button>
+          <button class="layout-btn" data-layout="2d" data-i18n="view2D">2D Sheet Only</button>
+        </div>
+        <div class="pane-tools">
+          <button id="camIsoBtn">Isometric</button>
+          <button id="camFrontBtn">Front</button>
+          <button id="camTopBtn">Top</button>
+          <button id="camResetBtn">↺</button>
+        </div>
+      </div>
+
+      <div id="dualCanvasGrid" class="dual-canvas-grid">
+        <section class="viewport-pane pane-3d">
+          <div class="pane-header"><span data-i18n="pane3dTitle">🧊 3D Model View</span><div class="pane-tools"><button id="zoom3dInBtn">+</button><button id="zoom3dOutBtn">−</button></div></div>
+          <div id="threeContainer"></div>
+        </section>
+
+        <section class="viewport-pane pane-2d">
+          <div class="pane-header"><span data-i18n="pane2dTitle">📄 2D Engineering Drawing Sheet</span><div class="pane-tools"><button id="zoom2dOutBtn">−</button><span id="zoom2dLabel" style="padding:0 0.35rem; align-self:center; font-size:0.78rem;">100%</span><button id="zoom2dInBtn">+</button><button id="zoom2dFitBtn">Fit</button></div></div>
+          <div class="sheet-scroll-area">
+            <svg id="drawingSvg" width="640" height="460" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="620" height="440" fill="none" stroke="currentColor" stroke-width="2.5" />
+              <rect x="16" y="16" width="608" height="428" fill="none" stroke="currentColor" stroke-width="1" />
+              <!-- Safe Drawing Canvas: x=[26..614], y=[26..350] -->
+              <g id="svgMainGroup"></g>
+              <!-- Flush Bottom-Right Title Block -->
+              <g transform="translate(342, 368)">
+                <rect x="0" y="0" width="282" height="76" fill="var(--bg-panel, #ffffff)" stroke="currentColor" stroke-width="1.8" />
+                <line x1="0" y1="25" x2="282" y2="25" stroke="currentColor" stroke-width="1.2" />
+                <line x1="0" y1="50" x2="282" y2="50" stroke="currentColor" stroke-width="1.2" />
+                <text x="8" y="17" fill="currentColor" font-weight="bold" font-size="11">CITS ELECTRICIAN • SHEET 05</text>
+                <text x="8" y="42" fill="currentColor" font-weight="bold" font-size="9.5">PROJECTIONS OF SOLIDS & MISSING VIEWS</text>
+                <text id="tbDynamicSub" x="8" y="67" fill="#dc2626" font-weight="bold" font-size="9.5">1ST ANGLE PROJECTION • SCALE 1:1</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </div>
+
+      <footer class="teleprompter-bar">
+        <div class="subtitle-box">
+          <span id="liveStepBadge" class="step-badge-live">STEP 1 / 6</span>
+          <div id="teleprompterText" class="teleprompter-text"></div>
+          <div id="voiceHint" class="voice-hint"></div>
+        </div>
+        <div class="narration-controls"><button id="narratePlayBtn" class="active">🔊 <span data-i18n="narrateBtn">Narrate</span></button><button id="narrateStopBtn">⏹ <span data-i18n="stopBtn">Stop</span></button><button id="speechRateBtn">1.0x</button></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    
+const I18N = {
+  en: {
+    panelBtn: "Panel", appTitle: "Projections of Solids & Missing Views", light: "Light", projector: "Projector", dark: "Dark",
+    accSteps: "📐 Step-by-Step Solids & Missing Lines", prev: "Prev", auto: "Auto", next: "Next",
+    accDims: "📏 Solid Type & Missing-Line Exercise", pickTrainee: "Pick Random Trainee (1–21)", accQuiz: "🎯 Classroom Quiz (Roll No. 1–21)",
+    viewSplit: "Split (3D + 2D)", view3D: "3D Only", view2D: "2D Sheet Only",
+    pane3dTitle: "🧊 3D Solids (Hexagonal Prism & Cylinder)", pane2dTitle: "📄 2D 1st Angle Projection & Missing View Sheet",
+    narrateBtn: "Narrate", stopBtn: "Stop",
+    voiceMissing: "Note: Offline voice pack not installed on device. Read subtitle above.",
+    steps: [
+      {
+        title: "Step 1: Hexagonal Prism Resting on HP (Base Side 25 mm)",
+        getText: () => "Projections of Solids: A Hexagonal Prism (base side 25 mm, axis height 65 mm) stands vertically on HP. Start by drawing its true hexagonal Top View below XY.",
+        dims: "<strong>Solid:</strong> Hexagonal Prism (Side = 25 mm, Axis H = 65 mm)<br><strong>Position:</strong> Base resting on HP, two sides parallel to VP."
+      },
+      {
+        title: "Step 2: Project Front View of Hexagonal Prism (65 mm Tall)",
+        getText: () => "Front View of Prism: Project all 6 corners vertically above XY to a height of 65 mm. You see three rectangular faces in the Front View.",
+        dims: "<strong>Front View:</strong> Width = 50 mm (2 × 25 mm), Height = 65 mm<br><strong>Visible Vertical Edges:</strong> 4 vertical lines (outer + 2 inner corners)."
+      },
+      {
+        title: "Step 3: Right Circular Cylinder (D = 45 mm, H = 65 mm)",
+        getText: () => "Cylinder Projection: A cylinder of diameter 45 mm and height 65 mm on HP gives a Circle (Ø45) in Top View and a Rectangle (45 × 65 mm) in Front View with a chain centerline.",
+        dims: "<strong>Cylinder:</strong> Base Diameter Ø = 45 mm, Height = 65 mm<br><strong>Rule:</strong> Always draw a chain-thin axis centerline through the cylinder."
+      },
+      {
+        title: "Step 4: Stepped Block with Through-Hole (Missing View Exercise)",
+        getText: () => "Missing Lines Exercise: Look at the Front View and Top View of the stepped motor bracket. Notice how the hidden through-hole and step edges are missing in the Side View!",
+        dims: "<strong>Exercise:</strong> Identify missing visible & hidden lines in Side View.<br><strong>Toggle:</strong> Click 'Reveal Missing Lines' in sidebar to verify."
+      },
+      {
+        title: "Step 5: Project Mitre Line (45°) to Complete Side View",
+        getText: () => "45° Mitre Line Method: Draw a 45° line from the intersection of XY and X1Y1. Project depth lines from Top View to the 45° line and up into the Side View.",
+        dims: "<strong>Method:</strong> Top View → 45° Mitre Line → Side View<br><strong>Purpose:</strong> Transfers width accurately without measuring."
+      },
+      {
+        title: "Step 6: Add Missing Dashed Hidden Lines (Through-Hole)",
+        getText: () => "Complete Side View: Add the horizontal step edge (solid HB line) and the two vertical dashed lines representing the hidden cylindrical through-hole.",
+        dims: "<strong>Added Lines:</strong> 1 solid step line + 2 dashed hidden hole lines."
+      }
+    ],
+    quiz: [
+      { q: "When a right circular cylinder stands vertically on HP, what is its Front View in 1st Angle?", opts: ["A Circle", "A Rectangle with centerline", "A Triangle"], ans: 1 },
+      { q: "What angle is the Mitre Line drawn at to transfer dimensions between Top View and Side View?", opts: ["30°", "45°", "60°"], ans: 1 },
+      { q: "How many rectangular faces are visible in the Front View of a vertical hexagonal prism when two base edges are parallel to VP?", opts: ["2 faces", "3 faces", "4 faces"], ans: 1 }
+    ]
+  },
+  hi: {
+    panelBtn: "पैनल", appTitle: "ठोसों के प्रोजेक्शन और मिसिंग व्यू", light: "लाइट", projector: "प्रोजेक्टर", dark: "डार्क",
+    accSteps: "📐 स्टेप-बाय-स्टेप सॉलिड और मिसिंग व्यू", prev: "पीछे", auto: "ऑटो", next: "आगे",
+    accDims: "📏 सॉलिड माप और अभ्यास", pickTrainee: "रैंडम ट्रेनी चुनें (1–21)", accQuiz: "🎯 क्लासरूम क्विज़ (रोल नं. 1–21)",
+    viewSplit: "स्प्लिट (3D + 2D)", view3D: "केवल 3D", view2D: "केवल 2D शीट",
+    pane3dTitle: "🧊 3D सॉलिड मॉडल (प्रिज्म और सिलेंडर)", pane2dTitle: "📄 2D 1st Angle प्रोजेक्शन और मिसिंग व्यू",
+    narrateBtn: "आवाज़ सुनें", stopBtn: "रोकें",
+    voiceMissing: "नोट: डिवाइस में हिन्दी वॉइस इंस्टॉल नहीं है, कृपया सबटाइटल पढ़ें।",
+    steps: [
+      { title: "स्टेप 1: हेक्सागोनल प्रिज्म का Top View (भुजा 25 mm)", getText: () => "Hexagonal Prism: 25 mm भुजा और 65 mm ऊंचाई वाला प्रिज्म HP पर सीधा खड़ा है। पहले XY के नीचे असली षट्भुज (Hexagon) Top View बनाएं।", dims: "<strong>सॉलिड:</strong> Hexagonal Prism (Side = 25 mm, H = 65 mm)" },
+      { title: "स्टेप 2: प्रिज्म का Front View प्रोजेक्ट करें (65 mm ऊंचा)", getText: () => "Front View: Top View के सभी कोनों से ऊपर 65 mm ऊंचाई तक लाइन ले जाएं। सामने से प्रिज्म की तीन आयताकार सतहें दिखती हैं।", dims: "<strong>Front View:</strong> चौड़ाई = 50 mm, ऊंचाई = 65 mm (3 सतहें)।" },
+      { title: "स्टेप 3: सिलेंडर का प्रोजेक्शन (Ø45 mm, H = 65 mm)", getText: () => "Cylinder Projection: HP पर खड़े सिलेंडर का Top View एक वृत्त (Ø45) और Front View सेंटरलाइन वाला आयत (45 × 65 mm) बनता है।", dims: "<strong>सिलेंडर:</strong> व्यास Ø = 45 mm, ऊंचाई = 65 mm।" },
+      { title: "स्टेप 4: मिसिंग व्यू अभ्यास (Missing Lines Exercise)", getText: () => "Missing Lines: स्टेप्ड ब्लॉक के Front और Top View को देखकर Side View में छूटी हुई स्टेप लाइन और छेद (Hole) की हिडन लाइन पहचानें।", dims: "<strong>अभ्यास:</strong> नीचे 'Reveal Missing Lines' दबाकर उत्तर जांचें।" },
+      { title: "स्टेप 5: 45° माइट्र लाइन से Side View प्रोजेक्ट करें", getText: () => "45° Mitre Line: XY और X1Y1 के कटान बिंदु से 45° की लाइन खींचें और Top View की चौड़ाई को Side View में ट्रांसफर करें।", dims: "<strong>विधि:</strong> Top View → 45° Mitre Line → Side View।" },
+      { title: "स्टेप 6: छूटी हुई डैश हिडन लाइन्स जोड़ें", getText: () => "Complete Side View: स्टेप की सीधी लाइन और अंदर के गोल छेद की दो डैश हिडन लाइन्स जोड़कर Side View पूरा करें।", dims: "<strong>पूर्ण व्यू:</strong> 1 स्टेप लाइन + 2 डैश हिडन लाइन।" }
+    ],
+    quiz: [
+      { q: "HP पर सीधे खड़े सिलेंडर का Front View 1st Angle में कैसा दिखता है?", opts: ["वृत्त (Circle)", "सेंटरलाइन वाला आयत (Rectangle)", "त्रिभुज (Triangle)"], ans: 1 },
+      { q: "Top View से Side View में माप ट्रांसफर करने के लिए Mitre Line कितने कोण पर खींची जाती है?", opts: ["30°", "45°", "60°"], ans: 1 },
+      { q: "हेक्सागोनल प्रिज्म के Front View में कितनी आयताकार सतहें दिखाई देती हैं?", opts: ["2 सतहें", "3 सतहें", "4 सतहें"], ans: 1 }
+    ]
+  },
+  ml: {
+    panelBtn: "പാനൽ", appTitle: "സോളിഡുകളുടെ പ്രൊജക്ഷൻ & മിസ്സിംഗ് വ്യൂസ്", light: "ലൈറ്റ്", projector: "പ്രൊജക്ടർ", dark: "ഡാർക്ക്",
+    accSteps: "📐 ഘട്ടം ഘട്ടമായുള്ള സോളിഡ് പ്രൊജക്ഷൻ", prev: "പിന്നിലേക്ക്", auto: "ഓട്ടോ", next: "അടുത്തത്",
+    accDims: "📏 സോളിഡ് അളവുകളും പരിശീലനവും", pickTrainee: "ട്രെയിനിയെ തിരഞ്ഞെടുക്കുക (1–21)", accQuiz: "🎯 ക്ലാസ് റൂം ക്വിസ് (റോൾ നമ്പർ 1–21)",
+    viewSplit: "സ്പ്ലിറ്റ് (3D + 2D)", view3D: "3D മാത്രം", view2D: "2D ഷീറ്റ് മാത്രം",
+    pane3dTitle: "🧊 3D സോളിഡുകൾ (പ്രിസം & സിലിണ്ടർ)", pane2dTitle: "📄 2D 1st Angle പ്രൊജക്ഷൻ & മിസ്സിംഗ് വ്യൂ",
+    narrateBtn: "ശബ്ദം കേൾക്കുക", stopBtn: "നിർത്തുക",
+    voiceMissing: "ശ്രദ്ധിക്കുക: ഫോണിൽ മലയാളം വോയ്സ് ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. സബ്ടൈറ്റിൽ വായിക്കുക.",
+    steps: [
+      { title: "ഘട്ടം 1: ഹെക്സഗണൽ പ്രിസം Top View (വശം 25 mm)", getText: () => "Hexagonal Prism: 25 mm വശവും 65 mm ഉയരവുമുള്ള പ്രിസം HP-യിൽ നിൽക്കുന്നു. ആദ്യം XY-ക്ക് താഴെ ഷഡ്ഭുജം (Hexagon) Top View വരയ്ക്കുക.", dims: "<strong>സോളിഡ്:</strong> Hexagonal Prism (Side = 25 mm, H = 65 mm)" },
+      { title: "ഘട്ടം 2: പ്രിസത്തിന്റെ Front View വരയ്ക്കുക (65 mm)", getText: () => "Front View: Top View-ന്റെ മൂലകളിൽ നിന്ന് മുകളിലേക്ക് 65 mm ഉയരത്തിൽ വരയ്ക്കുക. മുന്നിൽ നിന്ന് മൂന്ന് ചതുര വശങ്ങൾ കാണാം.", dims: "<strong>Front View:</strong> വീതി = 50 mm, ഉയരം = 65 mm (3 വശങ്ങൾ)." },
+      { title: "ഘട്ടം 3: സിലിണ്ടർ പ്രൊജക്ഷൻ (Ø45 mm, H = 65 mm)", getText: () => "Cylinder Projection: HP-യിൽ നിൽക്കുന്ന സിലിണ്ടറിന്റെ Top View വൃത്തവും (Ø45) Front View സെന്റർ ലൈനുള്ള ചതുരവും (45 × 65 mm) ആയിരിക്കും.", dims: "<strong>സിലിണ്ടർ:</strong> വ്യാസം Ø = 45 mm, ഉയരം = 65 mm." },
+      { title: "ഘട്ടം 4: മിസ്സിംഗ് ലൈൻ പരിശീലനം (Missing Views)", getText: () => "Missing Lines: സ്റ്റെപ്പ്ഡ് ബ്ലോക്കിന്റെ Front, Top വ്യൂകൾ നോക്കി Side View-ൽ വിട്ടുപോയ സ്റ്റെപ്പ് ലൈനും ദ്വാരത്തിന്റെ ഹിഡൻ ലൈനും കണ്ടെത്തുക.", dims: "<strong>പരിശീലനം:</strong> താഴെയുള്ള 'Reveal Missing Lines' ബട്ടൺ അമർത്തി ഉത്തരം പരിശോധിക്കുക." },
+      { title: "ഘട്ടം 5: 45° മൈറ്റർ ലൈൻ വഴി Side View വരയ്ക്കുക", getText: () => "45° Mitre Line: XY, X1Y1 വരകൾ ചേരുന്നിടത്ത് നിന്ന് 45° വര വരച്ച് Top View വീതി Side View-ലേക്ക് മാറ്റുക.", dims: "<strong>രീതി:</strong> Top View → 45° Mitre Line → Side View." },
+      { title: "ഘട്ടം 6: വിട്ടുപോയ ഡാഷ് ഹിഡൻ ലൈനുകൾ ചേർക്കുക", getText: () => "Complete Side View: സ്റ്റെപ്പ് ലൈനും ഉള്ളിലെ ദ്വാരത്തിന്റെ രണ്ട് ഡാഷ് ഹിഡൻ ലൈനുകളും ചേർത്ത് Side View പൂർത്തിയാക്കുക.", dims: "<strong>പൂർണ്ണ വ്യൂ:</strong> 1 സ്റ്റെപ്പ് ലൈൻ + 2 ഡാഷ് ഹിഡൻ ലൈനുകൾ." }
+    ],
+    quiz: [
+      { q: "HP-യിൽ കുത്തനെ നിൽക്കുന്ന സിലിണ്ടറിന്റെ 1st Angle Front View ഏത് രൂപമാണ്?", opts: ["വൃത്തം (Circle)", "സെന്റർ ലൈനുള്ള ചതുരം (Rectangle)", "ത്രികോണം"], ans: 1 },
+      { q: "Top View-ൽ നിന്ന് Side View-ലേക്ക് അളവുകൾ മാറ്റാൻ വരയ്ക്കുന്ന Mitre Line-ന്റെ കോൺ എത്ര?", opts: ["30°", "45°", "60°"], ans: 1 },
+      { q: "ഹെക്സഗണൽ പ്രിസത്തിന്റെ Front View-ൽ എത്ര ചതുര വശങ്ങൾ കാണാം?", opts: ["2 വശങ്ങൾ", "3 വശങ്ങൾ", "4 വശങ്ങൾ"], ans: 1 }
+    ]
+  }
+};
+
+
+    const state = { lang: "en", theme: "light", fontScale: 1, step: 0, modeVal: "A", sliderVal: 45, zoom2d: 1, autoPlayTimer: null, speechRate: 1.0 };
+
+    const container = document.getElementById("threeContainer");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(5.5, 4.5, 6.8);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+    const dLight = new THREE.DirectionalLight(0xffffff, 0.65); dLight.position.set(5, 8, 7); scene.add(dLight);
+
+    
+  const hexMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.1, 1.1, 2.5, 6),
+    new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.35 })
+  );
+  hexMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(hexMesh.geometry), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+  scene.add(hexMesh);
+
+  const cylMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.0, 1.0, 2.5, 32),
+    new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.35 })
+  );
+  cylMesh.visible = false;
+  scene.add(cylMesh);
+
+  function sync3D() {
+    hexMesh.visible = state.step !== 2;
+    cylMesh.visible = state.step === 2;
+  }
+  function onFrame() {
+    hexMesh.rotation.y += 0.005;
+    cylMesh.rotation.y += 0.005;
+  }
+
+
+    function resizeThree() { const w = container.clientWidth || 400, h = container.clientHeight || 340; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
+    window.addEventListener("resize", resizeThree);
+    function animate() { requestAnimationFrame(animate); if (typeof onFrame === "function") onFrame(); controls.update(); renderer.render(scene, camera); }
+
+    
+  function render2DSheet() {
+    const g = document.getElementById("svgMainGroup");
+    const strokeMain = state.theme === "dark" ? "#f8fafc" : "#000000";
+    const sw = state.theme === "projector" ? 3 : 2.1;
+    const showMissing = state.modeVal === "B" || state.step >= 5;
+    let html = "";
+
+    // Left Side: Hexagonal Prism or Cylinder in 1st Angle (x=[45..215], y=[45..325])
+    html += `
+      <line x1="35" y1="190" x2="230" y2="190" stroke="#dc2626" stroke-width="1.8" />
+      <text x="24" y="194" fill="#dc2626" font-weight="bold" font-size="11">X</text>
+      <text x="234" y="194" fill="#dc2626" font-weight="bold" font-size="11">Y</text>
+    `;
+    if (state.step === 2) {
+      // Cylinder Front & Top Views
+      html += `
+        <rect x="85" y="65" width="76" height="110" fill="rgba(22,163,74,0.1)" stroke="${strokeMain}" stroke-width="${sw}" />
+        <line x1="123" y1="55" x2="123" y2="310" stroke="#dc2626" stroke-width="1" stroke-dasharray="6,3,2,3" />
+        <circle cx="123" cy="255" r="38" fill="rgba(22,163,74,0.1)" stroke="${strokeMain}" stroke-width="${sw}" />
+        <text x="72" y="52" fill="#15803d" font-weight="bold" font-size="10.5">CYLINDER (Ø45 × 65)</text>
+      `;
+    } else {
+      // Hexagonal Prism Front & Top Views
+      const cx = 123, cy = 255, r = 42;
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (i * 60 * Math.PI) / 180;
+        pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+      }
+      html += `
+        <polygon points="${pts.join(" ")}" fill="rgba(3,105,161,0.1)" stroke="${strokeMain}" stroke-width="${sw}" />
+        <text x="65" y="52" fill="#0369a1" font-weight="bold" font-size="10.5">HEX PRISM (25 × 65)</text>
+      `;
+      if (state.step >= 1) {
+        html += `
+          <rect x="${cx - r}" y="65" width="${r * 2}" height="110" fill="rgba(3,105,161,0.1)" stroke="${strokeMain}" stroke-width="${sw}" />
+          <line x1="${cx - r/2}" y1="65" x2="${cx - r/2}" y2="175" stroke="${strokeMain}" stroke-width="${sw}" />
+          <line x1="${cx + r/2}" y1="65" x2="${cx + r/2}" y2="175" stroke="${strokeMain}" stroke-width="${sw}" />
+        `;
+      }
+    }
+
+    // Right Side: Missing View Exercise with 45° Mitre Line (x=[265..595], y=[45..330])
+    if (state.step >= 3) {
+      const fx = 280, fy = 75, fw = 110, fh = 85;
+      const ty = 215, td = 80;
+      const sx = 455;
+      html += `
+        <text x="280" y="52" fill="#dc2626" font-weight="bold" font-size="10.5">MISSING VIEW EXERCISE (1ST ANGLE)</text>
+        <line x1="265" y1="185" x2="595" y2="185" stroke="#dc2626" stroke-width="1.5" />
+        <line x1="420" y1="58" x2="420" y2="325" stroke="#0369a1" stroke-width="1.2" stroke-dasharray="6,3,2,3" />
+        <!-- Front View -->
+        <polygon points="${fx},${fy} ${fx+40},${fy} ${fx+40},${fy+45} ${fx+fw},${fy+45} ${fx+fw},${fy+fh} ${fx},${fy+fh}" fill="rgba(245,158,11,0.1)" stroke="${strokeMain}" stroke-width="${sw}" />
+        <line x1="${fx+65}" y1="${fy+45}" x2="${fx+65}" y2="${fy+fh}" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5,3" />
+        <line x1="${fx+90}" y1="${fy+45}" x2="${fx+90}" y2="${fy+fh}" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5,3" />
+        <!-- Top View -->
+        <rect x="${fx}" y="${ty}" width="${fw}" height="${td}" fill="rgba(22,163,74,0.1)" stroke="${strokeMain}" stroke-width="${sw}" />
+        <line x1="${fx+40}" y1="${ty}" x2="${fx+40}" y2="${ty+td}" stroke="${strokeMain}" stroke-width="${sw}" />
+        <circle cx="${fx+77.5}" cy="${ty+td/2}" r="12.5" fill="none" stroke="${strokeMain}" stroke-width="1.6" />
+        <!-- Side View Box -->
+        <rect x="${sx}" y="${fy}" width="${td}" height="${fh}" fill="rgba(3,105,161,0.08)" stroke="${strokeMain}" stroke-width="${sw}" />
+      `;
+      if (state.step >= 4) {
+        // 45° Mitre Line
+        html += `<line x1="420" y1="185" x2="540" y2="305" stroke="#15803d" stroke-width="1.5" stroke-dasharray="5,3" />`;
+      }
+      if (showMissing) {
+        html += `
+          <line x1="${sx}" y1="${fy+45}" x2="${sx+td}" y2="${fy+45}" stroke="#15803d" stroke-width="${sw}" />
+          <line x1="${sx+td/2-12.5}" y1="${fy+45}" x2="${sx+td/2-12.5}" y2="${fy+fh}" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,3" />
+          <line x1="${sx+td/2+12.5}" y1="${fy+45}" x2="${sx+td/2+12.5}" y2="${fy+fh}" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,3" />
+          <text x="${sx}" y="${fy+fh+16}" fill="#15803d" font-weight="bold" font-size="9.5">✓ Missing Lines Revealed</text>
+        `;
+      } else {
+        html += `<text x="${sx}" y="${fy+fh+16}" fill="#dc2626" font-weight="bold" font-size="9.5">? Find 3 Missing Lines</text>`;
+      }
+    }
+    g.innerHTML = html;
+  }
+
+
+    function getStepText() {
+      const s = I18N[state.lang].steps[state.step];
+      return typeof s.getText === "function" ? s.getText(state) : s.text;
+    }
+
+    function speakCurrentStep() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(getStepText());
+      utter.lang = { en: "en-IN", hi: "hi-IN", ml: "ml-IN" }[state.lang] || "en-IN";
+      utter.rate = state.speechRate;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find((v) => v.lang.toLowerCase().startsWith(state.lang));
+      const hintEl = document.getElementById("voiceHint");
+      if (matched) { utter.voice = matched; hintEl.style.display = "none"; }
+      else if (state.lang !== "en" && voices.length > 0) { hintEl.textContent = I18N[state.lang].voiceMissing; hintEl.style.display = "block"; }
+      else { hintEl.style.display = "none"; }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateUI() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+      const stepList = document.getElementById("stepListContainer"); stepList.innerHTML = "";
+      dict.steps.forEach((st, idx) => {
+        const b = document.createElement("button");
+        b.className = "step-item" + (idx === state.step ? " active" : "");
+        b.textContent = st.title;
+        b.onclick = () => { state.step = idx; updateUI(); speakCurrentStep(); };
+        stepList.appendChild(b);
+      });
+      document.getElementById("liveStepBadge").textContent = `STEP ${state.step + 1} / ${dict.steps.length}`;
+      document.getElementById("teleprompterText").textContent = getStepText();
+      document.getElementById("dimFormulaBox").innerHTML = dict.steps[state.step].dims;
+
+      const qContainer = document.getElementById("quizContainer"); qContainer.innerHTML = "";
+      dict.quiz.forEach((item, qIdx) => {
+        const card = document.createElement("div"); card.className = "quiz-card";
+        card.innerHTML = `<div style="font-weight:700; font-size:0.85rem;">Q${qIdx + 1}. ${item.q}</div>`;
+        item.opts.forEach((opt, oIdx) => {
+          const ob = document.createElement("button"); ob.className = "quiz-opt"; ob.textContent = opt;
+          ob.onclick = () => ob.classList.add(oIdx === item.ans ? "correct" : "wrong");
+          card.appendChild(ob);
+        });
+        qContainer.appendChild(card);
+      });
+      if (typeof sync3D === "function") sync3D();
+      render2DSheet();
+    }
+
+    document.getElementById("toggleSidebarBtn").onclick = () => { document.getElementById("sidebar").classList.toggle("collapsed"); setTimeout(resizeThree, 260); };
+    document.querySelectorAll(".lang-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".lang-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.lang = b.dataset.lang; updateUI(); speakCurrentStep(); }; });
+    document.querySelectorAll(".theme-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".theme-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.theme = b.dataset.themeVal; document.body.setAttribute("data-theme", state.theme); render2DSheet(); }; });
+    document.getElementById("fontDownBtn").onclick = () => { state.fontScale = Math.max(0.85, +(state.fontScale - 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.getElementById("fontResetBtn").onclick = () => { state.fontScale = 1; document.documentElement.style.setProperty("--font-scale", 1); };
+    document.getElementById("fontUpBtn").onclick = () => { state.fontScale = Math.min(1.5, +(state.fontScale + 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.querySelectorAll(".layout-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".layout-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); const g = document.getElementById("dualCanvasGrid"); g.className = "dual-canvas-grid"; if (b.dataset.layout === "3d") g.classList.add("mode-3d"); if (b.dataset.layout === "2d") g.classList.add("mode-2d"); setTimeout(resizeThree, 50); }; });
+    document.getElementById("prevStepBtn").onclick = () => { state.step = (state.step + 5) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("nextStepBtn").onclick = () => { state.step = (state.step + 1) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("autoPlayBtn").onclick = (e) => { if (state.autoPlayTimer) { clearInterval(state.autoPlayTimer); state.autoPlayTimer = null; e.currentTarget.classList.remove("active"); } else { e.currentTarget.classList.add("active"); speakCurrentStep(); state.autoPlayTimer = setInterval(() => document.getElementById("nextStepBtn").click(), 6000); } };
+
+    document.getElementById("camIsoBtn").onclick = () => { camera.position.set(5.5, 4.5, 6.8); controls.update(); };
+    document.getElementById("camFrontBtn").onclick = () => { camera.position.set(0, 1.5, 8.2); controls.update(); };
+    document.getElementById("camTopBtn").onclick = () => { camera.position.set(0, 8.5, 0.2); controls.update(); };
+    document.getElementById("camResetBtn").onclick = () => { camera.position.set(5.5, 4.5, 6.8); controls.update(); };
+    document.getElementById("zoom3dInBtn").onclick = () => { camera.position.multiplyScalar(0.85); controls.update(); };
+    document.getElementById("zoom3dOutBtn").onclick = () => { camera.position.multiplyScalar(1.15); controls.update(); };
+    const svgEl = document.getElementById("drawingSvg");
+    function apply2DZoom() { svgEl.style.transform = `scale(${state.zoom2d})`; document.getElementById("zoom2dLabel").textContent = `${Math.round(state.zoom2d * 100)}%`; }
+    document.getElementById("zoom2dInBtn").onclick = () => { state.zoom2d = Math.min(3, +(state.zoom2d + 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dOutBtn").onclick = () => { state.zoom2d = Math.max(0.5, +(state.zoom2d - 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dFitBtn").onclick = () => { state.zoom2d = 1; apply2DZoom(); };
+    document.getElementById("narratePlayBtn").onclick = speakCurrentStep;
+    document.getElementById("narrateStopBtn").onclick = () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
+    document.getElementById("speechRateBtn").onclick = (e) => { const rates = [0.8, 1.0, 1.2]; state.speechRate = rates[(rates.indexOf(state.speechRate) + 1) % rates.length]; e.target.textContent = `${state.speechRate.toFixed(1)}x`; };
+    document.getElementById("pickRollBtn").onclick = () => { const roll = Math.floor(Math.random() * 21) + 1; document.getElementById("rollDisplay").textContent = `🎓 Roll No. #${roll}`; };
+
+    
+  document.getElementById("revealMissingBtn").onclick = () => {
+    state.modeVal = state.modeVal === "B" ? "A" : "B";
+    render2DSheet();
+  };
+
+
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    resizeThree(); updateUI(); animate();
+  </script>
+</body>
+</html>

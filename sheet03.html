@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>CITS ED | SHEET 03: Technical Sketching: Isometric & Oblique</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root { --font-scale: 1; --bg-app: #f1f5f9; --bg-panel: #ffffff; --bg-canvas: #f8fafc; --bg-teleprompter: #0f172a; --text-teleprompter: #f8fafc; --text-primary: #0f172a; --text-secondary: #334155; --border-color: #cbd5e1; --accent: #0369a1; --accent-soft: #e0f2fe; --danger: #dc2626; --success: #15803d; }
+    [data-theme="projector"] { --bg-app: #ffffff; --bg-panel: #ffffff; --bg-canvas: #ffffff; --bg-teleprompter: #000000; --text-teleprompter: #ffff00; --text-primary: #000000; --text-secondary: #000000; --border-color: #000000; --accent: #003566; --accent-soft: #ffea00; --danger: #d90429; --success: #006400; }
+    [data-theme="dark"] { --bg-app: #090d16; --bg-panel: #111827; --bg-canvas: #0b1120; --bg-teleprompter: #020617; --text-teleprompter: #38bdf8; --text-primary: #f8fafc; --text-secondary: #cbd5e1; --border-color: #334155; --accent: #38bdf8; --accent-soft: #1e293b; --danger: #f87171; --success: #4ade80; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: calc(16px * var(--font-scale)); }
+    body { font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Malayalam', sans-serif; background: var(--bg-app); color: var(--text-primary); min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
+    header.topbar { background: var(--bg-panel); border-bottom: 2px solid var(--border-color); padding: 0.5rem 0.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; z-index: 30; }
+    .brand-area { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .brand-badge { background: var(--accent); color: #fff; font-weight: 700; padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.82rem; }
+    [data-theme="dark"] .brand-badge { color: #090d16; }
+    .brand-title { font-weight: 700; font-size: 0.96rem; }
+    .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn-group { display: inline-flex; border: 1.5px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--bg-panel); }
+    button, a.nav-home { font-family: inherit; cursor: pointer; border: none; background: transparent; color: var(--text-primary); font-weight: 600; font-size: 0.84rem; min-height: 40px; min-width: 40px; padding: 0.35rem 0.6rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; text-decoration: none; }
+    button:hover, a.nav-home:hover { background: var(--accent-soft); }
+    button.active { background: var(--accent); color: #ffffff; }
+    [data-theme="dark"] button.active { color: #090d16; }
+    .btn-outline { border: 1.5px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); }
+    .workspace { flex: 1; display: flex; position: relative; min-height: 0; }
+    aside.sidebar { width: 350px; max-width: 90vw; background: var(--bg-panel); border-right: 2px solid var(--border-color); display: flex; flex-direction: column; overflow-y: auto; transition: margin-left 0.25s ease, transform 0.25s ease; z-index: 20; }
+    aside.sidebar.collapsed { margin-left: -350px; }
+    details.accordion { border-bottom: 1.5px solid var(--border-color); }
+    details.accordion summary { list-style: none; padding: 0.72rem 0.85rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 46px; }
+    details.accordion summary::-webkit-details-marker { display: none; }
+    details.accordion[open] summary { background: var(--accent-soft); border-bottom: 1px solid var(--border-color); }
+    .accordion-body { padding: 0.8rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .step-item { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.48rem 0.65rem; line-height: 1.3; }
+    .dim-box { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.55rem; background: var(--bg-canvas); font-size: 0.83rem; line-height: 1.45; }
+    .control-label { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; }
+    input[type="range"] { width: 100%; height: 28px; accent-color: var(--accent); }
+    main.stage-container { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg-canvas); }
+    .view-switcher-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem; padding: 0.45rem 0.75rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); }
+    .dual-canvas-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; min-height: 400px; }
+    .dual-canvas-grid.mode-3d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-3d .pane-2d { display: none; }
+    .dual-canvas-grid.mode-2d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-2d .pane-3d { display: none; }
+    .viewport-pane { border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-canvas); overflow: hidden; display: flex; flex-direction: column; min-height: 350px; }
+    .pane-header { padding: 0.35rem 0.65rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem; font-weight: 700; font-size: 0.84rem; }
+    .pane-tools { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .pane-tools button { min-height: 34px; min-width: 34px; padding: 0.2rem 0.45rem; font-size: 0.78rem; border: 1px solid var(--border-color); border-radius: 6px; }
+    #threeContainer { flex: 1; width: 100%; height: 100%; touch-action: none; }
+    .sheet-scroll-area { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 0.5rem; touch-action: pan-x pan-y pinch-zoom; }
+    #drawingSvg { background: #ffffff; border: 2px solid #000000; transform-origin: center center; transition: transform 0.15s ease-out; max-width: none; }
+    [data-theme="dark"] #drawingSvg { background: #0f172a; border-color: #38bdf8; }
+    .teleprompter-bar { background: var(--bg-teleprompter); color: var(--text-teleprompter); padding: 0.65rem 0.9rem; border-top: 2px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .subtitle-box { flex: 1; min-width: 240px; }
+    .step-badge-live { display: inline-block; background: var(--accent); color: #ffffff; font-weight: 700; font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 4px; margin-bottom: 0.25rem; }
+    [data-theme="dark"] .step-badge-live { color: #090d16; }
+    .teleprompter-text { font-size: 1rem; font-weight: 600; line-height: 1.45; }
+    .voice-hint { font-size: 0.78rem; color: #fbbf24; margin-top: 0.2rem; display: none; }
+    .narration-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .narration-controls button { background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; }
+    .narration-controls button.active { background: var(--accent); }
+    .quiz-card { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .quiz-opt { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 6px; padding: 0.45rem 0.6rem; }
+    .quiz-opt.correct { background: var(--success); color: #fff; }
+    .quiz-opt.wrong { background: var(--danger); color: #fff; }
+    @media (max-width: 920px) {
+      aside.sidebar { position: fixed; top: 56px; bottom: 0; left: 0; box-shadow: 4px 0 20px rgba(0,0,0,0.25); }
+      aside.sidebar.collapsed { transform: translateX(-105%); margin-left: 0; }
+      .dual-canvas-grid { grid-template-columns: 1fr; }
+      .viewport-pane { min-height: 300px; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="topbar">
+    <div class="brand-area">
+      <a href="index.html" class="nav-home btn-outline" title="Home">🏠</a>
+      <button id="toggleSidebarBtn" class="btn-outline">☰ <span data-i18n="panelBtn">Panel</span></button>
+      <span class="brand-badge">SHEET 03</span>
+      <span class="brand-title" data-i18n="appTitle">Technical Sketching: Isometric & Oblique</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="btn-group">
+        <button class="lang-btn active" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        <button class="lang-btn" data-lang="ml">മലയാളം</button>
+      </div>
+      <div class="btn-group">
+        <button id="fontDownBtn">A-</button>
+        <button id="fontResetBtn">A</button>
+        <button id="fontUpBtn">A+</button>
+      </div>
+      <div class="btn-group">
+        <button class="theme-btn active" data-theme-val="light" data-i18n="light">Light</button>
+        <button class="theme-btn" data-theme-val="projector" data-i18n="projector">Projector</button>
+        <button class="theme-btn" data-theme-val="dark" data-i18n="dark">Dark</button>
+      </div>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar">
+      <details class="accordion" open>
+        <summary><span data-i18n="accSteps">📐 Step-by-Step Construction</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <div class="btn-group" style="width:100%;">
+            <button id="prevStepBtn" style="flex:1;">⏮ <span data-i18n="prev">Prev</span></button>
+            <button id="autoPlayBtn" style="flex:1;">▶ <span data-i18n="auto">Auto</span></button>
+            <button id="nextStepBtn" style="flex:1;"><span data-i18n="next">Next</span> ⏭</button>
+          </div>
+          <div id="stepListContainer" style="display:flex; flex-direction:column; gap:0.4rem;"></div>
+        </div>
+      </details>
+
+      <details class="accordion" open>
+        <summary><span data-i18n="accDims">📏 Interactive Controls & Dimensions</span><span>▼</span></summary>
+        <div class="accordion-body">
+          
+  <div class="control-label"><span>Oblique Depth Mode:</span></div>
+  <div class="btn-group" style="width:100%;">
+    <button id="obCavBtn" class="active" style="flex:1;">Cavalier (40 mm Full)</button>
+    <button id="obCabBtn" style="flex:1;">Cabinet (20 mm Half)</button>
+  </div>
+
+          <div id="dimFormulaBox" class="dim-box"></div>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span data-i18n="accQuiz">🎯 Classroom Quiz (Roll No. 1–21)</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <button id="pickRollBtn" class="btn-outline" style="width:100%; background:var(--accent-soft);">🎲 <span data-i18n="pickTrainee">Pick Random Trainee (1–21)</span></button>
+          <div id="rollDisplay" style="font-weight:700; text-align:center; padding:0.4rem; border:1.5px dashed var(--accent); border-radius:8px;">Roll No. 1–21</div>
+          <div id="quizContainer" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        </div>
+      </details>
+    </aside>
+
+    <main class="stage-container">
+      <div class="view-switcher-bar">
+        <div class="btn-group">
+          <button class="layout-btn active" data-layout="split" data-i18n="viewSplit">Split (3D + 2D)</button>
+          <button class="layout-btn" data-layout="3d" data-i18n="view3D">3D Only</button>
+          <button class="layout-btn" data-layout="2d" data-i18n="view2D">2D Sheet Only</button>
+        </div>
+        <div class="pane-tools">
+          <button id="camIsoBtn">Isometric</button>
+          <button id="camFrontBtn">Front</button>
+          <button id="camTopBtn">Top</button>
+          <button id="camResetBtn">↺</button>
+        </div>
+      </div>
+
+      <div id="dualCanvasGrid" class="dual-canvas-grid">
+        <section class="viewport-pane pane-3d">
+          <div class="pane-header"><span data-i18n="pane3dTitle">🧊 3D Model View</span><div class="pane-tools"><button id="zoom3dInBtn">+</button><button id="zoom3dOutBtn">−</button></div></div>
+          <div id="threeContainer"></div>
+        </section>
+
+        <section class="viewport-pane pane-2d">
+          <div class="pane-header"><span data-i18n="pane2dTitle">📄 2D Engineering Drawing Sheet</span><div class="pane-tools"><button id="zoom2dOutBtn">−</button><span id="zoom2dLabel" style="padding:0 0.35rem; align-self:center; font-size:0.78rem;">100%</span><button id="zoom2dInBtn">+</button><button id="zoom2dFitBtn">Fit</button></div></div>
+          <div class="sheet-scroll-area">
+            <svg id="drawingSvg" width="640" height="460" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="620" height="440" fill="none" stroke="currentColor" stroke-width="2.5" />
+              <rect x="16" y="16" width="608" height="428" fill="none" stroke="currentColor" stroke-width="1" />
+              <!-- Safe Drawing Canvas: x=[26..614], y=[26..350] -->
+              <g id="svgMainGroup"></g>
+              <!-- Flush Bottom-Right Title Block -->
+              <g transform="translate(342, 368)">
+                <rect x="0" y="0" width="282" height="76" fill="var(--bg-panel, #ffffff)" stroke="currentColor" stroke-width="1.8" />
+                <line x1="0" y1="25" x2="282" y2="25" stroke="currentColor" stroke-width="1.2" />
+                <line x1="0" y1="50" x2="282" y2="50" stroke="currentColor" stroke-width="1.2" />
+                <text x="8" y="17" fill="currentColor" font-weight="bold" font-size="11">CITS ELECTRICIAN • SHEET 03</text>
+                <text x="8" y="42" fill="currentColor" font-weight="bold" font-size="9.5">TECHNICAL SKETCHING (ISOMETRIC & OBLIQUE)</text>
+                <text id="tbDynamicSub" x="8" y="67" fill="#dc2626" font-weight="bold" font-size="9.5">ISOMETRIC (30°) & CAVALIER OBLIQUE (45°)</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </div>
+
+      <footer class="teleprompter-bar">
+        <div class="subtitle-box">
+          <span id="liveStepBadge" class="step-badge-live">STEP 1 / 6</span>
+          <div id="teleprompterText" class="teleprompter-text"></div>
+          <div id="voiceHint" class="voice-hint"></div>
+        </div>
+        <div class="narration-controls"><button id="narratePlayBtn" class="active">🔊 <span data-i18n="narrateBtn">Narrate</span></button><button id="narrateStopBtn">⏹ <span data-i18n="stopBtn">Stop</span></button><button id="speechRateBtn">1.0x</button></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    
+const I18N = {
+  en: {
+    panelBtn: "Panel", appTitle: "Technical Sketching: Isometric & Oblique", light: "Light", projector: "Projector", dark: "Dark",
+    accSteps: "📐 Step-by-Step Sketching", prev: "Prev", auto: "Auto", next: "Next",
+    accDims: "📏 Sketching Axes & Dimensions", pickTrainee: "Pick Random Trainee (1–21)", accQuiz: "🎯 Classroom Quiz (Roll No. 1–21)",
+    viewSplit: "Split (3D + 2D)", view3D: "3D Only", view2D: "2D Sheet Only",
+    pane3dTitle: "🧊 3D Workshop V-Block & Axes", pane2dTitle: "📄 2D Isometric vs. Oblique Sketching Sheet",
+    narrateBtn: "Narrate", stopBtn: "Stop",
+    voiceMissing: "Note: Offline voice pack not installed on device. Read subtitle above.",
+    steps: [
+      {
+        title: "Step 1: Importance of Freehand Technical Sketching",
+        getText: () => "Technical Sketching: Electricians use freehand sketching on site to record machine dimensions, busbar layouts, and panel cutouts before making final instrument drawings.",
+        dims: "<strong>Job:</strong> Stepped V-Block (60 × 40 × 40 mm)<br><strong>Pencil:</strong> Soft HB for visible lines, 2H for construction grid."
+      },
+      {
+        title: "Step 2: Isometric Axes (30° Left, 90° Vertical, 30° Right)",
+        getText: () => "Isometric Sketching Axes: Draw a horizontal ground line. From point O, draw three axes—vertical (90°) and two receding axes at 30° on both sides, spaced 120° apart.",
+        dims: "<strong>Isometric Axes:</strong> 30° – 90° – 30° (120° between axes)<br><strong>Scale:</strong> True length (1:1) along all three axes in sketching."
+      },
+      {
+        title: "Step 3: Construct Isometric Crating Box (60 × 40 × 40 mm)",
+        getText: () => "Isometric Box: Mark Length = 60 mm on left 30° axis, Width = 40 mm on right 30° axis, and Height = 40 mm vertically to form a light 2H bounding box.",
+        dims: "<strong>Box Dimensions:</strong> L = 60 mm, W = 40 mm, H = 40 mm<br><strong>Rule:</strong> Always enclose the object inside a light box first."
+      },
+      {
+        title: "Step 4: Darken Isometric Object & V-Slot Edges",
+        getText: () => "Finish Isometric View: Cut out the 20 mm step and center V-groove inside the box, then darken all visible object edges with a sharp HB pencil.",
+        dims: "<strong>Step Cut:</strong> 20 mm deep × 20 mm high<br><strong>V-Groove:</strong> 20 mm wide × 10 mm deep at top center."
+      },
+      {
+        title: "Step 5: Oblique Sketching (Front Face True + 45° Receding)",
+        getText: (st) => st.modeVal === "B"
+          ? "Cabinet Oblique (Half Depth): Front face is drawn true shape (0° & 90°), while the 45° receding depth is halved from 40 mm to 20 mm so it looks natural!"
+          : "Cavalier Oblique (Full Depth): Front face is drawn true shape (0° & 90°), and the receding depth is drawn at 45° with full 40 mm length.",
+        dims: "<strong>Front Face:</strong> True shape (0° horizontal, 90° vertical)<br><strong>Receding Axis:</strong> 45° (Cavalier = 40 mm full, Cabinet = 20 mm half)."
+      },
+      {
+        title: "Step 6: Compare Isometric vs. Oblique Side-by-Side",
+        getText: () => "Comparison: Isometric shows three faces equally at 30°/30°, whereas Oblique shows the front circular/profile face in true shape without distortion.",
+        dims: "<strong>Best Use:</strong> Isometric for 3D assemblies; Oblique when front face has circles or holes."
+      }
+    ],
+    quiz: [
+      { q: "At what angle to the horizontal are the two receding axes drawn in Isometric sketching?", opts: ["30° and 30°", "45° and 45°", "60° and 30°"], ans: 0 },
+      { q: "In Cabinet Oblique sketching, how is the depth along the 45° receding axis drawn?", opts: ["Full scale (1:1)", "Half scale (1:2)", "Double scale (2:1)"], ans: 1 },
+      { q: "Which pencil grade is best for light construction boxes in freehand sketching?", opts: ["2H", "2B", "6B"], ans: 0 }
+    ]
+  },
+  hi: {
+    panelBtn: "पैनल", appTitle: "टेक्निकल स्केचिंग: आइसोमेट्रिक और ऑब्लिक", light: "लाइट", projector: "प्रोजेक्टर", dark: "डार्क",
+    accSteps: "📐 स्टेप-बाय-स्टेप स्केचिंग", prev: "पीछे", auto: "ऑटो", next: "आगे",
+    accDims: "📏 स्केचिंग अक्ष और माप", pickTrainee: "रैंडम ट्रेनी चुनें (1–21)", accQuiz: "🎯 क्लासरूम क्विज़ (रोल नं. 1–21)",
+    viewSplit: "स्प्लिट (3D + 2D)", view3D: "केवल 3D", view2D: "केवल 2D शीट",
+    pane3dTitle: "🧊 3D वर्कशॉप V-ब्लॉक और अक्ष", pane2dTitle: "📄 2D आइसोमेट्रिक और ऑब्लिक शीट",
+    narrateBtn: "आवाज़ सुनें", stopBtn: "रोकें",
+    voiceMissing: "नोट: डिवाइस में हिन्दी वॉइस इंस्टॉल नहीं है, कृपया सबटाइटल पढ़ें।",
+    steps: [
+      { title: "स्टेप 1: फ्रीहैंड टेक्निकल स्केचिंग का महत्व", getText: () => "Technical Sketching: साइट पर मशीन पार्ट्स, बसबार और पैनल कटआउट का माप नोट करने के लिए बिना स्केल के साफ फ्रीहैंड स्केच बनाया जाता है।", dims: "<strong>जॉब:</strong> स्टेप्ड V-Block (60 × 40 × 40 mm)<br><strong>पेंसिल:</strong> ऑब्जेक्ट के लिए HB, गाइड बॉक्स के लिए 2H।" },
+      { title: "स्टेप 2: आइसोमेट्रिक अक्ष (30° बाएं, 90° सीधा, 30° दाएं)", getText: () => "Isometric Axes: एक सीधी क्षैतिज लाइन खींचें। बिंदु O से बीच में 90° सीधी और दोनों तरफ 30° की दो तिरछी रेखाएं खींचें।", dims: "<strong>Isometric Axes:</strong> 30° – 90° – 30° (आपस में 120° कोण)<br><strong>स्केल:</strong> तीनों अक्षों पर पूरा माप (1:1) लिया जाता है।" },
+      { title: "स्टेप 3: आइसोमेट्रिक बॉक्स बनाएं (60 × 40 × 40 mm)", getText: () => "Isometric Box: बाएं 30° पर लंबाई 60 mm, दाएं 30° पर चौड़ाई 40 mm और ऊपर 40 mm ऊंचाई लेकर 2H पेंसिल से हल्का बॉक्स बनाएं।", dims: "<strong>बॉक्स माप:</strong> L = 60 mm, W = 40 mm, H = 40 mm<br><strong>नियम:</strong> पहले हमेशा हल्का बाहरी बॉक्स बनाएं।" },
+      { title: "स्टेप 4: स्टेप और V-स्लॉट काटकर HB से गहरा करें", getText: () => "Finish Isometric: बॉक्स के अंदर 20 mm का स्टेप और ऊपर बीच में V-खांचा काटें, फिर सभी मुख्य किनारों को HB पेंसिल से गहरा करें।", dims: "<strong>स्टेप कट:</strong> 20 mm गहरा × 20 mm ऊंचा<br><strong>V-ग्रूव:</strong> ऊपर बीच में 20 mm चौड़ा × 10 mm गहरा।" },
+      { title: "स्टेप 5: ऑब्लिक स्केचिंग (फ्रंट सीधा + 45° गहराई)", getText: (st) => st.modeVal === "B" ? "Cabinet Oblique: सामने का हिस्सा असली आकार (0° और 90°) में बनाएं, और 45° वाली गहराई 40 mm की जगह आधी (20 mm) रखें।" : "Cavalier Oblique: सामने का हिस्सा असली आकार (0° और 90°) में बनाएं, और 45° पर पूरी गहराई 40 mm खींचें।", dims: "<strong>फ्रंट फेस:</strong> असली आकार (0° और 90°)<br><strong>गहराई अक्ष:</strong> 45° (Cavalier = 40 mm, Cabinet = 20 mm आधा)।" },
+      { title: "स्टेप 6: आइसोमेट्रिक और ऑब्लिक की तुलना", getText: () => "तुलना: Isometric में तीनों तरफ 30° कोण होता है, जबकि Oblique में सामने का गोल या प्रोफाइल हिस्सा बिना टेढ़ा हुए असली दिखता है।", dims: "<strong>उपयोग:</strong> 3D असेंबली के लिए Isometric; सामने गोल छेद होने पर Oblique।" }
+    ],
+    quiz: [
+      { q: "Isometric स्केचिंग में दोनों तिरछे अक्ष क्षैतिज रेखा से कितने कोण पर खींचे जाते हैं?", opts: ["30° और 30°", "45° और 45°", "60° और 30°"], ans: 0 },
+      { q: "Cabinet Oblique स्केचिंग में 45° की गहराई कितनी ली जाती है?", opts: ["पूरी लंबाई (1:1)", "आधी लंबाई (1:2)", "दोगुनी लंबाई (2:1)"], ans: 1 },
+      { q: "हल्की कंस्ट्रक्शन लाइन बनाने के लिए कौन सी पेंसिल उपयोग होती है?", opts: ["2H", "2B", "6B"], ans: 0 }
+    ]
+  },
+  ml: {
+    panelBtn: "പാനൽ", appTitle: "ടെക്നിക്കൽ സ്കെച്ചിംഗ്: ഐസോമെട്രിക് & ഒബ്ലിക്", light: "ലൈറ്റ്", projector: "പ്രൊജക്ടർ", dark: "ഡാർക്ക്",
+    accSteps: "📐 ഘട്ടം ഘട്ടമായുള്ള സ്കെച്ചിംഗ്", prev: "പിന്നിലേക്ക്", auto: "ഓട്ടോ", next: "അടുത്തത്",
+    accDims: "📏 സ്കെച്ചിംഗ് അളവുകൾ", pickTrainee: "ട്രെയിനിയെ തിരഞ്ഞെടുക്കുക (1–21)", accQuiz: "🎯 ക്ലാസ് റൂം ക്വിസ് (റോൾ നമ്പർ 1–21)",
+    viewSplit: "സ്പ്ലിറ്റ് (3D + 2D)", view3D: "3D മാത്രം", view2D: "2D ഷീറ്റ് മാത്രം",
+    pane3dTitle: "🧊 3D വർക്ക്‌ഷോപ്പ് V-ബ്ലോക്കും ആക്സിസുകളും", pane2dTitle: "📄 2D ഐസോമെട്രിക് vs ഒബ്ലിക് ഷീറ്റ്",
+    narrateBtn: "ശബ്ദം കേൾക്കുക", stopBtn: "നിർത്തുക",
+    voiceMissing: "ശ്രദ്ധിക്കുക: ഫോണിൽ മലയാളം വോയ്സ് ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. സബ്ടൈറ്റിൽ വായിക്കുക.",
+    steps: [
+      { title: "ഘട്ടം 1: ഫ്രീഹാൻഡ് ടെക്നിക്കൽ സ്കെച്ചിംഗ്", getText: () => "Technical Sketching: വർക്ക്‌ഷോപ്പിലും സൈറ്റിലും ഉപകരണങ്ങളുടെ അളവുകൾ വേഗത്തിൽ രേഖപ്പെടുത്താൻ ഫ്രീഹാൻഡ് സ്കെച്ചിംഗ് ഉപയോഗിക്കുന്നു.", dims: "<strong>ജോബ്:</strong> സ്റ്റെപ്പ്ഡ് V-Block (60 × 40 × 40 mm)<br><strong>പെൻസിൽ:</strong> പ്രധാന വരകൾക്ക് HB, ബോക്സിന് 2H." },
+      { title: "ഘട്ടം 2: ഐസോമെട്രിക് ആക്സിസുകൾ (30° – 90° – 30°)", getText: () => "Isometric Axes: ഒരു തിരശ്ചീന വര വരച്ച് O എന്ന പോയിന്റിൽ നിന്ന് നടുവിൽ 90° കുത്തനെയും ഇരുവശത്തും 30° ചെരിച്ചും മൂന്ന് ആക്സിസുകൾ വരയ്ക്കുക.", dims: "<strong>Isometric Axes:</strong> 30° – 90° – 30° (തമ്മിൽ 120° കോൺ)<br><strong>സ്കെയിൽ:</strong> മൂന്ന് ദിശയിലും മുഴുവൻ അളവ് (1:1) എടുക്കുന്നു." },
+      { title: "ഘട്ടം 3: ഐസോമെട്രിക് ബോക്സ് വരയ്ക്കുക (60 × 40 × 40 mm)", getText: () => "Isometric Box: ഇടത് 30° വരയിൽ 60 mm നീളവും വലത് 30° വരയിൽ 40 mm വീതിയും മുകളിലേക്ക് 40 mm ഉയരവും എടുത്ത് 2H പെൻസിൽ കൊണ്ട് ബോക്സ് വരയ്ക്കുക.", dims: "<strong>ബോക്സ് അളവ്:</strong> L = 60 mm, W = 40 mm, H = 40 mm<br><strong>നിയമം:</strong> ആദ്യം നേർത്ത ബോക്സ് വരച്ച ശേഷം രൂപം വെട്ടിയെടുക്കുക." },
+      { title: "ഘട്ടം 4: സ്റ്റെപ്പും V-ഗ്രൂവും വരച്ച് HB കൊണ്ട് കടുപ്പിക്കുക", getText: () => "Finish Isometric: ബോക്സിനുള്ളിൽ 20 mm സ്റ്റെപ്പും മുകളിൽ നടുവിലായി V-ഗ്രൂവും വരച്ച ശേഷം പ്രധാന അരികുകൾ HB പെൻസിൽ കൊണ്ട് കടുപ്പിക്കുക.", dims: "<strong>സ്റ്റെപ്പ്:</strong> 20 mm ആഴം × 20 mm ഉയരം<br><strong>V-ഗ്രൂവ്:</strong> മുകളിൽ നടുവിൽ 20 mm വീതി × 10 mm ആഴം." },
+      { title: "ഘട്ടം 5: ഒബ്ലിക് സ്കെച്ചിംഗ് (മുൻവശം നേരെ + 45° ആഴം)", getText: (st) => st.modeVal === "B" ? "Cabinet Oblique: മുൻവശം യഥാർത്ഥ രൂപത്തിൽ (0°, 90°) വരയ്ക്കുക, 45° ആഴം 40 mm-ന് പകരം പകുതിയായി (20 mm) വരയ്ക്കുക." : "Cavalier Oblique: മുൻവശം യഥാർത്ഥ രൂപത്തിൽ (0°, 90°) വരയ്ക്കുക, 45° ചെരിവിൽ മുഴുവൻ 40 mm ആഴം വരയ്ക്കുക.", dims: "<strong>മുൻവശം:</strong> യഥാർത്ഥ രൂപം (0° & 90°)<br><strong>ആഴം:</strong> 45° ചെരിവിൽ (Cavalier = 40 mm, Cabinet = 20 mm)." },
+      { title: "ഘട്ടം 6: ഐസോമെട്രിക് & ഒബ്ലിക് താരതമ്യം", getText: () => "താരതമ്യം: Isometric-ൽ മൂന്ന് വശങ്ങളും 30° ചെരിവിലാണ്; എന്നാൽ Oblique-ൽ മുൻവശത്തെ വൃത്തങ്ങളും ദ്വാരങ്ങളും വളയാതെ കൃത്യമായി കാണാം.", dims: "<strong>ഉപയോഗം:</strong> 3D മോഡലുകൾക്ക് Isometric; മുൻവശത്ത് വൃത്തങ്ങളുണ്ടെങ്കിൽ Oblique." }
+    ],
+    quiz: [
+      { q: "Isometric സ്കെച്ചിംഗിൽ രണ്ട് ചെരിഞ്ഞ ആക്സിസുകൾ തിരശ്ചീന വരയുമായി എത്ര ഡിഗ്രി കോൺ ഉണ്ടാക്കുന്നു?", opts: ["30° & 30°", "45° & 45°", "60° & 30°"], ans: 0 },
+      { q: "Cabinet Oblique രീതിയിൽ 45° ആഴം എത്ര അളവിലാണ് വരയ്ക്കുന്നത്?", opts: ["മുഴുവൻ അളവ് (1:1)", "പകുതി അളവ് (1:2)", "ഇരട്ടി അളവ് (2:1)"], ans: 1 },
+      { q: "നേർത്ത കൺസ്ട്രക്ഷൻ വരകൾക്കായി ഉപയോഗിക്കുന്ന പെൻസിൽ ഏതാണ്?", opts: ["2H", "2B", "6B"], ans: 0 }
+    ]
+  }
+};
+
+
+    const state = { lang: "en", theme: "light", fontScale: 1, step: 0, modeVal: "A", sliderVal: 45, zoom2d: 1, autoPlayTimer: null, speechRate: 1.0 };
+
+    const container = document.getElementById("threeContainer");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(5.5, 4.5, 6.8);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+    const dLight = new THREE.DirectionalLight(0xffffff, 0.65); dLight.position.set(5, 8, 7); scene.add(dLight);
+
+    
+  const vBlockGroup = new THREE.Group();
+  scene.add(vBlockGroup);
+  const bMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.35 });
+  const eMat = new THREE.LineBasicMaterial({ color: 0x0f172a });
+  function addBox(w, h, d, x, y, z) {
+    const g = new THREE.BoxGeometry(w, h, d);
+    const m = new THREE.Mesh(g, bMat);
+    m.position.set(x, y, z);
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), eMat));
+    vBlockGroup.add(m);
+  }
+  // 60x40x40 stepped V-block (scaled 1 unit = 20mm -> 3 x 2 x 2)
+  addBox(3.0, 1.0, 2.0, 0, 0.5, 0);          // Bottom base 60x20x40
+  addBox(2.0, 1.0, 2.0, -0.5, 1.5, 0);       // Upper rear block 40x20x40
+  // Axes helper lines
+  const axMat = new THREE.LineBasicMaterial({ color: 0xdc2626 });
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1.5,0,1), new THREE.Vector3(2.4,0,1)]), axMat));
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1.5,0,1), new THREE.Vector3(-1.5,2.6,1)]), axMat));
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1.5,0,1), new THREE.Vector3(-1.5,0,-1.8)]), axMat));
+  function sync3D() { vBlockGroup.visible = state.step >= 2; }
+  function onFrame() {}
+
+
+    function resizeThree() { const w = container.clientWidth || 400, h = container.clientHeight || 340; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
+    window.addEventListener("resize", resizeThree);
+    function animate() { requestAnimationFrame(animate); if (typeof onFrame === "function") onFrame(); controls.update(); renderer.render(scene, camera); }
+
+    
+  function render2DSheet() {
+    const g = document.getElementById("svgMainGroup");
+    const strokeMain = state.theme === "dark" ? "#f8fafc" : "#000000";
+    const sw = state.theme === "projector" ? 3 : 2.2;
+    const isCab = state.modeVal === "B";
+    document.getElementById("tbDynamicSub").textContent = isCab ? "ISOMETRIC (30°) & CABINET OBLIQUE (45°)" : "ISOMETRIC (30°) & CAVALIER OBLIQUE (45°)";
+    let html = "";
+
+    // Left Half: Isometric View (Centered around ox=175, oy=275, fits strictly inside y=[65..310])
+    const ox = 175, oy = 275;
+    const c30 = 0.866, s30 = 0.5;
+    const L = 105, W = 72, H = 72;
+    // Ground line & 30-90-30 axes
+    html += `
+      <line x1="45" y1="${oy}" x2="305" y2="${oy}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3" />
+      <text x="120" y="52" fill="#0369a1" font-weight="bold" font-size="11.5">1. ISOMETRIC SKETCH (30° / 30°)</text>
+      <text x="${ox - 55}" y="${oy + 14}" fill="#dc2626" font-size="10" font-weight="bold">30°</text>
+      <text x="${ox + 38}" y="${oy + 14}" fill="#dc2626" font-size="10" font-weight="bold">30°</text>
+    `;
+
+    if (state.step >= 1) {
+      // Isometric Axes
+      html += `
+        <line x1="${ox}" y1="${oy}" x2="${(ox - L*c30).toFixed(1)}" y2="${(oy - L*s30).toFixed(1)}" stroke="#dc2626" stroke-width="1.4" />
+        <line x1="${ox}" y1="${oy}" x2="${(ox + W*c30).toFixed(1)}" y2="${(oy - W*s30).toFixed(1)}" stroke="#dc2626" stroke-width="1.4" />
+        <line x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy - H}" stroke="#dc2626" stroke-width="1.4" />
+      `;
+    }
+    if (state.step >= 2) {
+      // Light 2H Isometric Crating Box
+      const p0 = [ox, oy];
+      const pL = [ox - L*c30, oy - L*s30];
+      const pR = [ox + W*c30, oy - W*s30];
+      const pB = [ox - L*c30 + W*c30, oy - L*s30 - W*s30];
+      html += `
+        <g stroke="#64748b" stroke-width="1" stroke-dasharray="3,3" fill="none">
+          <polygon points="${p0[0]},${p0[1]-H} ${pL[0]},${pL[1]-H} ${pB[0]},${pB[1]-H} ${pR[0]},${pR[1]-H}" />
+          <line x1="${pL[0]}" y1="${pL[1]}" x2="${pL[0]}" y2="${pL[1]-H}" />
+          <line x1="${pR[0]}" y1="${pR[1]}" x2="${pR[0]}" y2="${pR[1]-H}" />
+          <line x1="${pB[0]}" y1="${pB[1]}" x2="${pB[0]}" y2="${pB[1]-H}" />
+        </g>
+        <text x="${ox - 78}" y="${oy - 12}" fill="#15803d" font-size="9.5" font-weight="bold">L=60</text>
+        <text x="${ox + 42}" y="${oy - 6}" fill="#15803d" font-size="9.5" font-weight="bold">W=40</text>
+        <text x="${ox + 4}" y="${oy - 32}" fill="#15803d" font-size="9.5" font-weight="bold">H=40</text>
+      `;
+    }
+    if (state.step >= 3) {
+      // Darkened Stepped Block in Isometric
+      const hs = H / 2, ls = L * 0.65;
+      const p0 = [ox, oy];
+      const pL = [ox - L*c30, oy - L*s30];
+      const pR = [ox + W*c30, oy - W*s30];
+      const pStep1 = [ox - ls*c30, oy - ls*s30 - hs];
+      const pStep2 = [ox - ls*c30 + W*c30, oy - ls*s30 - W*s30 - hs];
+      const pTop1 = [ox - ls*c30, oy - ls*s30 - H];
+      const pTop2 = [ox - L*c30, oy - L*s30 - H];
+      const pTop3 = [ox - L*c30 + W*c30, oy - L*s30 - W*s30 - H];
+      const pTop4 = [ox - ls*c30 + W*c30, oy - ls*s30 - W*s30 - H];
+      html += `
+        <g stroke="${strokeMain}" stroke-width="${sw}" fill="rgba(3,105,161,0.12)">
+          <polygon points="${p0[0]},${p0[1]} ${pL[0]},${pL[1]} ${pTop2[0]},${pTop2[1]} ${pTop1[0]},${pTop1[1]} ${pStep1[0]},${pStep1[1]} ${ox},${oy-hs}" />
+          <polygon points="${p0[0]},${p0[1]} ${pR[0]},${pR[1]} ${pR[0]},${pR[1]-hs} ${ox},${oy-hs}" />
+          <polygon points="${ox},${oy-hs} ${pR[0]},${pR[1]-hs} ${pStep2[0]},${pStep2[1]} ${pStep1[0]},${pStep1[1]}" />
+          <polygon points="${pStep1[0]},${pStep1[1]} ${pStep2[0]},${pStep2[1]} ${pTop4[0]},${pTop4[1]} ${pTop1[0]},${pTop1[1]}" />
+          <polygon points="${pTop1[0]},${pTop1[1]} ${pTop4[0]},${pTop4[1]} ${pTop3[0]},${pTop3[1]} ${pTop2[0]},${pTop2[1]}" />
+        </g>
+      `;
+    }
+
+    // Right Half: Oblique Sketch (x=[365..565], y=[65..295])
+    if (state.step >= 4) {
+      const bx = 375, by = 275, lOb = 96, hOb = 76;
+      const dOb = isCab ? 32 : 58;
+      const dx = dOb * 0.707, dy = dOb * 0.707;
+      html += `
+        <text x="375" y="52" fill="#0369a1" font-weight="bold" font-size="11.5">2. OBLIQUE SKETCH (45°)</text>
+        <g stroke="${strokeMain}" stroke-width="${sw}" fill="rgba(22,163,74,0.12)">
+          <!-- True Front L-Face -->
+          <polygon points="${bx},${by} ${bx+lOb},${by} ${bx+lOb},${by-hOb/2} ${bx+lOb*0.65},${by-hOb/2} ${bx+lOb*0.65},${by-hOb} ${bx},${by-hOb}" />
+          <!-- 45 deg Receding Top & Side Faces -->
+          <polygon points="${bx},${by-hOb} ${bx+lOb*0.65},${by-hOb} ${bx+lOb*0.65+dx},${by-hOb-dy} ${bx+dx},${by-hOb-dy}" />
+          <polygon points="${bx+lOb*0.65},${by-hOb/2} ${bx+lOb},${by-hOb/2} ${bx+lOb+dx},${by-hOb/2-dy} ${bx+lOb*0.65+dx},${by-hOb/2-dy}" />
+          <polygon points="${bx+lOb},${by} ${bx+lOb+dx},${by-dy} ${bx+lOb+dx},${by-hOb/2-dy} ${bx+lOb},${by-hOb/2}" />
+          <line x1="${bx+lOb*0.65+dx}" y1="${by-hOb-dy}" x2="${bx+lOb*0.65+dx}" y2="${by-hOb/2-dy}" />
+        </g>
+        <text x="${bx+22}" y="${by+16}" fill="#15803d" font-size="10" font-weight="bold">Front = True Shape (0°/90°)</text>
+        <text x="${bx+lOb+4}" y="${by-6}" fill="#dc2626" font-size="10" font-weight="bold">45° (${isCab ? "20 mm" : "40 mm"})</text>
+      `;
+    }
+    g.innerHTML = html;
+  }
+
+
+    function getStepText() {
+      const s = I18N[state.lang].steps[state.step];
+      return typeof s.getText === "function" ? s.getText(state) : s.text;
+    }
+
+    function speakCurrentStep() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(getStepText());
+      utter.lang = { en: "en-IN", hi: "hi-IN", ml: "ml-IN" }[state.lang] || "en-IN";
+      utter.rate = state.speechRate;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find((v) => v.lang.toLowerCase().startsWith(state.lang));
+      const hintEl = document.getElementById("voiceHint");
+      if (matched) { utter.voice = matched; hintEl.style.display = "none"; }
+      else if (state.lang !== "en" && voices.length > 0) { hintEl.textContent = I18N[state.lang].voiceMissing; hintEl.style.display = "block"; }
+      else { hintEl.style.display = "none"; }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateUI() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+      const stepList = document.getElementById("stepListContainer"); stepList.innerHTML = "";
+      dict.steps.forEach((st, idx) => {
+        const b = document.createElement("button");
+        b.className = "step-item" + (idx === state.step ? " active" : "");
+        b.textContent = st.title;
+        b.onclick = () => { state.step = idx; updateUI(); speakCurrentStep(); };
+        stepList.appendChild(b);
+      });
+      document.getElementById("liveStepBadge").textContent = `STEP ${state.step + 1} / ${dict.steps.length}`;
+      document.getElementById("teleprompterText").textContent = getStepText();
+      document.getElementById("dimFormulaBox").innerHTML = dict.steps[state.step].dims;
+
+      const qContainer = document.getElementById("quizContainer"); qContainer.innerHTML = "";
+      dict.quiz.forEach((item, qIdx) => {
+        const card = document.createElement("div"); card.className = "quiz-card";
+        card.innerHTML = `<div style="font-weight:700; font-size:0.85rem;">Q${qIdx + 1}. ${item.q}</div>`;
+        item.opts.forEach((opt, oIdx) => {
+          const ob = document.createElement("button"); ob.className = "quiz-opt"; ob.textContent = opt;
+          ob.onclick = () => ob.classList.add(oIdx === item.ans ? "correct" : "wrong");
+          card.appendChild(ob);
+        });
+        qContainer.appendChild(card);
+      });
+      if (typeof sync3D === "function") sync3D();
+      render2DSheet();
+    }
+
+    document.getElementById("toggleSidebarBtn").onclick = () => { document.getElementById("sidebar").classList.toggle("collapsed"); setTimeout(resizeThree, 260); };
+    document.querySelectorAll(".lang-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".lang-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.lang = b.dataset.lang; updateUI(); speakCurrentStep(); }; });
+    document.querySelectorAll(".theme-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".theme-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.theme = b.dataset.themeVal; document.body.setAttribute("data-theme", state.theme); render2DSheet(); }; });
+    document.getElementById("fontDownBtn").onclick = () => { state.fontScale = Math.max(0.85, +(state.fontScale - 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.getElementById("fontResetBtn").onclick = () => { state.fontScale = 1; document.documentElement.style.setProperty("--font-scale", 1); };
+    document.getElementById("fontUpBtn").onclick = () => { state.fontScale = Math.min(1.5, +(state.fontScale + 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.querySelectorAll(".layout-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".layout-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); const g = document.getElementById("dualCanvasGrid"); g.className = "dual-canvas-grid"; if (b.dataset.layout === "3d") g.classList.add("mode-3d"); if (b.dataset.layout === "2d") g.classList.add("mode-2d"); setTimeout(resizeThree, 50); }; });
+    document.getElementById("prevStepBtn").onclick = () => { state.step = (state.step + 5) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("nextStepBtn").onclick = () => { state.step = (state.step + 1) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("autoPlayBtn").onclick = (e) => { if (state.autoPlayTimer) { clearInterval(state.autoPlayTimer); state.autoPlayTimer = null; e.currentTarget.classList.remove("active"); } else { e.currentTarget.classList.add("active"); speakCurrentStep(); state.autoPlayTimer = setInterval(() => document.getElementById("nextStepBtn").click(), 6000); } };
+
+    document.getElementById("camIsoBtn").onclick = () => { camera.position.set(5.5, 4.5, 6.8); controls.update(); };
+    document.getElementById("camFrontBtn").onclick = () => { camera.position.set(0, 1.5, 8.2); controls.update(); };
+    document.getElementById("camTopBtn").onclick = () => { camera.position.set(0, 8.5, 0.2); controls.update(); };
+    document.getElementById("camResetBtn").onclick = () => { camera.position.set(5.5, 4.5, 6.8); controls.update(); };
+    document.getElementById("zoom3dInBtn").onclick = () => { camera.position.multiplyScalar(0.85); controls.update(); };
+    document.getElementById("zoom3dOutBtn").onclick = () => { camera.position.multiplyScalar(1.15); controls.update(); };
+    const svgEl = document.getElementById("drawingSvg");
+    function apply2DZoom() { svgEl.style.transform = `scale(${state.zoom2d})`; document.getElementById("zoom2dLabel").textContent = `${Math.round(state.zoom2d * 100)}%`; }
+    document.getElementById("zoom2dInBtn").onclick = () => { state.zoom2d = Math.min(3, +(state.zoom2d + 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dOutBtn").onclick = () => { state.zoom2d = Math.max(0.5, +(state.zoom2d - 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dFitBtn").onclick = () => { state.zoom2d = 1; apply2DZoom(); };
+    document.getElementById("narratePlayBtn").onclick = speakCurrentStep;
+    document.getElementById("narrateStopBtn").onclick = () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
+    document.getElementById("speechRateBtn").onclick = (e) => { const rates = [0.8, 1.0, 1.2]; state.speechRate = rates[(rates.indexOf(state.speechRate) + 1) % rates.length]; e.target.textContent = `${state.speechRate.toFixed(1)}x`; };
+    document.getElementById("pickRollBtn").onclick = () => { const roll = Math.floor(Math.random() * 21) + 1; document.getElementById("rollDisplay").textContent = `🎓 Roll No. #${roll}`; };
+
+    
+  document.getElementById("obCavBtn").onclick = () => { state.modeVal = "A"; document.getElementById("obCavBtn").classList.add("active"); document.getElementById("obCabBtn").classList.remove("active"); updateUI(); speakCurrentStep(); };
+  document.getElementById("obCabBtn").onclick = () => { state.modeVal = "B"; document.getElementById("obCabBtn").classList.add("active"); document.getElementById("obCavBtn").classList.remove("active"); updateUI(); speakCurrentStep(); };
+
+
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    resizeThree(); updateUI(); animate();
+  </script>
+</body>
+</html>

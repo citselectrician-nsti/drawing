@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>CITS ED | SHEET 06: Isometric Views & Workshop Drawings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root { --font-scale: 1; --bg-app: #f1f5f9; --bg-panel: #ffffff; --bg-canvas: #f8fafc; --bg-teleprompter: #0f172a; --text-teleprompter: #f8fafc; --text-primary: #0f172a; --text-secondary: #334155; --border-color: #cbd5e1; --accent: #0369a1; --accent-soft: #e0f2fe; --danger: #dc2626; --success: #15803d; }
+    [data-theme="projector"] { --bg-app: #ffffff; --bg-panel: #ffffff; --bg-canvas: #ffffff; --bg-teleprompter: #000000; --text-teleprompter: #ffff00; --text-primary: #000000; --text-secondary: #000000; --border-color: #000000; --accent: #003566; --accent-soft: #ffea00; --danger: #d90429; --success: #006400; }
+    [data-theme="dark"] { --bg-app: #090d16; --bg-panel: #111827; --bg-canvas: #0b1120; --bg-teleprompter: #020617; --text-teleprompter: #38bdf8; --text-primary: #f8fafc; --text-secondary: #cbd5e1; --border-color: #334155; --accent: #38bdf8; --accent-soft: #1e293b; --danger: #f87171; --success: #4ade80; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: calc(16px * var(--font-scale)); }
+    body { font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Malayalam', sans-serif; background: var(--bg-app); color: var(--text-primary); min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
+    header.topbar { background: var(--bg-panel); border-bottom: 2px solid var(--border-color); padding: 0.5rem 0.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; z-index: 30; }
+    .brand-area { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .brand-badge { background: var(--accent); color: #fff; font-weight: 700; padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.82rem; }
+    [data-theme="dark"] .brand-badge { color: #090d16; }
+    .brand-title { font-weight: 700; font-size: 0.96rem; }
+    .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn-group { display: inline-flex; border: 1.5px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--bg-panel); }
+    button, a.nav-home { font-family: inherit; cursor: pointer; border: none; background: transparent; color: var(--text-primary); font-weight: 600; font-size: 0.84rem; min-height: 40px; min-width: 40px; padding: 0.35rem 0.6rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; text-decoration: none; }
+    button:hover, a.nav-home:hover { background: var(--accent-soft); }
+    button.active { background: var(--accent); color: #ffffff; }
+    [data-theme="dark"] button.active { color: #090d16; }
+    .btn-outline { border: 1.5px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); }
+    .workspace { flex: 1; display: flex; position: relative; min-height: 0; }
+    aside.sidebar { width: 350px; max-width: 90vw; background: var(--bg-panel); border-right: 2px solid var(--border-color); display: flex; flex-direction: column; overflow-y: auto; transition: margin-left 0.25s ease, transform 0.25s ease; z-index: 20; }
+    aside.sidebar.collapsed { margin-left: -350px; }
+    details.accordion { border-bottom: 1.5px solid var(--border-color); }
+    details.accordion summary { list-style: none; padding: 0.72rem 0.85rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 46px; }
+    details.accordion summary::-webkit-details-marker { display: none; }
+    details.accordion[open] summary { background: var(--accent-soft); border-bottom: 1px solid var(--border-color); }
+    .accordion-body { padding: 0.8rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .step-item { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.48rem 0.65rem; line-height: 1.3; }
+    .dim-box { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.55rem; background: var(--bg-canvas); font-size: 0.83rem; line-height: 1.45; }
+    .control-label { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; }
+    input[type="range"] { width: 100%; height: 28px; accent-color: var(--accent); }
+    main.stage-container { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg-canvas); }
+    .view-switcher-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem; padding: 0.45rem 0.75rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); }
+    .dual-canvas-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; min-height: 400px; }
+    .dual-canvas-grid.mode-3d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-3d .pane-2d { display: none; }
+    .dual-canvas-grid.mode-2d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-2d .pane-3d { display: none; }
+    .viewport-pane { border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-canvas); overflow: hidden; display: flex; flex-direction: column; min-height: 350px; }
+    .pane-header { padding: 0.35rem 0.65rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem; font-weight: 700; font-size: 0.84rem; }
+    .pane-tools { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .pane-tools button { min-height: 34px; min-width: 34px; padding: 0.2rem 0.45rem; font-size: 0.78rem; border: 1px solid var(--border-color); border-radius: 6px; }
+    #threeContainer { flex: 1; width: 100%; height: 100%; touch-action: none; }
+    .sheet-scroll-area { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 0.5rem; touch-action: pan-x pan-y pinch-zoom; }
+    #drawingSvg { background: #ffffff; border: 2px solid #000000; transform-origin: center center; transition: transform 0.15s ease-out; max-width: none; }
+    [data-theme="dark"] #drawingSvg { background: #0f172a; border-color: #38bdf8; }
+    .teleprompter-bar { background: var(--bg-teleprompter); color: var(--text-teleprompter); padding: 0.65rem 0.9rem; border-top: 2px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .subtitle-box { flex: 1; min-width: 240px; }
+    .step-badge-live { display: inline-block; background: var(--accent); color: #ffffff; font-weight: 700; font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 4px; margin-bottom: 0.25rem; }
+    [data-theme="dark"] .step-badge-live { color: #090d16; }
+    .teleprompter-text { font-size: 1rem; font-weight: 600; line-height: 1.45; }
+    .voice-hint { font-size: 0.78rem; color: #fbbf24; margin-top: 0.2rem; display: none; }
+    .narration-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .narration-controls button { background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; }
+    .narration-controls button.active { background: var(--accent); }
+    .quiz-card { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .quiz-opt { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 6px; padding: 0.45rem 0.6rem; }
+    .quiz-opt.correct { background: var(--success); color: #fff; }
+    .quiz-opt.wrong { background: var(--danger); color: #fff; }
+    @media (max-width: 920px) {
+      aside.sidebar { position: fixed; top: 56px; bottom: 0; left: 0; box-shadow: 4px 0 20px rgba(0,0,0,0.25); }
+      aside.sidebar.collapsed { transform: translateX(-105%); margin-left: 0; }
+      .dual-canvas-grid { grid-template-columns: 1fr; }
+      .viewport-pane { min-height: 300px; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="topbar">
+    <div class="brand-area">
+      <a href="index.html" class="nav-home btn-outline" title="Home">🏠</a>
+      <button id="toggleSidebarBtn" class="btn-outline">☰ <span data-i18n="panelBtn">Panel</span></button>
+      <span class="brand-badge">SHEET 06</span>
+      <span class="brand-title" data-i18n="appTitle">Isometric Views & Workshop Drawings</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="btn-group">
+        <button class="lang-btn active" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        <button class="lang-btn" data-lang="ml">മലയാളം</button>
+      </div>
+      <div class="btn-group">
+        <button id="fontDownBtn">A-</button>
+        <button id="fontResetBtn">A</button>
+        <button id="fontUpBtn">A+</button>
+      </div>
+      <div class="btn-group">
+        <button class="theme-btn active" data-theme-val="light" data-i18n="light">Light</button>
+        <button class="theme-btn" data-theme-val="projector" data-i18n="projector">Projector</button>
+        <button class="theme-btn" data-theme-val="dark" data-i18n="dark">Dark</button>
+      </div>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar">
+      <details class="accordion" open>
+        <summary><span data-i18n="accSteps">📐 Step-by-Step Construction</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <div class="btn-group" style="width:100%;">
+            <button id="prevStepBtn" style="flex:1;">⏮ <span data-i18n="prev">Prev</span></button>
+            <button id="autoPlayBtn" style="flex:1;">▶ <span data-i18n="auto">Auto</span></button>
+            <button id="nextStepBtn" style="flex:1;"><span data-i18n="next">Next</span> ⏭</button>
+          </div>
+          <div id="stepListContainer" style="display:flex; flex-direction:column; gap:0.4rem;"></div>
+        </div>
+      </details>
+
+      <details class="accordion" open>
+        <summary><span data-i18n="accDims">📏 Interactive Controls & Dimensions</span><span>▼</span></summary>
+        <div class="accordion-body">
+          
+  <div class="btn-group" style="width:100%;">
+    <button id="jobStoolBtn" class="active" style="flex:1;">Job 1: Stool</button>
+    <button id="jobPanelBtn" style="flex:1;">Job 2: Panel Box</button>
+  </div>
+
+          <div id="dimFormulaBox" class="dim-box"></div>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span data-i18n="accQuiz">🎯 Classroom Quiz (Roll No. 1–21)</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <button id="pickRollBtn" class="btn-outline" style="width:100%; background:var(--accent-soft);">🎲 <span data-i18n="pickTrainee">Pick Random Trainee (1–21)</span></button>
+          <div id="rollDisplay" style="font-weight:700; text-align:center; padding:0.4rem; border:1.5px dashed var(--accent); border-radius:8px;">Roll No. 1–21</div>
+          <div id="quizContainer" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        </div>
+      </details>
+    </aside>
+
+    <main class="stage-container">
+      <div class="view-switcher-bar">
+        <div class="btn-group">
+          <button class="layout-btn active" data-layout="split" data-i18n="viewSplit">Split (3D + 2D)</button>
+          <button class="layout-btn" data-layout="3d" data-i18n="view3D">3D Only</button>
+          <button class="layout-btn" data-layout="2d" data-i18n="view2D">2D Sheet Only</button>
+        </div>
+        <div class="pane-tools">
+          <button id="camIsoBtn">Isometric</button>
+          <button id="camFrontBtn">Front</button>
+          <button id="camTopBtn">Top</button>
+          <button id="camResetBtn">↺</button>
+        </div>
+      </div>
+
+      <div id="dualCanvasGrid" class="dual-canvas-grid">
+        <section class="viewport-pane pane-3d">
+          <div class="pane-header"><span data-i18n="pane3dTitle">🧊 3D Model View</span><div class="pane-tools"><button id="zoom3dInBtn">+</button><button id="zoom3dOutBtn">−</button></div></div>
+          <div id="threeContainer"></div>
+        </section>
+
+        <section class="viewport-pane pane-2d">
+          <div class="pane-header"><span data-i18n="pane2dTitle">📄 2D Engineering Drawing Sheet</span><div class="pane-tools"><button id="zoom2dOutBtn">−</button><span id="zoom2dLabel" style="padding:0 0.35rem; align-self:center; font-size:0.78rem;">100%</span><button id="zoom2dInBtn">+</button><button id="zoom2dFitBtn">Fit</button></div></div>
+          <div class="sheet-scroll-area">
+            <svg id="drawingSvg" width="640" height="460" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="620" height="440" fill="none" stroke="currentColor" stroke-width="2.5" />
+              <rect x="16" y="16" width="608" height="428" fill="none" stroke="currentColor" stroke-width="1" />
+              <!-- Safe Drawing Canvas: x=[26..614], y=[26..350] -->
+              <g id="svgMainGroup"></g>
+              <!-- Flush Bottom-Right Title Block -->
+              <g transform="translate(342, 368)">
+                <rect x="0" y="0" width="282" height="76" fill="var(--bg-panel, #ffffff)" stroke="currentColor" stroke-width="1.8" />
+                <line x1="0" y1="25" x2="282" y2="25" stroke="currentColor" stroke-width="1.2" />
+                <line x1="0" y1="50" x2="282" y2="50" stroke="currentColor" stroke-width="1.2" />
+                <text x="8" y="17" fill="currentColor" font-weight="bold" font-size="11">CITS ELECTRICIAN • SHEET 06</text>
+                <text x="8" y="42" fill="currentColor" font-weight="bold" font-size="9.5">ISOMETRIC WORKING DRAWINGS (STOOL & PANEL)</text>
+                <text id="tbDynamicSub" x="8" y="67" fill="#dc2626" font-weight="bold" font-size="9.5">SCALE 1:5 • ALL DIMENSIONS IN MM</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </div>
+
+      <footer class="teleprompter-bar">
+        <div class="subtitle-box">
+          <span id="liveStepBadge" class="step-badge-live">STEP 1 / 6</span>
+          <div id="teleprompterText" class="teleprompter-text"></div>
+          <div id="voiceHint" class="voice-hint"></div>
+        </div>
+        <div class="narration-controls"><button id="narratePlayBtn" class="active">🔊 <span data-i18n="narrateBtn">Narrate</span></button><button id="narrateStopBtn">⏹ <span data-i18n="stopBtn">Stop</span></button><button id="speechRateBtn">1.0x</button></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    
+const I18N = {
+  en: {
+    panelBtn: "Panel", appTitle: "Isometric Views & Workshop Drawings", light: "Light", projector: "Projector", dark: "Dark",
+    accSteps: "📐 Step-by-Step 2D → 3D Isometric", prev: "Prev", auto: "Auto", next: "Next",
+    accDims: "📏 Workshop Job & Dimensions", pickTrainee: "Pick Random Trainee (1–21)", accQuiz: "🎯 Classroom Quiz (Roll No. 1–21)",
+    viewSplit: "Split (3D + 2D)", view3D: "3D Only", view2D: "2D Sheet Only",
+    pane3dTitle: "🧊 3D Workshop Stool & Electrical Enclosure", pane2dTitle: "📄 2D Orthographic to Isometric Drawing Sheet",
+    narrateBtn: "Narrate", stopBtn: "Stop",
+    voiceMissing: "Note: Offline voice pack not installed on device. Read subtitle above.",
+    steps: [
+      {
+        title: "Step 1: Read Given Front & Top Views (Workshop Stool)",
+        getText: () => "Working Drawing: Examine the given 1st Angle Front View and Top View of a workshop wooden stool (Top 300 × 300 mm, Height 450 mm, Legs 40 × 40 mm).",
+        dims: "<strong>Job 1:</strong> Workshop Stool (300 × 300 × 450 mm)<br><strong>Top Plank:</strong> 30 mm thick; <strong>4 Legs:</strong> 40 × 40 mm square."
+      },
+      {
+        title: "Step 2: Draw Isometric Bounding Box (300 × 300 × 450 mm)",
+        getText: () => "Isometric Box: Draw the 30°/30° isometric base and vertical height lines for 300 × 300 × 450 mm using a light 2H pencil.",
+        dims: "<strong>Scale:</strong> 1:5 on sheet (60 × 60 × 90 mm drawn)<br><strong>Axes:</strong> 30° left, 30° right, 90° vertical."
+      },
+      {
+        title: "Step 3: Construct Top Plank (30 mm) & 4 Tapered Legs",
+        getText: () => "Stool Assembly: Draw the 30 mm thick top plank first, then project the 4 square legs (40 × 40 mm) and horizontal rails down to the floor plane.",
+        dims: "<strong>Rails:</strong> 50 mm wide placed 100 mm below top plank."
+      },
+      {
+        title: "Step 4: Workshop Electrical Panel Box (200 × 150 × 250 mm)",
+        getText: () => "Job 2 (Electrical Enclosure): Switch to the sheet metal electrical starter box (Width 200 mm, Depth 150 mm, Height 250 mm) with front circular meter cutout.",
+        dims: "<strong>Job 2:</strong> Electrical Starter Box (200 × 150 × 250 mm)<br><strong>Cutout:</strong> Ø60 mm ammeter hole on front door."
+      },
+      {
+        title: "Step 5: Four-Center Isometric Circle Method (Meter Cutout)",
+        getText: () => "Isometric Circle: A circle on an isometric face appears as an Ellipse. Construct an isometric rhombus of 60 × 60 mm and draw 4 circular arcs from the four centers!",
+        dims: "<strong>Method:</strong> Four-Center Method inside 60 × 60 mm Isometric Rhombus."
+      },
+      {
+        title: "Step 6: Final Working Drawing with Dimensioning (IS 11669)",
+        getText: () => "Final Working Drawing: Darken all visible edges with HB pencil, add extension and dimension lines parallel to isometric axes, and complete the Title Block.",
+        dims: "<strong>Dimensioning:</strong> Aligned system parallel to 30° isometric axes."
+      }
+    ],
+    quiz: [
+      { q: "How does a circular meter cutout appear when drawn on an Isometric face?", opts: ["As a true Circle", "As an Ellipse (Four-Center method)", "As a Square"], ans: 1 },
+      { q: "In what direction should dimension text and lines be placed on an Isometric working drawing?", opts: ["Parallel to the 30°/90° isometric axes", "Always horizontal", "At 45° to the border"], ans: 0 },
+      { q: "What is the first construction step when converting 2D orthographic views into an Isometric view?", opts: ["Draw circles first", "Enclose the overall L × W × H in a light isometric box", "Draw hidden lines first"], ans: 1 }
+    ]
+  },
+  hi: {
+    panelBtn: "पैनल", appTitle: "आइसोमेट्रिक व्यू और वर्कशॉप जॉब ड्राइंग", light: "लाइट", projector: "प्रोजेक्टर", dark: "डार्क",
+    accSteps: "📐 स्टेप-बाय-स्टेप 2D → 3D आइसोमेट्रिक", prev: "पीछे", auto: "ऑटो", next: "आगे",
+    accDims: "📏 वर्कशॉप जॉब और माप", pickTrainee: "रैंडम ट्रेनी चुनें (1–21)", accQuiz: "🎯 क्लासरूम क्विज़ (रोल नं. 1–21)",
+    viewSplit: "स्प्लिट (3D + 2D)", view3D: "केवल 3D", view2D: "केवल 2D शीट",
+    pane3dTitle: "🧊 3D वर्कशॉप स्टूल और इलेक्ट्रिकल बॉक्स", pane2dTitle: "📄 2D ऑर्थोग्राफिक से आइसोमेट्रिक शीट",
+    narrateBtn: "आवाज़ सुनें", stopBtn: "रोकें",
+    voiceMissing: "नोट: डिवाइस में हिन्दी वॉइस इंस्टॉल नहीं है, कृपया सबटाइटल पढ़ें।",
+    steps: [
+      { title: "स्टेप 1: दिए गए Front और Top View पढ़ें (वर्कशॉप स्टूल)", getText: () => "Working Drawing: वर्कशॉप स्टूल के दिए गए Front और Top View को पढ़ें—टॉप 300 × 300 mm, ऊंचाई 450 mm और पैर 40 × 40 mm हैं।", dims: "<strong>जॉब 1:</strong> वर्कशॉप स्टूल (300 × 300 × 450 mm)" },
+      { title: "स्टेप 2: आइसोमेट्रिक बॉक्स बनाएं (300 × 300 × 450 mm)", getText: () => "Isometric Box: 2H पेंसिल से 30° बाएं, 30° दाएं और 90° सीधा लेकर 300 × 300 × 450 mm का हल्का बॉक्स बनाएं।", dims: "<strong>स्केल:</strong> 1:5 (शीट पर 60 × 60 × 90 mm)।" },
+      { title: "स्टेप 3: टॉप प्लैंक (30 mm) और चारों पैर बनाएं", getText: () => "Stool Assembly: पहले ऊपर का 30 mm मोटा पटरा बनाएं, फिर चारों पैर (40 × 40 mm) और सपोर्ट पट्टियां नीचे तक जोड़ें।", dims: "<strong>सपोर्ट रेल:</strong> टॉप से 100 mm नीचे 50 mm चौड़ी पट्टी।" },
+      { title: "स्टेप 4: इलेक्ट्रिकल पैनल बॉक्स (200 × 150 × 250 mm)", getText: () => "Job 2 (Electrical Box): अब इलेक्ट्रिकल स्टार्टर बॉक्स (200 × 150 × 250 mm) देखें, जिसके सामने गोल मीटर कटआउट है।", dims: "<strong>जॉब 2:</strong> इलेक्ट्रिकल स्टार्टर बॉक्स (200 × 150 × 250 mm)" },
+      { title: "स्टेप 5: फोर-सेंटर विधि से आइसोमेट्रिक सर्कल (मीटर कटआउट)", getText: () => "Isometric Circle: आइसोमेट्रिक सतह पर गोल छेद अंडाकार (Ellipse) दिखता है। 60 × 60 mm के समचतुर्भुज में Four-Center विधि से आर्क बनाएं।", dims: "<strong>विधि:</strong> Four-Center Method (60 × 60 mm Rhombus)।" },
+      { title: "स्टेप 6: अंतिम वर्किंग ड्राइंग और डायमेंशनिंग", getText: () => "Final Drawing: सभी मुख्य किनारों को HB पेंसिल से गहरा करें और आइसोमेट्रिक अक्षों के समानांतर माप लिखें।", dims: "<strong>डायमेंशनिंग:</strong> 30° आइसोमेट्रिक अक्षों के समानांतर।" }
+    ],
+    quiz: [
+      { q: "आइसोमेट्रिक सतह पर बना गोल मीटर कटआउट कैसा दिखाई देता है?", opts: ["असली वृत्त (Circle)", "दीर्घवृत्त (Ellipse — Four-Center विधि)", "वर्ग (Square)"], ans: 1 },
+      { q: "आइसोमेट्रिक ड्राइंग में डायमेंशन लाइन किस दिशा में खींची जाती है?", opts: ["30° और 90° अक्षों के समानांतर", "हमेशा क्षैतिज", "45° कोण पर"], ans: 0 },
+      { q: "2D व्यू से Isometric व्यू बनाते समय पहला कदम क्या होता है?", opts: ["पहले वृत्त बनाना", "पूरी L × W × H का हल्का आइसोमेट्रिक बॉक्स बनाना", "पहले हिडन लाइन बनाना"], ans: 1 }
+    ]
+  },
+  ml: {
+    panelBtn: "പാനൽ", appTitle: "ഐസോമെട്രിക് വ്യൂസ് & വർക്ക്‌ഷോപ്പ് ഡ്രോയിംഗ്", light: "ലൈറ്റ്", projector: "പ്രൊജക്ടർ", dark: "ഡാർക്ക്",
+    accSteps: "📐 ഘട്ടം ഘട്ടമായുള്ള 2D → 3D ഐസോമെട്രിക്", prev: "പിന്നിലേക്ക്", auto: "ഓട്ടോ", next: "അടുത്തത്",
+    accDims: "📏 വർക്ക്‌ഷോപ്പ് ജോബും അളവുകളും", pickTrainee: "ട്രെയിനിയെ തിരഞ്ഞെടുക്കുക (1–21)", accQuiz: "🎯 ക്ലാസ് റൂം ക്വിസ് (റോൾ നമ്പർ 1–21)",
+    viewSplit: "സ്പ്ലിറ്റ് (3D + 2D)", view3D: "3D മാത്രം", view2D: "2D ഷീറ്റ് മാത്രം",
+    pane3dTitle: "🧊 3D വർക്ക്‌ഷോപ്പ് സ്റ്റൂളും ഇലക്ട്രിക്കൽ ബോക്സും", pane2dTitle: "📄 2D ഓർത്തോഗ്രാഫിക്-ഐസോമെട്രിക് ഷീറ്റ്",
+    narrateBtn: "ശബ്ദം കേൾക്കുക", stopBtn: "നിർത്തുക",
+    voiceMissing: "ശ്രദ്ധിക്കുക: ഫോണിൽ മലയാളം വോയ്സ് ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. സബ്ടൈറ്റിൽ വായിക്കുക.",
+    steps: [
+      { title: "ഘട്ടം 1: Front, Top വ്യൂകൾ വായിക്കുക (വർക്ക്‌ഷോപ്പ് സ്റ്റൂൾ)", getText: () => "Working Drawing: വർക്ക്‌ഷോപ്പ് സ്റ്റൂളിന്റെ Front, Top വ്യൂകൾ പരിശോധിക്കുക—മുകൾഭാഗം 300 × 300 mm, ഉയരം 450 mm, കാലുകൾ 40 × 40 mm.", dims: "<strong>ജോബ് 1:</strong> വർക്ക്‌ഷോപ്പ് സ്റ്റൂൾ (300 × 300 × 450 mm)" },
+      { title: "ഘട്ടം 2: ഐസോമെട്രിക് ബോക്സ് വരയ്ക്കുക (300 × 300 × 450 mm)", getText: () => "Isometric Box: 2H പെൻസിൽ കൊണ്ട് 30° ഇടത്, 30° വലത്, 90° കുത്തനെ എന്നീ അളവിൽ 300 × 300 × 450 mm ബോക്സ് വരയ്ക്കുക.", dims: "<strong>സ്കെയിൽ:</strong> 1:5 (ഷീറ്റിൽ 60 × 60 × 90 mm)." },
+      { title: "ഘട്ടം 3: മുകൾ പലകയും (30 mm) നാല് കാലുകളും വരയ്ക്കുക", getText: () => "Stool Assembly: ആദ്യം 30 mm കനമുള്ള മുകൾ പലക വരയ്ക്കുക, തുടർന്ന് നാല് കാലുകളും (40 × 40 mm) സപ്പോർട്ട് പട്ടികളും താഴേക്ക് വരയ്ക്കുക.", dims: "<strong>റെയിലുകൾ:</strong> മുകളിൽ നിന്ന് 100 mm താഴെ 50 mm വീതിയിൽ." },
+      { title: "ഘട്ടം 4: ഇലക്ട്രിക്കൽ പാനൽ ബോക്സ് (200 × 150 × 250 mm)", getText: () => "Job 2 (Electrical Box): ഇനി 200 × 150 × 250 mm അളവുള്ള ഇലക്ട്രിക്കൽ സ്റ്റാർട്ടർ ബോക്സ് നോക്കുക. മുൻവശത്ത് മീറ്റർ ഘടിപ്പിക്കാനുള്ള വൃത്താകൃതിയിലുള്ള ദ്വാരമുണ്ട്.", dims: "<strong>ജോബ് 2:</strong> ഇലക്ട്രിക്കൽ സ്റ്റാർട്ടർ ബോക്സ് (200 × 150 × 250 mm)" },
+      { title: "ഘട്ടം 5: ഫോർ-സെന്റർ രീതിയിൽ ഐസോമെട്രിക് സർക്കിൾ", getText: () => "Isometric Circle: ഐസോമെട്രിക് വശത്തുള്ള വൃത്തം എലിപ്സ് (Ellipse) ആയാണ് കാണുക. 60 × 60 mm ചതുരത്തിൽ Four-Center രീതി ഉപയോഗിച്ച് ആർക്കുകൾ വരയ്ക്കുക.", dims: "<strong>രീതി:</strong> Four-Center Method (60 × 60 mm Rhombus)." },
+      { title: "ഘട്ടം 6: പൂർണ്ണ വർക്ക്‌ഷോപ്പ് ഡ്രോയിംഗും അളവുകളും", getText: () => "Final Drawing: പ്രധാന അരികുകൾ HB പെൻസിൽ കൊണ്ട് കടുപ്പിക്കുക, 30° ആക്സിസുകൾക്ക് സമാന്തരമായി അളവുകൾ രേഖപ്പെടുത്തുക.", dims: "<strong>അളവുകൾ:</strong> 30° ഐസോമെട്രിക് ആക്സിസുകൾക്ക് സമാന്തരം." }
+    ],
+    quiz: [
+      { q: "ഐസോമെട്രിക് വശത്തുള്ള വൃത്താകൃതിയിലുള്ള മീറ്റർ കട്ടൗട്ട് ഏത് ആകൃതിയിലാണ് കാണപ്പെടുക?", opts: ["വൃത്തം (Circle)", "എലിപ്സ് (Ellipse — Four-Center രീതി)", "ചതുരം (Square)"], ans: 1 },
+      { q: "ഐസോമെട്രിക് ഡ്രോയിംഗിൽ അളവുകൾ (Dimensions) ഏത് ദിശയിലാണ് എഴുതേണ്ടത്?", opts: ["30° / 90° ആക്സിസുകൾക്ക് സമാന്തരമായി", "എപ്പോഴും തിരശ്ചീനമായി", "45° കോണിൽ"], ans: 0 },
+      { q: "2D വ്യൂകളിൽ നിന്ന് Isometric വരയ്ക്കുമ്പോൾ ആദ്യം ചെയ്യേണ്ടത് എന്താണ്?", opts: ["വൃത്തങ്ങൾ വരയ്ക്കുക", "ആകെ L × W × H അളവിൽ നേർത്ത ഐസോമെട്രിക് ബോക്സ് വരയ്ക്കുക", "ഹിഡൻ ലൈനുകൾ വരയ്ക്കുക"], ans: 1 }
+    ]
+  }
+};
+
+
+    const state = { lang: "en", theme: "light", fontScale: 1, step: 0, modeVal: "A", sliderVal: 45, zoom2d: 1, autoPlayTimer: null, speechRate: 1.0 };
+
+    const container = document.getElementById("threeContainer");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(5.5, 4.5, 6.8);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+    const dLight = new THREE.DirectionalLight(0xffffff, 0.65); dLight.position.set(5, 8, 7); scene.add(dLight);
+
+    
+  const stoolGroup = new THREE.Group();
+  scene.add(stoolGroup);
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.45 });
+  const eMat = new THREE.LineBasicMaterial({ color: 0x0f172a });
+  function addWood(w, h, d, x, y, z) {
+    const g = new THREE.BoxGeometry(w, h, d);
+    const m = new THREE.Mesh(g, woodMat);
+    m.position.set(x, y, z);
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), eMat));
+    stoolGroup.add(m);
+  }
+  addWood(2.2, 0.22, 2.2, 0, 2.2, 0); // Top plank
+  [[-0.85, -0.85], [0.85, -0.85], [-0.85, 0.85], [0.85, 0.85]].forEach(([lx, lz]) => addWood(0.28, 2.1, 0.28, lx, 1.05, lz));
+  addWood(1.7, 0.25, 0.16, 0, 1.55, 0.85);
+  addWood(1.7, 0.25, 0.16, 0, 1.55, -0.85);
+
+  const panelGroup = new THREE.Group();
+  panelGroup.visible = false;
+  scene.add(panelGroup);
+  const boxG = new THREE.BoxGeometry(2.0, 2.5, 1.4);
+  const boxM = new THREE.Mesh(boxG, new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.35 }));
+  boxM.position.y = 1.25;
+  boxM.add(new THREE.LineSegments(new THREE.EdgesGeometry(boxG), eMat));
+  panelGroup.add(boxM);
+  const meterRing = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.08, 28), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
+  meterRing.rotation.x = Math.PI / 2;
+  meterRing.position.set(0, 1.65, 0.72);
+  panelGroup.add(meterRing);
+
+  function sync3D() {
+    const isPanel = state.modeVal === "B" || state.step >= 3;
+    stoolGroup.visible = !isPanel;
+    panelGroup.visible = isPanel;
+  }
+  function onFrame() {}
+
+
+    function resizeThree() { const w = container.clientWidth || 400, h = container.clientHeight || 340; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
+    window.addEventListener("resize", resizeThree);
+    function animate() { requestAnimationFrame(animate); if (typeof onFrame === "function") onFrame(); controls.update(); renderer.render(scene, camera); }
+
+    
+  function render2DSheet() {
+    const g = document.getElementById("svgMainGroup");
+    const strokeMain = state.theme === "dark" ? "#f8fafc" : "#000000";
+    const sw = state.theme === "projector" ? 3 : 2.1;
+    const isPanel = state.modeVal === "B" || state.step >= 3;
+    const c30 = 0.866, s30 = 0.5;
+    let html = "";
+
+    if (!isPanel) {
+      // Left: Given 2D Views of Stool; Right: 3D Isometric Stool (All inside y=[48..330])
+      html += `
+        <text x="48" y="46" fill="#0369a1" font-weight="bold" font-size="10.5">GIVEN ORTHOGRAPHIC VIEWS (1:5)</text>
+        <!-- Front View of Stool -->
+        <rect x="65" y="62" width="90" height="12" fill="rgba(217,119,6,0.15)" stroke="${strokeMain}" stroke-width="${sw}" />
+        <rect x="72" y="74" width="12" height="95" fill="rgba(217,119,6,0.15)" stroke="${strokeMain}" stroke-width="${sw}" />
+        <rect x="136" y="74" width="12" height="95" fill="rgba(217,119,6,0.15)" stroke="${strokeMain}" stroke-width="${sw}" />
+        <rect x="84" y="92" width="52" height="16" fill="none" stroke="${strokeMain}" stroke-width="1.5" />
+        <line x1="45" y1="182" x2="185" y2="182" stroke="#dc2626" stroke-width="1.4" />
+        <!-- Top View of Stool -->
+        <rect x="65" y="198" width="90" height="90" fill="rgba(217,119,6,0.12)" stroke="${strokeMain}" stroke-width="${sw}" />
+        <rect x="72" y="205" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <rect x="136" y="205" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <rect x="72" y="269" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <rect x="136" y="269" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <text x="65" y="305" fill="#15803d" font-size="10" font-weight="bold">Top: 300 × 300 • H: 450 mm</text>
+      `;
+      if (state.step >= 1) {
+        // Isometric Stool on Right (ox=395, oy=315)
+        const ox = 395, oy = 315, S = 96, H = 145, th = 16;
+        const p0 = [ox, oy - H];
+        const pL = [ox - S*c30, oy - H - S*s30];
+        const pR = [ox + S*c30, oy - H - S*s30];
+        const pT = [ox, oy - H - 2*S*s30];
+        html += `
+          <text x="335" y="46" fill="#dc2626" font-weight="bold" font-size="10.5">ISOMETRIC VIEW (WORKSHOP STOOL)</text>
+          <g stroke="${strokeMain}" stroke-width="${sw}" fill="rgba(217,119,6,0.16)">
+            <polygon points="${p0[0]},${p0[1]} ${pL[0]},${pL[1]} ${pT[0]},${pT[1]} ${pR[0]},${pR[1]}" />
+            <polygon points="${p0[0]},${p0[1]} ${pL[0]},${pL[1]} ${pL[0]},${pL[1]+th} ${p0[0]},${p0[1]+th}" />
+            <polygon points="${p0[0]},${p0[1]} ${pR[0]},${pR[1]} ${pR[0]},${pR[1]+th} ${p0[0]},${p0[1]+th}" />
+          </g>
+        `;
+        if (state.step >= 2) {
+          // 4 Legs
+          html += `
+            <g stroke="${strokeMain}" stroke-width="${sw}" fill="rgba(217,119,6,0.14)">
+              <rect x="${ox - 6}" y="${oy - H + th}" width="12" height="${H - th}" />
+              <rect x="${pL[0] + 6}" y="${pL[1] + th}" width="11" height="${H - th}" />
+              <rect x="${pR[0] - 17}" y="${pR[1] + th}" width="11" height="${H - th}" />
+            </g>
+          `;
+        }
+      }
+    } else {
+      // Electrical Starter Enclosure with Four-Center Isometric Circle Cutout
+      const ox = 260, oy = 315, W = 115, D = 82, H = 145;
+      const p0 = [ox, oy];
+      const pL = [ox - W*c30, oy - W*s30];
+      const pR = [ox + D*c30, oy - D*s30];
+      html += `
+        <text x="165" y="46" fill="#0369a1" font-weight="bold" font-size="11">ELECTRICAL PANEL ENCLOSURE (200 × 150 × 250 MM)</text>
+        <g stroke="${strokeMain}" stroke-width="${sw}" fill="rgba(3,105,161,0.1)">
+          <polygon points="${p0[0]},${p0[1]} ${pL[0]},${pL[1]} ${pL[0]},${pL[1]-H} ${p0[0]},${p0[1]-H}" />
+          <polygon points="${p0[0]},${p0[1]} ${pR[0]},${pR[1]} ${pR[0]},${pR[1]-H} ${p0[0]},${p0[1]-H}" />
+          <polygon points="${p0[0]},${p0[1]-H} ${pL[0]},${pL[1]-H} ${pL[0]+D*c30},${pL[1]-H-D*s30} ${pR[0]},${pR[1]-H}" />
+        </g>
+      `;
+      if (state.step >= 4) {
+        // Isometric Ellipse Meter Cutout on Front-Left Face (Four-Center Method)
+        const mcx = ox - (W*0.5)*c30, mcy = oy - H*0.62 - (W*0.5)*s30;
+        html += `
+          <ellipse cx="${mcx.toFixed(1)}" cy="${mcy.toFixed(1)}" rx="24" ry="15" transform="rotate(30 ${mcx.toFixed(1)} ${mcy.toFixed(1)})" fill="#ffffff" stroke="#dc2626" stroke-width="${sw}" />
+          <text x="${mcx + 32}" y="${mcy - 8}" fill="#dc2626" font-weight="bold" font-size="10">Ø60 Meter Cutout (Four-Center Ellipse)</text>
+        `;
+      }
+    }
+    g.innerHTML = html;
+  }
+
+
+    function getStepText() {
+      const s = I18N[state.lang].steps[state.step];
+      return typeof s.getText === "function" ? s.getText(state) : s.text;
+    }
+
+    function speakCurrentStep() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(getStepText());
+      utter.lang = { en: "en-IN", hi: "hi-IN", ml: "ml-IN" }[state.lang] || "en-IN";
+      utter.rate = state.speechRate;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find((v) => v.lang.toLowerCase().startsWith(state.lang));
+      const hintEl = document.getElementById("voiceHint");
+      if (matched) { utter.voice = matched; hintEl.style.display = "none"; }
+      else if (state.lang !== "en" && voices.length > 0) { hintEl.textContent = I18N[state.lang].voiceMissing; hintEl.style.display = "block"; }
+      else { hintEl.style.display = "none"; }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateUI() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+      const stepList = document.getElementById("stepListContainer"); stepList.innerHTML = "";
+      dict.steps.forEach((st, idx) => {
+        const b = document.createElement("button");
+        b.className = "step-item" + (idx === state.step ? " active" : "");
+        b.textContent = st.title;
+        b.onclick = () => { state.step = idx; updateUI(); speakCurrentStep(); };
+        stepList.appendChild(b);
+      });
+      document.getElementById("liveStepBadge").textContent = `STEP ${state.step + 1} / ${dict.steps.length}`;
+      document.getElementById("teleprompterText").textContent = getStepText();
+      document.getElementById("dimFormulaBox").innerHTML = dict.steps[state.step].dims;
+
+      const qContainer = document.getElementById("quizContainer"); qContainer.innerHTML = "";
+      dict.quiz.forEach((item, qIdx) => {
+        const card = document.createElement("div"); card.className = "quiz-card";
+        card.innerHTML = `<div style="font-weight:700; font-size:0.85rem;">Q${qIdx + 1}. ${item.q}</div>`;
+        item.opts.forEach((opt, oIdx) => {
+          const ob = document.createElement("button"); ob.className = "quiz-opt"; ob.textContent = opt;
+          ob.onclick = () => ob.classList.add(oIdx === item.ans ? "correct" : "wrong");
+          card.appendChild(ob);
+        });
+        qContainer.appendChild(card);
+      });
+      if (typeof sync3D === "function") sync3D();
+      render2DSheet();
+    }
+
+    document.getElementById("toggleSidebarBtn").onclick = () => { document.getElementById("sidebar").classList.toggle("collapsed"); setTimeout(resizeThree, 260); };
+    document.querySelectorAll(".lang-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".lang-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.lang = b.dataset.lang; updateUI(); speakCurrentStep(); }; });
+    document.querySelectorAll(".theme-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".theme-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.theme = b.dataset.themeVal; document.body.setAttribute("data-theme", state.theme); render2DSheet(); }; });
+    document.getElementById("fontDownBtn").onclick = () => { state.fontScale = Math.max(0.85, +(state.fontScale - 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.getElementById("fontResetBtn").onclick = () => { state.fontScale = 1; document.documentElement.style.setProperty("--font-scale", 1); };
+    document.getElementById("fontUpBtn").onclick = () => { state.fontScale = Math.min(1.5, +(state.fontScale + 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.querySelectorAll(".layout-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".layout-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); const g = document.getElementById("dualCanvasGrid"); g.className = "dual-canvas-grid"; if (b.dataset.layout === "3d") g.classList.add("mode-3d"); if (b.dataset.layout === "2d") g.classList.add("mode-2d"); setTimeout(resizeThree, 50); }; });
+    document.getElementById("prevStepBtn").onclick = () => { state.step = (state.step + 5) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("nextStepBtn").onclick = () => { state.step = (state.step + 1) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("autoPlayBtn").onclick = (e) => { if (state.autoPlayTimer) { clearInterval(state.autoPlayTimer); state.autoPlayTimer = null; e.currentTarget.classList.remove("active"); } else { e.currentTarget.classList.add("active"); speakCurrentStep(); state.autoPlayTimer = setInterval(() => document.getElementById("nextStepBtn").click(), 6000); } };
+
+    document.getElementById("camIsoBtn").onclick = () => { camera.position.set(5.5, 4.5, 6.8); controls.update(); };
+    document.getElementById("camFrontBtn").onclick = () => { camera.position.set(0, 1.5, 8.2); controls.update(); };
+    document.getElementById("camTopBtn").onclick = () => { camera.position.set(0, 8.5, 0.2); controls.update(); };
+    document.getElementById("camResetBtn").onclick = () => { camera.position.set(5.5, 4.5, 6.8); controls.update(); };
+    document.getElementById("zoom3dInBtn").onclick = () => { camera.position.multiplyScalar(0.85); controls.update(); };
+    document.getElementById("zoom3dOutBtn").onclick = () => { camera.position.multiplyScalar(1.15); controls.update(); };
+    const svgEl = document.getElementById("drawingSvg");
+    function apply2DZoom() { svgEl.style.transform = `scale(${state.zoom2d})`; document.getElementById("zoom2dLabel").textContent = `${Math.round(state.zoom2d * 100)}%`; }
+    document.getElementById("zoom2dInBtn").onclick = () => { state.zoom2d = Math.min(3, +(state.zoom2d + 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dOutBtn").onclick = () => { state.zoom2d = Math.max(0.5, +(state.zoom2d - 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dFitBtn").onclick = () => { state.zoom2d = 1; apply2DZoom(); };
+    document.getElementById("narratePlayBtn").onclick = speakCurrentStep;
+    document.getElementById("narrateStopBtn").onclick = () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
+    document.getElementById("speechRateBtn").onclick = (e) => { const rates = [0.8, 1.0, 1.2]; state.speechRate = rates[(rates.indexOf(state.speechRate) + 1) % rates.length]; e.target.textContent = `${state.speechRate.toFixed(1)}x`; };
+    document.getElementById("pickRollBtn").onclick = () => { const roll = Math.floor(Math.random() * 21) + 1; document.getElementById("rollDisplay").textContent = `🎓 Roll No. #${roll}`; };
+
+    
+  document.getElementById("jobStoolBtn").onclick = () => { state.modeVal = "A"; state.step = 0; document.getElementById("jobStoolBtn").classList.add("active"); document.getElementById("jobPanelBtn").classList.remove("active"); updateUI(); speakCurrentStep(); };
+  document.getElementById("jobPanelBtn").onclick = () => { state.modeVal = "B"; state.step = 3; document.getElementById("jobPanelBtn").classList.add("active"); document.getElementById("jobStoolBtn").classList.remove("active"); updateUI(); speakCurrentStep(); };
+
+
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    resizeThree(); updateUI(); animate();
+  </script>
+</body>
+</html>
