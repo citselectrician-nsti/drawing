@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>CITS ED | Sheet 02: Conic Sections, Involute, Cycloid & Spiral</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root { --font-scale: 1; --bg-app: #f1f5f9; --bg-panel: #ffffff; --bg-canvas: #f8fafc; --bg-teleprompter: #0f172a; --text-teleprompter: #f8fafc; --text-primary: #0f172a; --text-secondary: #334155; --border-color: #cbd5e1; --accent: #0369a1; --accent-soft: #e0f2fe; --danger: #dc2626; --success: #15803d; }
+    [data-theme="projector"] { --bg-app: #ffffff; --bg-panel: #ffffff; --bg-canvas: #ffffff; --bg-teleprompter: #000000; --text-teleprompter: #ffff00; --text-primary: #000000; --text-secondary: #000000; --border-color: #000000; --accent: #003566; --accent-soft: #ffea00; --danger: #d90429; --success: #006400; }
+    [data-theme="dark"] { --bg-app: #090d16; --bg-panel: #111827; --bg-canvas: #0b1120; --bg-teleprompter: #020617; --text-teleprompter: #38bdf8; --text-primary: #f8fafc; --text-secondary: #cbd5e1; --border-color: #334155; --accent: #38bdf8; --accent-soft: #1e293b; --danger: #f87171; --success: #4ade80; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: calc(16px * var(--font-scale)); }
+    body { font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Malayalam', sans-serif; background: var(--bg-app); color: var(--text-primary); min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
+    header.topbar { background: var(--bg-panel); border-bottom: 2px solid var(--border-color); padding: 0.5rem 0.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; z-index: 30; }
+    .brand-area { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .brand-badge { background: var(--accent); color: #fff; font-weight: 700; padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.82rem; }
+    [data-theme="dark"] .brand-badge { color: #090d16; }
+    .brand-title { font-weight: 700; font-size: 0.96rem; }
+    .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn-group { display: inline-flex; border: 1.5px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--bg-panel); }
+    button, a.nav-home { font-family: inherit; cursor: pointer; border: none; background: transparent; color: var(--text-primary); font-weight: 600; font-size: 0.84rem; min-height: 40px; min-width: 40px; padding: 0.35rem 0.6rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; text-decoration: none; }
+    button:hover, a.nav-home:hover { background: var(--accent-soft); }
+    button.active { background: var(--accent); color: #ffffff; }
+    [data-theme="dark"] button.active { color: #090d16; }
+    .btn-outline { border: 1.5px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); }
+    .workspace { flex: 1; display: flex; position: relative; min-height: 0; }
+    aside.sidebar { width: 350px; max-width: 90vw; background: var(--bg-panel); border-right: 2px solid var(--border-color); display: flex; flex-direction: column; overflow-y: auto; transition: margin-left 0.25s ease, transform 0.25s ease; z-index: 20; }
+    aside.sidebar.collapsed { margin-left: -350px; }
+    details.accordion { border-bottom: 1.5px solid var(--border-color); }
+    details.accordion summary { list-style: none; padding: 0.72rem 0.85rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 46px; }
+    details.accordion summary::-webkit-details-marker { display: none; }
+    details.accordion[open] summary { background: var(--accent-soft); border-bottom: 1px solid var(--border-color); }
+    .accordion-body { padding: 0.8rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .step-item { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.48rem 0.65rem; line-height: 1.3; }
+    .dim-box { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.55rem; background: var(--bg-canvas); font-size: 0.83rem; line-height: 1.45; }
+    .control-label { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; }
+    input[type="range"] { width: 100%; height: 28px; accent-color: var(--accent); }
+    main.stage-container { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg-canvas); }
+    .view-switcher-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem; padding: 0.45rem 0.75rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); }
+    .dual-canvas-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; min-height: 400px; }
+    .dual-canvas-grid.mode-3d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-3d .pane-2d { display: none; }
+    .dual-canvas-grid.mode-2d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-2d .pane-3d { display: none; }
+    .viewport-pane { border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-canvas); overflow: hidden; display: flex; flex-direction: column; min-height: 350px; }
+    .pane-header { padding: 0.35rem 0.65rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem; font-weight: 700; font-size: 0.84rem; }
+    .pane-tools { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .pane-tools button { min-height: 34px; min-width: 34px; padding: 0.2rem 0.45rem; font-size: 0.78rem; border: 1px solid var(--border-color); border-radius: 6px; }
+    #threeContainer { flex: 1; width: 100%; height: 100%; touch-action: none; }
+    .sheet-scroll-area { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 0.5rem; touch-action: pan-x pan-y pinch-zoom; }
+    #drawingSvg { background: #ffffff; border: 2px solid #000000; transform-origin: center center; transition: transform 0.15s ease-out; max-width: none; }
+    [data-theme="dark"] #drawingSvg { background: #0f172a; border-color: #38bdf8; }
+    .teleprompter-bar { background: var(--bg-teleprompter); color: var(--text-teleprompter); padding: 0.65rem 0.9rem; border-top: 2px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .subtitle-box { flex: 1; min-width: 240px; }
+    .step-badge-live { display: inline-block; background: var(--accent); color: #ffffff; font-weight: 700; font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 4px; margin-bottom: 0.25rem; }
+    [data-theme="dark"] .step-badge-live { color: #090d16; }
+    .teleprompter-text { font-size: 1rem; font-weight: 600; line-height: 1.45; }
+    .voice-hint { font-size: 0.78rem; color: #fbbf24; margin-top: 0.2rem; display: none; }
+    .narration-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .narration-controls button { background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; }
+    .narration-controls button.active { background: var(--accent); }
+    .quiz-card { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .quiz-opt { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 6px; padding: 0.45rem 0.6rem; }
+    .quiz-opt.correct { background: var(--success); color: #fff; }
+    .quiz-opt.wrong { background: var(--danger); color: #fff; }
+    @media (max-width: 920px) {
+      aside.sidebar { position: fixed; top: 56px; bottom: 0; left: 0; box-shadow: 4px 0 20px rgba(0,0,0,0.25); }
+      aside.sidebar.collapsed { transform: translateX(-105%); margin-left: 0; }
+      .dual-canvas-grid { grid-template-columns: 1fr; }
+      .viewport-pane { min-height: 300px; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="topbar">
+    <div class="brand-area">
+      <a href="index.html" class="nav-home btn-outline">🏠</a>
+      <button id="toggleSidebarBtn" class="btn-outline">☰ <span data-i18n="panelBtn">Panel</span></button>
+      <span class="brand-badge">SHEET 02</span>
+      <span class="brand-title" data-i18n="appTitle">Parabola, Hyperbola, Involute, Cycloid & Spiral</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="btn-group">
+        <button class="lang-btn active" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        <button class="lang-btn" data-lang="ml">മലയാളം</button>
+      </div>
+      <div class="btn-group">
+        <button id="fontDownBtn">A-</button>
+        <button id="fontResetBtn">A</button>
+        <button id="fontUpBtn">A+</button>
+      </div>
+      <div class="btn-group">
+        <button class="theme-btn active" data-theme-val="light" data-i18n="light">Light</button>
+        <button class="theme-btn" data-theme-val="projector" data-i18n="projector">Projector</button>
+        <button class="theme-btn" data-theme-val="dark" data-i18n="dark">Dark</button>
+      </div>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar">
+      <details class="accordion" open>
+        <summary><span data-i18n="accSteps">📐 Special Curves (Select Curve)</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <div class="btn-group" style="width:100%;">
+            <button id="prevStepBtn" style="flex:1;">⏮ <span data-i18n="prev">Prev</span></button>
+            <button id="autoPlayBtn" style="flex:1;">▶ <span data-i18n="auto">Auto</span></button>
+            <button id="nextStepBtn" style="flex:1;"><span data-i18n="next">Next</span> ⏭</button>
+          </div>
+          <div id="stepListContainer" style="display:flex; flex-direction:column; gap:0.4rem;"></div>
+        </div>
+      </details>
+
+      <details class="accordion" open>
+        <summary><span data-i18n="accDims">📏 Dimensions & Construction Steps</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <div>
+            <div class="control-label"><span data-i18n="rollProgressLabel">Compass / Roll Step (1–12):</span><span id="rollProgText">12 / 12</span></div>
+            <input type="range" id="rollSlider" min="1" max="12" value="12" />
+          </div>
+          <div id="dimFormulaBox" class="dim-box"></div>
+          <div class="btn-group" style="width:100%;">
+            <button id="viewCycloid3dBtn" class="active" style="flex:1;">3D Cycloid Wheel</button>
+            <button id="viewInvolute3dBtn" style="flex:1;">3D Involute Drum</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span data-i18n="accQuiz">🎯 Classroom Quiz (Roll No. 1–21)</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <button id="pickRollBtn" class="btn-outline" style="width:100%; background:var(--accent-soft);">🎲 <span data-i18n="pickTrainee">Pick Random Trainee (1–21)</span></button>
+          <div id="rollDisplay" style="font-weight:700; text-align:center; padding:0.4rem; border:1.5px dashed var(--accent); border-radius:8px;">Roll No. 1–21</div>
+          <div id="quizContainer" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        </div>
+      </details>
+    </aside>
+
+    <main class="stage-container">
+      <div class="view-switcher-bar">
+        <div class="btn-group">
+          <button class="layout-btn active" data-layout="split" data-i18n="viewSplit">Split (3D + 2D)</button>
+          <button class="layout-btn" data-layout="3d" data-i18n="view3D">3D Only</button>
+          <button class="layout-btn" data-layout="2d" data-i18n="view2D">2D Sheet Only</button>
+        </div>
+        <div class="pane-tools">
+          <button id="camIsoBtn">Isometric</button>
+          <button id="camFrontBtn">Front</button>
+          <button id="camResetBtn">↺</button>
+        </div>
+      </div>
+
+      <div id="dualCanvasGrid" class="dual-canvas-grid">
+        <section class="viewport-pane pane-3d">
+          <div class="pane-header"><span data-i18n="pane3dTitle">🧊 3D Curve Generation (Cycloid & Involute)</span><div class="pane-tools"><button id="zoom3dInBtn">+</button><button id="zoom3dOutBtn">−</button></div></div>
+          <div id="threeContainer"></div>
+        </section>
+
+        <section class="viewport-pane pane-2d">
+          <div class="pane-header"><span data-i18n="pane2dTitle">📄 2D Special Curves Construction Sheet (Auto-Fitted)</span><div class="pane-tools"><button id="zoom2dOutBtn">−</button><span id="zoom2dLabel" style="padding:0 0.35rem; align-self:center; font-size:0.78rem;">100%</span><button id="zoom2dInBtn">+</button><button id="zoom2dFitBtn">Fit</button></div></div>
+          <div class="sheet-scroll-area">
+            <svg id="drawingSvg" width="640" height="460" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg">
+              <!-- Outer & Inner Drawing Sheet Borders -->
+              <rect x="10" y="10" width="620" height="440" fill="none" stroke="currentColor" stroke-width="2.5" />
+              <rect x="16" y="16" width="608" height="428" fill="none" stroke="currentColor" stroke-width="1" />
+
+              <!-- Strict Safe Drawing Area: x=[26..614], y=[26..350] so curves NEVER cross border or Title Block -->
+              <g id="svgCurvesGroup"></g>
+
+              <!-- Flush Bottom-Right Title Block -->
+              <g transform="translate(342, 368)">
+                <rect x="0" y="0" width="282" height="76" fill="var(--bg-panel, #ffffff)" stroke="currentColor" stroke-width="1.8" />
+                <line x1="0" y1="25" x2="282" y2="25" stroke="currentColor" stroke-width="1.2" />
+                <line x1="0" y1="50" x2="282" y2="50" stroke="currentColor" stroke-width="1.2" />
+                <text x="8" y="17" fill="currentColor" font-weight="bold" font-size="11">CITS ELECTRICIAN • SHEET 02</text>
+                <text x="8" y="42" fill="currentColor" font-weight="bold" font-size="9.5">PARABOLA, HYPERBOLA, INVOLUTE & SPIRAL</text>
+                <text id="activeCurveTitleBlock" x="8" y="67" fill="#dc2626" font-weight="bold" font-size="9.5">CURVE 1: PARABOLA (120 × 80 MM)</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </div>
+
+      <footer class="teleprompter-bar">
+        <div class="subtitle-box">
+          <span id="liveStepBadge" class="step-badge-live">CURVE 1 / 6</span>
+          <div id="teleprompterText" class="teleprompter-text"></div>
+          <div id="voiceHint" class="voice-hint"></div>
+        </div>
+        <div class="narration-controls"><button id="narratePlayBtn" class="active">🔊 <span data-i18n="narrateBtn">Narrate</span></button><button id="narrateStopBtn">⏹ <span data-i18n="stopBtn">Stop</span></button><button id="speechRateBtn">1.0x</button></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        panelBtn: "Panel", appTitle: "Parabola, Hyperbola, Involute, Cycloid & Spiral", light: "Light", projector: "Projector", dark: "Dark",
+        accSteps: "📐 Special Curves (Select Curve)", prev: "Prev", auto: "Auto", next: "Next",
+        accDims: "📏 Dimensions & Construction Steps", rollProgressLabel: "Compass / Roll Step (1–12):",
+        accQuiz: "🎯 Classroom Quiz (Roll No. 1–21)", pickTrainee: "Pick Random Trainee (1–21)",
+        viewSplit: "Split (3D + 2D)", view3D: "3D Only", view2D: "2D Sheet Only",
+        pane3dTitle: "🧊 3D Curve Generation (Cycloid & Involute)", pane2dTitle: "📄 2D Special Curves Sheet (Auto-Fitted)",
+        narrateBtn: "Narrate", stopBtn: "Stop",
+        voiceMissing: "Note: Offline voice pack not installed for this language on your device. Read the live subtitle above.",
+        steps: [
+          {
+            title: "1. Parabola (Base 120 mm × Height 80 mm)",
+            text: "Parabola (Rectangle Method): Draw a 120 mm × 80 mm rectangle. Divide half-base (60 mm) and height (80 mm) into 4 equal parts (15 mm and 20 mm each). Join vertex V to side points and drop verticals to plot the parabola.",
+            dims: "<strong>Input:</strong> Base AB = 120 mm, Height VO = 80 mm<br><strong>Step 1:</strong> Draw rectangle ABCD (120 × 80 mm) & centerline VO.<br><strong>Step 2:</strong> Divide AO (60 mm) into 4 parts of 15 mm; divide AD (80 mm) into 4 parts of 20 mm.<br><strong>Step 3:</strong> Join V to 1, 2, 3 on AD; intersect with verticals from 1', 2', 3' on AO."
+          },
+          {
+            title: "2. Rectangular Hyperbola (P0 = 60, V0 = 40 mm)",
+            text: "Rectangular Hyperbola (P × V = Constant): Draw perpendicular asymptotes OX and OY. Locate initial point P0 at (40 mm, 60 mm), draw grid rays through O, and plot points where horizontal and vertical projectors meet.",
+            dims: "<strong>Input:</strong> Asymptotes OX ⊥ OY, Point P0 (40 mm, 60 mm)<br><strong>Step 1:</strong> Draw horizontal & vertical lines through P0.<br><strong>Step 2:</strong> Draw radial rays from origin O cutting both lines.<br><strong>Step 3:</strong> Project intersections horizontally & vertically to get P1, P2, P3."
+          },
+          {
+            title: "3. Involute of a Circle (D = 40 mm, L = 125.6 mm)",
+            text: "Involute of Circle (D = 40 mm): Divide the 40 mm circle into 12 equal parts (30° each). Draw tangents at points 1 to 12 with lengths 1×(πD/12) up to 12×(πD/12) = 125.6 mm, then join with a smooth HB curve.",
+            dims: "<strong>Input:</strong> Circle Diameter D = 40 mm (R = 20 mm)<br><strong>Circumference:</strong> L = πD = 3.14 × 40 = 125.6 mm<br><strong>Division:</strong> 12 equal parts (30° each), Step = 125.6 / 12 = 10.47 mm<br><strong>Tangents:</strong> P1-T1 = 10.5 mm, P2-T2 = 21 mm ... P12-T12 = 125.6 mm."
+          },
+          {
+            title: "4. Cycloid (Rolling Wheel D = 50 mm, Base = 157 mm)",
+            text: "Cycloid (D = 50 mm): Draw base line AB = πD = 157 mm and divide both circle and base line into 12 equal parts (13.1 mm each). From centers C1 to C12, cut arcs of radius R = 25 mm on horizontal lines 1 to 12.",
+            dims: "<strong>Input:</strong> Rolling Circle Diameter D = 50 mm (R = 25 mm)<br><strong>Base Track:</strong> AB = πD = 3.14 × 50 = 157 mm<br><strong>Step Pitch:</strong> 157 / 12 = 13.08 mm per 30° rotation<br><strong>Arc Radius:</strong> Compass set to R = 25 mm from centers C1–C12."
+          },
+          {
+            title: "5. Epicycloid & Hypocycloid (r = 30 mm, R = 90 mm)",
+            text: "Epicycloid & Hypocycloid: Generating circle diameter d = 30 mm rolls on directing circle radius R = 90 mm. Included sector angle θ = (r / R) × 360° = (15 / 90) × 360° = 60°.",
+            dims: "<strong>Input:</strong> Rolling Radius r = 15 mm, Directing Radius R = 90 mm<br><strong>Sector Angle:</strong> θ = (r / R) × 360° = (15 / 90) × 360° = 60°<br><strong>Epicycloid:</strong> Center arc radius = R + r = 105 mm (Outside)<br><strong>Hypocycloid:</strong> Center arc radius = R - r = 75 mm (Inside)."
+          },
+          {
+            title: "6. Archimedes Spiral (Rmax = 60 mm, 1 Turn)",
+            text: "Archimedes Spiral (1 Convolution): Draw a circle of radius R = 60 mm and divide into 12 equal 30° sectors. Divide radius O-12 into 12 parts of 5 mm each. Plot P1 = 5 mm, P2 = 10 mm, up to P12 = 60 mm.",
+            dims: "<strong>Input:</strong> Maximum Radius R = 60 mm, 1 Convolution (360°)<br><strong>Angular Step:</strong> 12 radial lines at 30° intervals<br><strong>Radial Step:</strong> 60 mm / 12 = 5 mm per 30° sector<br><strong>Points:</strong> OP1 = 5 mm, OP2 = 10 mm ... OP12 = 60 mm."
+          }
+        ],
+        quiz: [
+          { q: "For a circle of diameter D = 40 mm, what is the unrolled tangent length at point 12 of an Involute?", opts: ["40 mm", "80 mm", "125.6 mm (πD)"], ans: 2 },
+          { q: "In an Archimedes Spiral with R = 60 mm in 1 convolution, how much does the radius increase every 30°?", opts: ["5 mm", "10 mm", "15 mm"], ans: 0 },
+          { q: "If a rolling circle of radius r = 15 mm rolls outside a circle of R = 90 mm, what is the sector angle θ?", opts: ["45°", "60°", "90°"], ans: 1 }
+        ]
+      },
+      hi: {
+        panelBtn: "पैनल", appTitle: "परवलय, अतिपरवलय, इनवोल्यूट, साइक्लॉइड और स्पाइरल", light: "लाइट", projector: "प्रोजेक्टर", dark: "डार्क",
+        accSteps: "📐 विशेष वक्र (Curve चुनें)", prev: "पीछे", auto: "ऑटो", next: "आगे",
+        accDims: "📏 माप और स्टेप-बाय-स्टेप विधि", rollProgressLabel: "कंपास / रोल स्टेप (1–12):",
+        accQuiz: "🎯 क्लासरूम क्विज़ (रोल नं. 1–21)", pickTrainee: "रैंडम ट्रेनी चुनें (1–21)",
+        viewSplit: "स्प्लिट (3D + 2D)", view3D: "केवल 3D", view2D: "केवल 2D शीट",
+        pane3dTitle: "🧊 3D वक्र निर्माण (Cycloid & Involute)", pane2dTitle: "📄 2D विशेष वक्र शीट (Auto-Fitted)",
+        narrateBtn: "आवाज़ सुनें", stopBtn: "रोकें",
+        voiceMissing: "नोट: आपके डिवाइस में हिन्दी वॉइस पैक इंस्टॉल नहीं है, कृपया ऊपर लिखा सबटाइटल पढ़ें।",
+        steps: [
+          {
+            title: "1. Parabola (बेस 120 mm × हाइट 80 mm)",
+            text: "Parabola (Rectangle Method): 120 mm × 80 mm का आयत बनाएं। आधे बेस (60 mm) और हाइट (80 mm) को 4 बराबर भागों (15 mm और 20 mm) में बांटें। शीर्ष V से लाइन मिलाकर Parabola बनाएं।",
+            dims: "<strong>माप:</strong> Base AB = 120 mm, Height VO = 80 mm<br><strong>स्टेप 1:</strong> 120 × 80 mm का बॉक्स और सेंटरलाइन VO खींचें।<br><strong>स्टेप 2:</strong> AO (60 mm) को 15 mm के 4 भागों और AD (80 mm) को 20 mm के 4 भागों में बांटें।<br><strong>स्टेप 3:</strong> V से 1, 2, 3 को मिलाएं और नीचे से सीधी लाइन उठाकर पॉइंट काटें।"
+          },
+          {
+            title: "2. Hyperbola (P0 = 60, V0 = 40 mm)",
+            text: "Rectangular Hyperbola: OX और OY दो लम्बवत लाइन खींचें। पॉइंट P0 (40 mm, 60 mm) मार्क करें, O से तिरछी किरणें खींचें और हॉरिजॉन्टल व वर्टिकल प्रोजेक्शन से पॉइंट निकालें।",
+            dims: "<strong>माप:</strong> OX ⊥ OY, प्रारंभिक बिंदु P0 (40 mm, 60 mm)<br><strong>स्टेप 1:</strong> P0 से हॉरिजॉन्टल और वर्टिकल लाइन खींचें।<br><strong>स्टेप 2:</strong> मूल बिंदु O से तिरछी लाइनें खींचें।<br><strong>स्टेप 3:</strong> कटान बिंदुओं से P1, P2, P3 निकालकर वक्र जोड़ें।"
+          },
+          {
+            title: "3. Involute (D = 40 mm, L = 125.6 mm)",
+            text: "Involute of Circle (D = 40 mm): 40 mm के सर्कल को 12 बराबर भागों (30° प्रत्येक) में बांटें। पॉइंट 1 से 12 तक क्रमशः 10.5 mm से लेकर 125.6 mm (πD) तक Tangent खींचें और स्मूथ जोड़ दें।",
+            dims: "<strong>माप:</strong> व्यास D = 40 mm (त्रिज्या R = 20 mm)<br><strong>परिधि (Length):</strong> L = πD = 3.14 × 40 = 125.6 mm<br><strong>भाग:</strong> 12 भाग (30° प्रत्येक), हर स्टेप = 10.47 mm<br><strong>Tangent:</strong> P1-T1 = 10.5 mm ... P12-T12 = 125.6 mm."
+          },
+          {
+            title: "4. Cycloid (पहिया D = 50 mm, बेस = 157 mm)",
+            text: "Cycloid (D = 50 mm): बेस लाइन AB = πD = 157 mm खींचें और सर्कल व बेस दोनों को 12 बराबर भागों (13.1 mm) में बांटें। सेंटर C1 से C12 तक R = 25 mm के आर्क काटें।",
+            dims: "<strong>माप:</strong> पहिये का व्यास D = 50 mm (R = 25 mm)<br><strong>बेस लंबाई:</strong> AB = πD = 3.14 × 50 = 157 mm<br><strong>स्टेप दूरी:</strong> 157 / 12 = 13.08 mm प्रति 30°<br><strong>कंपास त्रिज्या:</strong> R = 25 mm से C1–C12 केंद्रों से चाप काटें।"
+          },
+          {
+            title: "5. Epicycloid & Hypocycloid (r = 15, R = 90 mm)",
+            text: "Epicycloid & Hypocycloid: छोटा पहिया r = 15 mm बड़े सर्कल R = 90 mm पर घूमता है। सेक्टर कोण θ = (15 / 90) × 360° = 60° बनता है।",
+            dims: "<strong>माप:</strong> छोटा R = 15 mm, बड़ा R = 90 mm<br><strong>सेक्टर कोण:</strong> θ = (15 / 90) × 360° = 60°<br><strong>Epicycloid:</strong> सेंटर आर्क त्रिज्या = 90 + 15 = 105 mm (बाहर)<br><strong>Hypocycloid:</strong> सेंटर आर्क त्रिज्या = 90 - 15 = 75 mm (अंदर)।"
+          },
+          {
+            title: "6. Archimedes Spiral (Rmax = 60 mm, 1 चक्कर)",
+            text: "Archimedes Spiral: R = 60 mm का सर्कल बनाकर 12 बराबर भागों (30°) में बांटें। त्रिज्या O-12 को 5 mm के 12 भागों में बांटें और P1 = 5 mm से P12 = 60 mm तक पॉइंट जोड़ें।",
+            dims: "<strong>माप:</strong> अधिकतम त्रिज्या R = 60 mm, 1 चक्कर (360°)<br><strong>कोण:</strong> 30° के अंतर पर 12 रेखाएं<br><strong>दूरी वृद्धि:</strong> 60 mm / 12 = 5 mm प्रति भाग<br><strong>पॉइंट:</strong> OP1 = 5 mm, OP2 = 10 mm ... OP12 = 60 mm."
+          }
+        ],
+        quiz: [
+          { q: "D = 40 mm व्यास वाले सर्कल के Involute में पॉइंट 12 पर Tangent की लंबाई कितनी होगी?", opts: ["40 mm", "80 mm", "125.6 mm (πD)"], ans: 2 },
+          { q: "R = 60 mm के Archimedes Spiral में हर 30° घूमने पर त्रिज्या कितनी बढ़ती है?", opts: ["5 mm", "10 mm", "15 mm"], ans: 0 },
+          { q: "यदि r = 15 mm का पहिया R = 90 mm के सर्कल पर घूमता है, तो सेक्टर कोण θ कितना होगा?", opts: ["45°", "60°", "90°"], ans: 1 }
+        ]
+      },
+      ml: {
+        panelBtn: "പാനൽ", appTitle: "പരാബോള, ഹൈപ്പർബോള, ഇൻവൊല്യൂട്ട് & സ്പൈറൽ", light: "ലൈറ്റ്", projector: "പ്രൊജക്ടർ", dark: "ഡാർക്ക്",
+        accSteps: "📐 പ്രത്യേക വക്രങ്ങൾ (Curve തിരഞ്ഞെടുക്കുക)", prev: "പിന്നിലേക്ക്", auto: "ഓട്ടോ", next: "അടുത്തത്",
+        accDims: "📏 അളവുകളും വരയ്ക്കുന്ന രീതിയും", rollProgressLabel: "കോമ്പസ് / റോൾ സ്റ്റെപ്പ് (1–12):",
+        accQuiz: "🎯 ക്ലാസ് റൂം ക്വിസ് (റോൾ നമ്പർ 1–21)", pickTrainee: "ട്രെയിനിയെ തിരഞ്ഞെടുക്കുക (1–21)",
+        viewSplit: "സ്പ്ലിറ്റ് (3D + 2D)", view3D: "3D മാത്രം", view2D: "2D ഷീറ്റ് മാത്രം",
+        pane3dTitle: "🧊 3D കർവ് നിർമ്മാണം (Cycloid & Involute)", pane2dTitle: "📄 2D സ്പെഷ്യൽ കർവ് ഷീറ്റ് (Auto-Fitted)",
+        narrateBtn: "ശബ്ദം കേൾക്കുക", stopBtn: "നിർത്തുക",
+        voiceMissing: "ശ്രദ്ധിക്കുക: ഈ ഫോണിൽ മലയാളം വോയ്സ് പായ്ക്ക് ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. മുകളിലെ സബ്ടൈറ്റിൽ വായിക്കുക.",
+        steps: [
+          {
+            title: "1. Parabola (ബേസ് 120 mm × ഹൈറ്റ് 80 mm)",
+            text: "Parabola (Rectangle Method): 120 mm × 80 mm ചതുരം വരയ്ക്കുക. പകുതി ബേസും (60 mm) ഹൈറ്റും (80 mm) 4 തുല്യ ഭാഗങ്ങളാക്കി (15 mm, 20 mm) V പോയിന്റിൽ നിന്ന് വരകൾ യോജിപ്പിച്ച് Parabola വരയ്ക്കുക.",
+            dims: "<strong>അളവ്:</strong> Base AB = 120 mm, Height VO = 80 mm<br><strong>സ്റ്റെപ്പ് 1:</strong> 120 × 80 mm ചതുരവും സെന്റർ ലൈൻ VO-യും വരയ്ക്കുക.<br><strong>സ്റ്റെപ്പ് 2:</strong> AO (60 mm) 15 mm വീതമുള്ള 4 ഭാഗങ്ങളായും AD (80 mm) 20 mm വീതമുള്ള 4 ഭാഗങ്ങളായും തിരിക്കുക.<br><strong>സ്റ്റെപ്പ് 3:</strong> V-യിൽ നിന്ന് വരകൾ യോജിപ്പിച്ച് ലംബവരകളുമായി കൂട്ടിമുട്ടിക്കുക."
+          },
+          {
+            title: "2. Hyperbola (P0 = 60, V0 = 40 mm)",
+            text: "Rectangular Hyperbola: OX, OY എന്നീ ലംബവരകൾ വരയ്ക്കുക. P0 (40 mm, 60 mm) അടയാളപ്പെടുത്തി O-യിൽ നിന്ന് വരകൾ വരച്ച് പോയിന്റുകൾ കണ്ടെത്തുക.",
+            dims: "<strong>അളവ്:</strong> OX ⊥ OY, ആദ്യ പോയിന്റ് P0 (40 mm, 60 mm)<br><strong>സ്റ്റെപ്പ് 1:</strong> P0-യിലൂടെ തിരശ്ചീനവും ലംബവുമായ വരകൾ വരയ്ക്കുക.<br><strong>സ്റ്റെപ്പ് 2:</strong> O-യിൽ നിന്ന് ചരിഞ്ഞ വരകൾ വരയ്ക്കുക.<br><strong>സ്റ്റെപ്പ് 3:</strong> P1, P2, P3 പോയിന്റുകൾ യോജിപ്പിക്കുക."
+          },
+          {
+            title: "3. Involute (D = 40 mm, L = 125.6 mm)",
+            text: "Involute of Circle (D = 40 mm): 40 mm സർക്കിളിനെ 12 തുല്യ ഭാഗങ്ങളാക്കുക (30° വീതം). 1 മുതൽ 12 വരെയുള്ള പോയിന്റുകളിൽ 10.5 mm മുതൽ 125.6 mm (πD) വരെ Tangent വരച്ച് യോജിപ്പിക്കുക.",
+            dims: "<strong>അളവ്:</strong> വ്യാസം D = 40 mm (റേഡിയസ് R = 20 mm)<br><strong>ചുറ്റളവ്:</strong> L = πD = 3.14 × 40 = 125.6 mm<br><strong>ഭാഗങ്ങൾ:</strong> 12 ഭാഗങ്ങൾ (30° വീതം), ഓരോ സ്റ്റെപ്പും = 10.47 mm<br><strong>Tangent:</strong> P1-T1 = 10.5 mm ... P12-T12 = 125.6 mm."
+          },
+          {
+            title: "4. Cycloid (ചക്രം D = 50 mm, ബേസ് = 157 mm)",
+            text: "Cycloid (D = 50 mm): ബേസ് ലൈൻ AB = πD = 157 mm വരച്ച് സർക്കിളിനെയും ബേസിനെയും 12 തുല്യ ഭാഗങ്ങളാക്കുക (13.1 mm). C1 മുതൽ C12 വരെ R = 25 mm ആർക്കുകൾ മുറിക്കുക.",
+            dims: "<strong>അളവ്:</strong> ചക്രത്തിന്റെ വ്യാസം D = 50 mm (R = 25 mm)<br><strong>ബേസ് നീളം:</strong> AB = πD = 3.14 × 50 = 157 mm<br><strong>ഓരോ ഭാഗവും:</strong> 157 / 12 = 13.08 mm<br><strong>കോമ്പസ് അളവ്:</strong> R = 25 mm റേഡിയസിൽ C1–C12 കേന്ദ്രങ്ങളിൽ നിന്ന് ആർക്ക് വരയ്ക്കുക."
+          },
+          {
+            title: "5. Epicycloid & Hypocycloid (r = 15, R = 90 mm)",
+            text: "Epicycloid & Hypocycloid: ചെറിയ ചക്രം r = 15 mm വലിയ സർക്കിൾ R = 90 mm-ൽ ഉരുളുമ്പോൾ സെക്ടർ കോൺ θ = (15 / 90) × 360° = 60° ആയിരിക്കും.",
+            dims: "<strong>അളവ്:</strong> ചെറിയ R = 15 mm, വലിയ R = 90 mm<br><strong>സെക്ടർ കോൺ:</strong> θ = (15 / 90) × 360° = 60°<br><strong>Epicycloid:</strong> സെന്റർ ആർക്ക് = 90 + 15 = 105 mm (പുറത്ത്)<br><strong>Hypocycloid:</strong> സെന്റർ ആർക്ക് = 90 - 15 = 75 mm (അകത്ത്)."
+          },
+          {
+            title: "6. Archimedes Spiral (Rmax = 60 mm, 1 കറക്കം)",
+            text: "Archimedes Spiral: R = 60 mm സർക്കിൾ വരച്ച് 30° വീതമുള്ള 12 ഭാഗങ്ങളാക്കുക. റേഡിയസ് O-12 നെ 5 mm വീതമുള്ള 12 ഭാഗങ്ങളാക്കി P1 = 5 mm മുതൽ P12 = 60 mm വരെ യോജിപ്പിക്കുക.",
+            dims: "<strong>അളവ്:</strong> പരമാവധി റേഡിയസ് R = 60 mm, 1 കറക്കം (360°)<br><strong>കോൺ:</strong> 30° ഇടവിട്ട് 12 വരകൾ<br><strong>ദൂരവർദ്ധനവ്:</strong> 60 mm / 12 = 5 mm വീതം<br><strong>പോയിന്റുകൾ:</strong> OP1 = 5 mm, OP2 = 10 mm ... OP12 = 60 mm."
+          }
+        ],
+        quiz: [
+          { q: "D = 40 mm വ്യാസമുള്ള സർക്കിളിന്റെ Involute-ൽ 12-ാമത്തെ പോയിന്റിലെ Tangent നീളം എത്ര?", opts: ["40 mm", "80 mm", "125.6 mm (πD)"], ans: 2 },
+          { q: "R = 60 mm ഉള്ള Archimedes Spiral-ൽ ഓരോ 30° തിരിയുമ്പോഴും റേഡിയസ് എത്ര കൂടുന്നു?", opts: ["5 mm", "10 mm", "15 mm"], ans: 0 },
+          { q: "r = 15 mm ചക്രം R = 90 mm സർക്കിളിൽ ഉരുളുമ്പോൾ സെക്ടർ കോൺ θ എത്രയാണ്?", opts: ["45°", "60°", "90°"], ans: 1 }
+        ]
+      }
+    };
+
+    const state = { lang: "en", theme: "light", fontScale: 1, step: 0, rollStep: 12, model3d: "cycloid", zoom2d: 1, autoPlayTimer: null, speechRate: 1.0 };
+
+    // THREE.JS 3D SCENE
+    const container = document.getElementById("threeContainer");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(0, 3.2, 8.8);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.65); dirLight.position.set(5, 8, 7); scene.add(dirLight);
+
+    const cycloid3DGroup = new THREE.Group(); scene.add(cycloid3DGroup);
+    const R = 1.0, trackLen = 2 * Math.PI * R;
+    cycloid3DGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-trackLen / 2, -R, 0), new THREE.Vector3(trackLen / 2, -R, 0)]), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+    const wheelMesh = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.35, 32), new THREE.MeshStandardMaterial({ color: 0x0369a1, transparent: true, opacity: 0.65 }));
+    wheelMesh.rotation.x = Math.PI / 2; cycloid3DGroup.add(wheelMesh);
+    const rimMarker = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), new THREE.MeshBasicMaterial({ color: 0xdc2626 })); cycloid3DGroup.add(rimMarker);
+    const cycloidTraceLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xdc2626 })); cycloid3DGroup.add(cycloidTraceLine);
+
+    const involute3DGroup = new THREE.Group(); involute3DGroup.visible = false; scene.add(involute3DGroup);
+    const drumMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.6, 36), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.35 }));
+    drumMesh.rotation.x = Math.PI / 2; involute3DGroup.add(drumMesh);
+    const invTraceLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xdc2626 })); involute3DGroup.add(invTraceLine);
+    const stringLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xd97706 })); involute3DGroup.add(stringLine);
+
+    function update3DCurves() {
+      const frac = state.rollStep / 12;
+      const maxTheta = frac * 2 * Math.PI, pts = [], steps = 80;
+      for (let i = 0; i <= steps; i++) { const t = (i / steps) * maxTheta; pts.push(new THREE.Vector3(-trackLen / 2 + R * (t - Math.sin(t)), -R + R * (1 - Math.cos(t)), 0.2)); }
+      cycloidTraceLine.geometry.dispose(); cycloidTraceLine.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+      const cx = -trackLen / 2 + R * maxTheta; wheelMesh.position.set(cx, 0, 0); wheelMesh.rotation.y = -maxTheta; rimMarker.position.set(cx - R * Math.sin(maxTheta), -R * Math.cos(maxTheta), 0.2);
+
+      const invPts = [], rDrum = 0.95;
+      for (let i = 0; i <= steps; i++) { const t = (i / steps) * maxTheta; invPts.push(new THREE.Vector3(rDrum * (Math.cos(t) + t * Math.sin(t)), rDrum * (Math.sin(t) - t * Math.cos(t)), 0.32)); }
+      invTraceLine.geometry.dispose(); invTraceLine.geometry = new THREE.BufferGeometry().setFromPoints(invPts);
+      const endPt = invPts[invPts.length - 1] || new THREE.Vector3(rDrum, 0, 0.32);
+      stringLine.geometry.dispose(); stringLine.geometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(rDrum * Math.cos(maxTheta), rDrum * Math.sin(maxTheta), 0.32), endPt]);
+    }
+
+    function resizeThree() { const w = container.clientWidth || 400, h = container.clientHeight || 340; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
+    window.addEventListener("resize", resizeThree);
+    function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+
+    // 2D SVG SHEET RENDERER — MATHEMATICALLY BOUNDED INSIDE x=[26..614], y=[26..350] (ZERO BORDER/TITLE BLOCK CLIPPING!)
+    function render2DSheet() {
+      const g = document.getElementById("svgCurvesGroup");
+      const strokeMain = state.theme === "dark" ? "#f8fafc" : "#000000";
+      const sw = state.theme === "projector" ? 3 : 2.2;
+      const nDiv = state.rollStep; // 1 to 12
+      const frac = nDiv / 12;
+
+      const titles = [
+        "CURVE 1: PARABOLA (120 × 80 MM)",
+        "CURVE 2: RECTANGULAR HYPERBOLA (P0: 40,60)",
+        "CURVE 3: INVOLUTE (D=40 MM, πD=125.6 MM)",
+        "CURVE 4: CYCLOID (D=50 MM, πD=157 MM)",
+        "CURVE 5: EPICYCLOID & HYPOCYCLOID (θ=60°)",
+        "CURVE 6: ARCHIMEDES SPIRAL (R=60 MM)"
+      ];
+      document.getElementById("activeCurveTitleBlock").textContent = titles[state.step];
+
+      let html = "";
+
+      if (state.step === 0) {
+        // 1. PARABOLA (120 x 80 mm scaled cleanly inside y=[45..295], x=[75..435])
+        const bx = 85, by = 285, w = 320, h = 215, vx = bx + w / 2, vy = by - h;
+        html += `
+          <rect x="${bx}" y="${vy}" width="${w}" height="${h}" fill="none" stroke="${strokeMain}" stroke-width="1.5" />
+          <line x1="${vx}" y1="${vy}" x2="${vx}" y2="${by}" stroke="#0369a1" stroke-width="1.2" stroke-dasharray="6,3" />
+          <text x="${vx - 26}" y="${vy - 8}" fill="#dc2626" font-weight="bold" font-size="11">V (Vertex)</text>
+          <text x="${bx - 14}" y="${by + 14}" fill="${strokeMain}" font-weight="bold" font-size="11">A</text>
+          <text x="${vx - 4}" y="${by + 14}" fill="${strokeMain}" font-weight="bold" font-size="11">O</text>
+          <text x="${bx + w + 4}" y="${by + 14}" fill="${strokeMain}" font-weight="bold" font-size="11">B</text>
+          <!-- Dimension Callouts -->
+          <line x1="${bx}" y1="${by + 26}" x2="${bx + w}" y2="${by + 26}" stroke="#0369a1" stroke-width="1.2" />
+          <text x="${vx - 38}" y="${by + 38}" fill="#0369a1" font-weight="bold" font-size="11">Base = 120 mm</text>
+          <line x1="${bx + w + 14}" y1="${vy}" x2="${bx + w + 14}" y2="${by}" stroke="#0369a1" stroke-width="1.2" />
+          <text x="${bx + w + 20}" y="${vy + h / 2}" fill="#0369a1" font-weight="bold" font-size="11">H = 80 mm</text>
+        `;
+        for (let k = 1; k <= 4; k++) {
+          const dy = by - (k / 4) * h;
+          const dxL = bx + (k / 4) * (w / 2);
+          const dxR = bx + w - (k / 4) * (w / 2);
+          html += `<line x1="${vx}" y1="${vy}" x2="${bx}" y2="${dy}" stroke="#94a3b8" stroke-width="1" />`;
+          html += `<line x1="${vx}" y1="${vy}" x2="${bx + w}" y2="${dy}" stroke="#94a3b8" stroke-width="1" />`;
+          html += `<line x1="${dxL}" y1="${by}" x2="${dxL}" y2="${vy}" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="3,3" />`;
+          html += `<line x1="${dxR}" y1="${by}" x2="${dxR}" y2="${vy}" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="3,3" />`;
+          html += `<text x="${bx - 12}" y="${dy + 3}" fill="#15803d" font-size="9.5" font-weight="bold">${k}</text>`;
+        }
+        let pathD = `M ${bx} ${by}`;
+        for (let i = 1; i <= 48; i++) {
+          const t = (i / 48) * frac;
+          const u = -1 + 2 * t;
+          pathD += ` L ${(vx + u * (w / 2)).toFixed(1)} ${(vy + u * u * h).toFixed(1)}`;
+        }
+        html += `<path d="${pathD}" fill="none" stroke="#dc2626" stroke-width="${sw + 0.8}" />`;
+
+      } else if (state.step === 1) {
+        // 2. RECTANGULAR HYPERBOLA (Bounded cleanly inside y=[45..310], x=[75..450])
+        const ox = 85, oy = 305;
+        html += `
+          <line x1="${ox}" y1="45" x2="${ox}" y2="${oy}" stroke="${strokeMain}" stroke-width="2" />
+          <line x1="${ox}" y1="${oy}" x2="465" y2="${oy}" stroke="${strokeMain}" stroke-width="2" />
+          <text x="${ox - 24}" y="55" fill="#0369a1" font-weight="bold" font-size="11">Y (P)</text>
+          <text x="450" y="${oy + 16}" fill="#0369a1" font-weight="bold" font-size="11">X (V)</text>
+          <text x="${ox - 14}" y="${oy + 14}" fill="${strokeMain}" font-weight="bold" font-size="11">O</text>
+          <!-- P0 reference lines -->
+          <line x1="${ox}" y1="165" x2="420" y2="165" stroke="#15803d" stroke-width="1" stroke-dasharray="4,3" />
+          <line x1="185" y1="60" x2="185" y2="${oy}" stroke="#15803d" stroke-width="1" stroke-dasharray="4,3" />
+          <circle cx="185" cy="165" r="4" fill="#15803d" />
+          <text x="192" y="158" fill="#15803d" font-weight="bold" font-size="10.5">P0 (40, 60 mm)</text>
+        `;
+        let d = "";
+        for (let i = 0; i <= 48; i++) {
+          const t = 0.28 + (i / 48) * 1.9 * frac;
+          const px = ox + t * 165;
+          const py = oy - (84 / t);
+          d += (i === 0 ? `M ${px.toFixed(1)} ${py.toFixed(1)}` : ` L ${px.toFixed(1)} ${py.toFixed(1)}`);
+        }
+        html += `<path d="${d}" fill="none" stroke="#dc2626" stroke-width="${sw + 0.8}" />`;
+
+      } else if (state.step === 2) {
+        // 3. INVOLUTE OF A CIRCLE (D=40mm) — MATHEMATICALLY AUTO-FITTED INSIDE BORDER!
+        // Max upward extent of involute is r * (1 + 3π/2) ≈ 5.71 * r; max leftward extent is r * (1 + π) ≈ 4.14 * r; max downward extent is r * (1 + 2π) ≈ 7.28 * r.
+        // Choose r = 19 px and place center at (cx = 215, cy = 158):
+        // Top-most Y = 158 - 5.71*19 = 49 px (Well below y=26 top border!)
+        // Bottom-most Y = 158 + 7.28*19 = 296 px (Well above y=350 bottom & Title Block!)
+        // Left-most X = 215 - 4.14*19 = 136 px (Well inside x=26 left border!)
+        const cx = 215, cy = 158, r = 19;
+        const circLen = 2 * Math.PI * r; // ~119.4 px representing 125.6 mm
+
+        // Base Circle + 12 radial divisions
+        html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(22,163,74,0.14)" stroke="${strokeMain}" stroke-width="${sw}" />`;
+        for (let i = 0; i < 12; i++) {
+          const a = (i * 30 * Math.PI) / 180;
+          const rx = cx + r * Math.cos(a);
+          const ry = cy + r * Math.sin(a);
+          html += `<line x1="${cx}" y1="${cy}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#94a3b8" stroke-width="0.9" />`;
+          if (i % 2 === 0) {
+            const lx = cx + (r - 7) * Math.cos(a) - 3;
+            const ly = cy + (r - 7) * Math.sin(a) + 3;
+            html += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="${strokeMain}" font-size="7.5" font-weight="bold">${i === 0 ? 12 : i}</text>`;
+          }
+        }
+
+        // Unrolled Base Line (πD = 125.6 mm) on the right side
+        const baseX = cx + r, baseTopY = cy, baseBotY = cy + circLen;
+        html += `<line x1="${baseX}" y1="${baseTopY}" x2="${baseX}" y2="${baseBotY.toFixed(1)}" stroke="#0369a1" stroke-width="1.6" />`;
+        html += `<text x="${baseX + 10}" y="${(baseTopY + baseBotY) / 2}" fill="#0369a1" font-weight="bold" font-size="10.5">πD = 125.6 mm (12 Parts)</text>`;
+        html += `<text x="${cx - 32}" y="${cy - r - 8}" fill="#15803d" font-weight="bold" font-size="10.5">D = 40 mm</text>`;
+
+        // Involute Curve + Tangent Rays (1 to nDiv)
+        let d = "";
+        const steps = 72;
+        const maxT = frac * 2 * Math.PI;
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * maxT;
+          // Standard clockwise unwinding starting from rightmost point (angle 0)
+          const px = cx + r * (Math.cos(t) + t * Math.sin(t));
+          const py = cy + r * (Math.sin(t) - t * Math.cos(t));
+          d += (i === 0 ? `M ${px.toFixed(1)} ${py.toFixed(1)}` : ` L ${px.toFixed(1)} ${py.toFixed(1)}`);
+        }
+
+        for (let k = 1; k <= nDiv; k++) {
+          const t = (k * 30 * Math.PI) / 180;
+          const tx = cx + r * Math.cos(t);
+          const ty = cy + r * Math.sin(t);
+          const px = cx + r * (Math.cos(t) + t * Math.sin(t));
+          const py = cy + r * (Math.sin(t) - t * Math.cos(t));
+          html += `<line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#0369a1" stroke-width="1" />`;
+          html += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.6" fill="#dc2626" />`;
+          if (k % 2 === 0 || k === nDiv) {
+            html += `<text x="${(px + 4).toFixed(1)}" y="${(py + 3).toFixed(1)}" fill="#dc2626" font-size="8.5" font-weight="bold">T${k}</text>`;
+          }
+        }
+        html += `<path d="${d}" fill="none" stroke="#dc2626" stroke-width="${sw + 0.8}" />`;
+
+      } else if (state.step === 3) {
+        // 4. CYCLOID (D=50mm, Base = 157mm) — AUTO-FITTED INSIDE BORDER!
+        const r = 44, startX = 95, baseY = 250, len = 2 * Math.PI * r; // len = 276 px, top Y = 250 - 88 = 162 px
+        html += `
+          <line x1="${startX}" y1="${baseY}" x2="${(startX + len).toFixed(1)}" y2="${baseY}" stroke="${strokeMain}" stroke-width="2" />
+          <line x1="${startX}" y1="${baseY - r}" x2="${(startX + len).toFixed(1)}" y2="${baseY - r}" stroke="#0369a1" stroke-width="1.1" stroke-dasharray="6,3,2,3" />
+          <circle cx="${startX}" cy="${baseY - r}" r="${r}" fill="rgba(3,105,161,0.08)" stroke="#0369a1" stroke-width="1.6" />
+          <text x="${startX - 28}" y="${baseY - r}" fill="#15803d" font-weight="bold" font-size="10.5">D=50</text>
+          <text x="${startX + len / 2 - 48}" y="${baseY + 24}" fill="#0369a1" font-weight="bold" font-size="11">Base AB = πD = 157 mm (12 Parts)</text>
+        `;
+        // Division ticks on base line
+        for (let k = 0; k <= 12; k++) {
+          const bx = startX + (k / 12) * len;
+          html += `<line x1="${bx.toFixed(1)}" y1="${baseY - 4}" x2="${bx.toFixed(1)}" y2="${baseY + 4}" stroke="${strokeMain}" stroke-width="1.2" />`;
+          if (k % 2 === 0) html += `<text x="${(bx - 4).toFixed(1)}" y="${baseY + 14}" fill="${strokeMain}" font-size="8.5" font-weight="bold">${k}</text>`;
+        }
+        let d = "";
+        const maxT = frac * 2 * Math.PI;
+        for (let i = 0; i <= 72; i++) {
+          const t = (i / 72) * maxT;
+          const px = startX + r * (t - Math.sin(t));
+          const py = baseY - r * (1 - Math.cos(t));
+          d += (i === 0 ? `M ${px.toFixed(1)} ${py.toFixed(1)}` : ` L ${px.toFixed(1)} ${py.toFixed(1)}`);
+        }
+        html += `<path d="${d}" fill="none" stroke="#dc2626" stroke-width="${sw + 0.8}" />`;
+
+      } else if (state.step === 4) {
+        // 5. EPICYCLOID & HYPOCYCLOID (r=15mm, R=90mm, θ=60°) — BOUNDED INSIDE BORDER
+        const cx = 240, cy = 285, R0 = 150, r = 25;
+        html += `
+          <path d="M ${cx - 120} ${cy - 92} A ${R0} ${R0} 0 0 1 ${cx + 120} ${cy - 92}" fill="none" stroke="${strokeMain}" stroke-width="2.2" />
+          <line x1="${cx}" y1="${cy}" x2="${cx - 120}" y2="${cy - 92}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3" />
+          <line x1="${cx}" y1="${cy}" x2="${cx + 120}" y2="${cy - 92}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3" />
+          <circle cx="${cx}" cy="${cy - R0 - r}" r="${r}" fill="rgba(3,105,161,0.12)" stroke="#0369a1" stroke-width="1.6" />
+          <circle cx="${cx}" cy="${cy - R0 + r}" r="${r}" fill="rgba(22,163,74,0.12)" stroke="#15803d" stroke-width="1.6" />
+          <text x="${cx - 75}" y="${cy - R0 - r * 2 - 8}" fill="#0369a1" font-weight="bold" font-size="11">Epicycloid (Outside, R+r = 105 mm)</text>
+          <text x="${cx - 75}" y="${cy - R0 + r * 2 + 16}" fill="#15803d" font-weight="bold" font-size="11">Hypocycloid (Inside, R-r = 75 mm)</text>
+          <text x="${cx - 24}" y="${cy - 30}" fill="#dc2626" font-weight="bold" font-size="11">θ = 60°</text>
+        `;
+
+      } else {
+        // 6. ARCHIMEDES SPIRAL (Rmax = 60 mm, 12 divisions) — CENTERED & BOUNDED INSIDE BORDER
+        const cx = 235, cy = 190, maxR = 132;
+        for (let i = 0; i < 12; i++) {
+          const a = (i * 30 * Math.PI) / 180;
+          const ex = cx + maxR * Math.cos(a);
+          const ey = cy - maxR * Math.sin(a);
+          html += `<line x1="${cx}" y1="${cy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#94a3b8" stroke-width="0.9" />`;
+          const lx = cx + (maxR + 12) * Math.cos(a) - 5;
+          const ly = cy - (maxR + 12) * Math.sin(a) + 4;
+          html += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#0369a1" font-size="9" font-weight="bold">${i === 0 ? "12" : i}</text>`;
+        }
+        let d = "";
+        const maxT = frac * 2 * Math.PI;
+        for (let i = 0; i <= 72; i++) {
+          const t = (i / 72) * maxT;
+          const rad = (t / (2 * Math.PI)) * maxR;
+          const px = cx + rad * Math.cos(t);
+          const py = cy - rad * Math.sin(t);
+          d += (i === 0 ? `M ${px.toFixed(1)} ${py.toFixed(1)}` : ` L ${px.toFixed(1)} ${py.toFixed(1)}`);
+        }
+        for (let k = 1; k <= nDiv; k++) {
+          const t = (k * 30 * Math.PI) / 180;
+          const rad = (k / 12) * maxR;
+          const px = cx + rad * Math.cos(t);
+          const py = cy - rad * Math.sin(t);
+          html += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="#dc2626" />`;
+        }
+        html += `<path d="${d}" fill="none" stroke="#dc2626" stroke-width="${sw + 0.8}" />`;
+        html += `<text x="${cx + 12}" y="${cy + 14}" fill="#15803d" font-weight="bold" font-size="10.5">Rmax = 60 mm (5 mm/step)</text>`;
+      }
+
+      g.innerHTML = html;
+    }
+
+    function speakCurrentStep() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const text = I18N[state.lang].steps[state.step].text;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = { en: "en-IN", hi: "hi-IN", ml: "ml-IN" }[state.lang] || "en-IN";
+      utter.rate = state.speechRate;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find((v) => v.lang.toLowerCase().startsWith(state.lang));
+      const hintEl = document.getElementById("voiceHint");
+      if (matched) {
+        utter.voice = matched;
+        hintEl.style.display = "none";
+      } else if (state.lang !== "en" && voices.length > 0) {
+        hintEl.textContent = I18N[state.lang].voiceMissing;
+        hintEl.style.display = "block";
+      } else {
+        hintEl.style.display = "none";
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateUI() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+      const stepList = document.getElementById("stepListContainer"); stepList.innerHTML = "";
+      dict.steps.forEach((st, idx) => {
+        const b = document.createElement("button");
+        b.className = "step-item" + (idx === state.step ? " active" : "");
+        b.textContent = st.title;
+        b.onclick = () => { state.step = idx; updateUI(); speakCurrentStep(); };
+        stepList.appendChild(b);
+      });
+      document.getElementById("liveStepBadge").textContent = `CURVE ${state.step + 1} / ${dict.steps.length}`;
+      document.getElementById("teleprompterText").textContent = dict.steps[state.step].text;
+      document.getElementById("dimFormulaBox").innerHTML = dict.steps[state.step].dims;
+
+      const qContainer = document.getElementById("quizContainer"); qContainer.innerHTML = "";
+      dict.quiz.forEach((item, qIdx) => {
+        const card = document.createElement("div"); card.className = "quiz-card";
+        card.innerHTML = `<div style="font-weight:700; font-size:0.85rem;">Q${qIdx + 1}. ${item.q}</div>`;
+        item.opts.forEach((opt, oIdx) => {
+          const ob = document.createElement("button"); ob.className = "quiz-opt"; ob.textContent = opt;
+          ob.onclick = () => ob.classList.add(oIdx === item.ans ? "correct" : "wrong");
+          card.appendChild(ob);
+        });
+        qContainer.appendChild(card);
+      });
+      cycloid3DGroup.visible = state.model3d === "cycloid";
+      involute3DGroup.visible = state.model3d === "involute";
+      update3DCurves();
+      render2DSheet();
+    }
+
+    document.getElementById("toggleSidebarBtn").onclick = () => { document.getElementById("sidebar").classList.toggle("collapsed"); setTimeout(resizeThree, 260); };
+    document.querySelectorAll(".lang-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".lang-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.lang = b.dataset.lang; updateUI(); speakCurrentStep(); }; });
+    document.querySelectorAll(".theme-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".theme-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.theme = b.dataset.themeVal; document.body.setAttribute("data-theme", state.theme); render2DSheet(); }; });
+    document.getElementById("fontDownBtn").onclick = () => { state.fontScale = Math.max(0.85, +(state.fontScale - 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.getElementById("fontResetBtn").onclick = () => { state.fontScale = 1; document.documentElement.style.setProperty("--font-scale", 1); };
+    document.getElementById("fontUpBtn").onclick = () => { state.fontScale = Math.min(1.5, +(state.fontScale + 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.querySelectorAll(".layout-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".layout-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); const g = document.getElementById("dualCanvasGrid"); g.className = "dual-canvas-grid"; if (b.dataset.layout === "3d") g.classList.add("mode-3d"); if (b.dataset.layout === "2d") g.classList.add("mode-2d"); setTimeout(resizeThree, 50); }; });
+    document.getElementById("prevStepBtn").onclick = () => { state.step = (state.step + 5) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("nextStepBtn").onclick = () => {
+      state.step = (state.step + 1) % 6;
+      if (state.step === 2) { state.model3d = "involute"; document.getElementById("viewInvolute3dBtn").classList.add("active"); document.getElementById("viewCycloid3dBtn").classList.remove("active"); }
+      else if (state.step === 3) { state.model3d = "cycloid"; document.getElementById("viewCycloid3dBtn").classList.add("active"); document.getElementById("viewInvolute3dBtn").classList.remove("active"); }
+      updateUI(); speakCurrentStep();
+    };
+    document.getElementById("autoPlayBtn").onclick = (e) => { if (state.autoPlayTimer) { clearInterval(state.autoPlayTimer); state.autoPlayTimer = null; e.currentTarget.classList.remove("active"); } else { e.currentTarget.classList.add("active"); speakCurrentStep(); state.autoPlayTimer = setInterval(() => document.getElementById("nextStepBtn").click(), 6000); } };
+
+    document.getElementById("rollSlider").oninput = (e) => {
+      state.rollStep = Number(e.target.value);
+      document.getElementById("rollProgText").textContent = `${state.rollStep} / 12`;
+      update3DCurves();
+      render2DSheet();
+    };
+
+    document.getElementById("viewCycloid3dBtn").onclick = () => { state.model3d = "cycloid"; document.getElementById("viewCycloid3dBtn").classList.add("active"); document.getElementById("viewInvolute3dBtn").classList.remove("active"); updateUI(); };
+    document.getElementById("viewInvolute3dBtn").onclick = () => { state.model3d = "involute"; document.getElementById("viewInvolute3dBtn").classList.add("active"); document.getElementById("viewCycloid3dBtn").classList.remove("active"); updateUI(); };
+    document.getElementById("camIsoBtn").onclick = () => { camera.position.set(4.5, 4.2, 7.8); controls.update(); };
+    document.getElementById("camFrontBtn").onclick = () => { camera.position.set(0, 0.5, 8.8); controls.update(); };
+    document.getElementById("camResetBtn").onclick = () => { camera.position.set(0, 3.2, 8.8); controls.update(); };
+    document.getElementById("zoom3dInBtn").onclick = () => { camera.position.multiplyScalar(0.85); controls.update(); };
+    document.getElementById("zoom3dOutBtn").onclick = () => { camera.position.multiplyScalar(1.15); controls.update(); };
+    const svgEl = document.getElementById("drawingSvg");
+    function apply2DZoom() { svgEl.style.transform = `scale(${state.zoom2d})`; document.getElementById("zoom2dLabel").textContent = `${Math.round(state.zoom2d * 100)}%`; }
+    document.getElementById("zoom2dInBtn").onclick = () => { state.zoom2d = Math.min(3, +(state.zoom2d + 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dOutBtn").onclick = () => { state.zoom2d = Math.max(0.5, +(state.zoom2d - 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dFitBtn").onclick = () => { state.zoom2d = 1; apply2DZoom(); };
+    document.getElementById("narratePlayBtn").onclick = speakCurrentStep;
+    document.getElementById("narrateStopBtn").onclick = () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
+    document.getElementById("speechRateBtn").onclick = (e) => { const rates = [0.8, 1.0, 1.2]; state.speechRate = rates[(rates.indexOf(state.speechRate) + 1) % rates.length]; e.target.textContent = `${state.speechRate.toFixed(1)}x`; };
+    document.getElementById("pickRollBtn").onclick = () => { const roll = Math.floor(Math.random() * 21) + 1; document.getElementById("rollDisplay").textContent = `🎓 Roll No. #${roll}`; };
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    resizeThree(); updateUI(); animate();
+  </script>
+</body>
+</html>

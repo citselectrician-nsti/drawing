@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>CITS ED | Sheet 00: Sheet Layout, Title Block & BIS Lettering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root { --font-scale: 1; --bg-app: #f1f5f9; --bg-panel: #ffffff; --bg-canvas: #f8fafc; --bg-teleprompter: #0f172a; --text-teleprompter: #f8fafc; --text-primary: #0f172a; --text-secondary: #334155; --border-color: #cbd5e1; --accent: #0369a1; --accent-soft: #e0f2fe; --danger: #dc2626; --success: #15803d; }
+    [data-theme="projector"] { --bg-app: #ffffff; --bg-panel: #ffffff; --bg-canvas: #ffffff; --bg-teleprompter: #000000; --text-teleprompter: #ffff00; --text-primary: #000000; --text-secondary: #000000; --border-color: #000000; --accent: #003566; --accent-soft: #ffea00; --danger: #d90429; --success: #006400; }
+    [data-theme="dark"] { --bg-app: #090d16; --bg-panel: #111827; --bg-canvas: #0b1120; --bg-teleprompter: #020617; --text-teleprompter: #38bdf8; --text-primary: #f8fafc; --text-secondary: #cbd5e1; --border-color: #334155; --accent: #38bdf8; --accent-soft: #1e293b; --danger: #f87171; --success: #4ade80; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: calc(16px * var(--font-scale)); }
+    body { font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Malayalam', sans-serif; background: var(--bg-app); color: var(--text-primary); min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
+    header.topbar { background: var(--bg-panel); border-bottom: 2px solid var(--border-color); padding: 0.5rem 0.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; z-index: 30; }
+    .brand-area { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .brand-badge { background: var(--accent); color: #fff; font-weight: 700; padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.82rem; }
+    [data-theme="dark"] .brand-badge { color: #090d16; }
+    .brand-title { font-weight: 700; font-size: 0.96rem; }
+    .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn-group { display: inline-flex; border: 1.5px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--bg-panel); }
+    button, a.nav-home { font-family: inherit; cursor: pointer; border: none; background: transparent; color: var(--text-primary); font-weight: 600; font-size: 0.84rem; min-height: 40px; min-width: 40px; padding: 0.35rem 0.6rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; text-decoration: none; }
+    button:hover, a.nav-home:hover { background: var(--accent-soft); }
+    button.active { background: var(--accent); color: #ffffff; }
+    [data-theme="dark"] button.active { color: #090d16; }
+    .btn-outline { border: 1.5px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); }
+    .workspace { flex: 1; display: flex; position: relative; min-height: 0; }
+    aside.sidebar { width: 350px; max-width: 90vw; background: var(--bg-panel); border-right: 2px solid var(--border-color); display: flex; flex-direction: column; overflow-y: auto; transition: margin-left 0.25s ease, transform 0.25s ease; z-index: 20; }
+    aside.sidebar.collapsed { margin-left: -350px; }
+    details.accordion { border-bottom: 1.5px solid var(--border-color); }
+    details.accordion summary { list-style: none; padding: 0.72rem 0.85rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 46px; }
+    details.accordion summary::-webkit-details-marker { display: none; }
+    details.accordion[open] summary { background: var(--accent-soft); border-bottom: 1px solid var(--border-color); }
+    .accordion-body { padding: 0.8rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .step-item { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.48rem 0.65rem; line-height: 1.3; }
+    .dim-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .dim-table th, .dim-table td { border: 1px solid var(--border-color); padding: 0.35rem 0.45rem; text-align: left; }
+    .dim-table th { background: var(--accent-soft); }
+    main.stage-container { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg-canvas); }
+    .view-switcher-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem; padding: 0.45rem 0.75rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); }
+    .dual-canvas-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; min-height: 400px; }
+    .dual-canvas-grid.mode-3d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-3d .pane-2d { display: none; }
+    .dual-canvas-grid.mode-2d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-2d .pane-3d { display: none; }
+    .viewport-pane { border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-canvas); overflow: hidden; display: flex; flex-direction: column; min-height: 350px; }
+    .pane-header { padding: 0.35rem 0.65rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem; font-weight: 700; font-size: 0.84rem; }
+    .pane-tools { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .pane-tools button { min-height: 34px; min-width: 34px; padding: 0.2rem 0.45rem; font-size: 0.78rem; border: 1px solid var(--border-color); border-radius: 6px; }
+    #threeContainer { flex: 1; width: 100%; height: 100%; touch-action: none; }
+    .sheet-scroll-area { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 0.5rem; touch-action: pan-x pan-y pinch-zoom; }
+    #drawingSvg { background: #ffffff; border: 2px solid #000000; transform-origin: center center; transition: transform 0.15s ease-out; max-width: none; }
+    [data-theme="dark"] #drawingSvg { background: #0f172a; border-color: #38bdf8; }
+    .teleprompter-bar { background: var(--bg-teleprompter); color: var(--text-teleprompter); padding: 0.65rem 0.9rem; border-top: 2px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .subtitle-box { flex: 1; min-width: 240px; }
+    .step-badge-live { display: inline-block; background: var(--accent); color: #ffffff; font-weight: 700; font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 4px; margin-bottom: 0.25rem; }
+    [data-theme="dark"] .step-badge-live { color: #090d16; }
+    .teleprompter-text { font-size: 1rem; font-weight: 600; line-height: 1.45; }
+    .voice-hint { font-size: 0.78rem; color: #fbbf24; margin-top: 0.2rem; display: none; }
+    .narration-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .narration-controls button { background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; }
+    .narration-controls button.active { background: var(--accent); }
+    .quiz-card { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .quiz-opt { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 6px; padding: 0.45rem 0.6rem; }
+    .quiz-opt.correct { background: var(--success); color: #fff; }
+    .quiz-opt.wrong { background: var(--danger); color: #fff; }
+    @media (max-width: 920px) {
+      aside.sidebar { position: fixed; top: 56px; bottom: 0; left: 0; box-shadow: 4px 0 20px rgba(0,0,0,0.25); }
+      aside.sidebar.collapsed { transform: translateX(-105%); margin-left: 0; }
+      .dual-canvas-grid { grid-template-columns: 1fr; }
+      .viewport-pane { min-height: 300px; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="topbar">
+    <div class="brand-area">
+      <a href="index.html" class="nav-home btn-outline">🏠</a>
+      <button id="toggleSidebarBtn" class="btn-outline">☰ <span data-i18n="panelBtn">Panel</span></button>
+      <span class="brand-badge">SHEET 00</span>
+      <span class="brand-title" data-i18n="appTitle">Sheet Layout, Title Block & BIS Lettering</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="btn-group">
+        <button class="lang-btn active" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        <button class="lang-btn" data-lang="ml">മലയാളം</button>
+      </div>
+      <div class="btn-group">
+        <button id="fontDownBtn">A-</button>
+        <button id="fontResetBtn">A</button>
+        <button id="fontUpBtn">A+</button>
+      </div>
+      <div class="btn-group">
+        <button class="theme-btn active" data-theme-val="light" data-i18n="light">Light</button>
+        <button class="theme-btn" data-theme-val="projector" data-i18n="projector">Projector</button>
+        <button class="theme-btn" data-theme-val="dark" data-i18n="dark">Dark</button>
+      </div>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar">
+      <details class="accordion" open>
+        <summary><span data-i18n="accSteps">📐 Step-by-Step Sheet & Lettering</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <div class="btn-group" style="width:100%;">
+            <button id="prevStepBtn" style="flex:1;">⏮ <span data-i18n="prev">Prev</span></button>
+            <button id="autoPlayBtn" style="flex:1;">▶ <span data-i18n="auto">Auto</span></button>
+            <button id="nextStepBtn" style="flex:1;"><span data-i18n="next">Next</span> ⏭</button>
+          </div>
+          <div id="stepListContainer" style="display:flex; flex-direction:column; gap:0.4rem;"></div>
+        </div>
+      </details>
+
+      <details class="accordion" open>
+        <summary><span data-i18n="accDims">📏 BIS Standard Dimensions (IS 10711 / IS 9609)</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <div class="btn-group" style="width:100%;">
+            <button id="letVertBtn" class="active" style="flex:1;">Vertical (90°)</button>
+            <button id="letInclBtn" style="flex:1;">Inclined (75°)</button>
+          </div>
+          <table class="dim-table">
+            <thead>
+              <tr><th>Element</th><th>Standard Size (mm)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>A2 / A3 Sheet Size</td><td>420×594 / 297×420 mm</td></tr>
+              <tr><td>Left Filing Margin</td><td>20 mm (Top/Right/Bottom: 10 mm)</td></tr>
+              <tr><td>BIS Title Block Box</td><td>185 mm × 65 mm (Bottom-Right)</td></tr>
+              <tr><td>Main Title Lettering</td><td>h = 10 mm or 7 mm (HB Pencil)</td></tr>
+              <tr><td>Subtitles & Dimensions</td><td>h = 5 mm or 3.5 mm (7:4 Ratio)</td></tr>
+              <tr><td>Guidelines Pencil</td><td>2H / 3H (Light, thin lines)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span data-i18n="accQuiz">🎯 Classroom Quiz (Roll No. 1–21)</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <button id="pickRollBtn" class="btn-outline" style="width:100%; background:var(--accent-soft);">🎲 <span data-i18n="pickTrainee">Pick Random Trainee (1–21)</span></button>
+          <div id="rollDisplay" style="font-weight:700; text-align:center; padding:0.4rem; border:1.5px dashed var(--accent); border-radius:8px;">Roll No. 1–21</div>
+          <div id="quizContainer" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        </div>
+      </details>
+    </aside>
+
+    <main class="stage-container">
+      <div class="view-switcher-bar">
+        <div class="btn-group">
+          <button class="layout-btn active" data-layout="split" data-i18n="viewSplit">Split (3D + 2D)</button>
+          <button class="layout-btn" data-layout="3d" data-i18n="view3D">3D Only</button>
+          <button class="layout-btn" data-layout="2d" data-i18n="view2D">2D Sheet Only</button>
+        </div>
+        <div class="pane-tools">
+          <button id="camIsoBtn">Isometric</button>
+          <button id="camTopBtn">Top View</button>
+          <button id="camResetBtn">↺</button>
+        </div>
+      </div>
+
+      <div id="dualCanvasGrid" class="dual-canvas-grid">
+        <section class="viewport-pane pane-3d">
+          <div class="pane-header"><span data-i18n="pane3dTitle">🧊 3D Drawing Board, Sheet Margins & T-Square</span><div class="pane-tools"><button id="zoom3dInBtn">+</button><button id="zoom3dOutBtn">−</button></div></div>
+          <div id="threeContainer"></div>
+        </section>
+
+        <section class="viewport-pane pane-2d">
+          <div class="pane-header"><span data-i18n="pane2dTitle">📄 2D Title Block & Single-Stroke Lettering Sheet</span><div class="pane-tools"><button id="zoom2dOutBtn">−</button><span id="zoom2dLabel" style="padding:0 0.35rem; align-self:center; font-size:0.78rem;">100%</span><button id="zoom2dInBtn">+</button><button id="zoom2dFitBtn">Fit</button></div></div>
+          <div class="sheet-scroll-area">
+            <svg id="drawingSvg" width="640" height="460" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg">
+              <!-- Outer Sheet Cut Edge -->
+              <rect x="10" y="10" width="620" height="440" fill="none" stroke="currentColor" stroke-width="2.5" />
+              <!-- Inner Margin Line (Left 20mm filing margin simulated by larger left offset) -->
+              <rect id="innerMarginRect" x="28" y="18" width="594" height="424" fill="none" stroke="currentColor" stroke-width="1.4" />
+
+              <!-- Dynamic Step Construction Layer -->
+              <g id="svgSheet00Group"></g>
+
+              <!-- Flush Bottom-Right Title Block -->
+              <g transform="translate(340, 366)">
+                <rect x="0" y="0" width="282" height="76" fill="var(--bg-panel, #ffffff)" stroke="currentColor" stroke-width="1.8" />
+                <line x1="0" y1="25" x2="282" y2="25" stroke="currentColor" stroke-width="1.2" />
+                <line x1="0" y1="50" x2="282" y2="50" stroke="currentColor" stroke-width="1.2" />
+                <text x="8" y="17" fill="currentColor" font-weight="bold" font-size="11">CITS ELECTRICIAN • SHEET 00</text>
+                <text x="8" y="42" fill="currentColor" font-weight="bold" font-size="9.5">TITLE BLOCK & BIS LETTERING (IS 9609)</text>
+                <text x="8" y="67" fill="#0369a1" font-weight="bold" font-size="9.5">SCALE 1:1 • ALL DIMENSIONS IN MM</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </div>
+
+      <footer class="teleprompter-bar">
+        <div class="subtitle-box">
+          <span id="liveStepBadge" class="step-badge-live">STEP 1 / 6</span>
+          <div id="teleprompterText" class="teleprompter-text"></div>
+          <div id="voiceHint" class="voice-hint"></div>
+        </div>
+        <div class="narration-controls"><button id="narratePlayBtn" class="active">🔊 <span data-i18n="narrateBtn">Narrate</span></button><button id="narrateStopBtn">⏹ <span data-i18n="stopBtn">Stop</span></button><button id="speechRateBtn">1.0x</button></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        panelBtn: "Panel", appTitle: "Sheet Layout, Title Block & BIS Lettering", light: "Light", projector: "Projector", dark: "Dark",
+        accSteps: "📐 Step-by-Step Sheet & Lettering", prev: "Prev", auto: "Auto", next: "Next",
+        accDims: "📏 BIS Standard Dimensions (IS 10711 / IS 9609)", accQuiz: "🎯 Classroom Quiz (Roll No. 1–21)", pickTrainee: "Pick Random Trainee (1–21)",
+        viewSplit: "Split (3D + 2D)", view3D: "3D Only", view2D: "2D Sheet Only",
+        pane3dTitle: "🧊 3D Drawing Board, Sheet Margins & T-Square", pane2dTitle: "📄 2D Title Block & Single-Stroke Lettering Sheet",
+        narrateBtn: "Narrate", stopBtn: "Stop",
+        voiceMissing: "Note: Offline voice pack not installed for this language on your device. Read the live subtitle above.",
+        steps: [
+          { title: "Step 1: Drawing Sheet Margins (20 mm Left)", text: "Step 1: Fix the A2 or A3 sheet on the drawing board. Leave a 20 mm filing margin on the LEFT edge and 10 mm border on top, right, and bottom using a sharp HB pencil." },
+          { title: "Step 2: Draw 185 × 65 mm BIS Title Block Box", text: "Step 2: In the bottom-right corner inside the border, draw the standard BIS Title Block rectangle measuring 185 mm wide by 65 mm high." },
+          { title: "Step 3: Divide Title Block Rows & Columns", text: "Step 3: Divide the 185 × 65 mm box into horizontal rows (25 mm, 20 mm, 20 mm) and vertical columns for Institute Name, Drawing Title, Scale, Roll No., and Projection Symbol." },
+          { title: "Step 4: Draw Light 2H Lettering Guidelines", text: "Step 4: Never write freehand without guidelines! Using a 2H pencil, draw parallel horizontal base and cap lines spaced at h = 10 mm for headings and h = 5 mm for text." },
+          { title: "Step 5: Single-Stroke Gothic Capitals (7:4 Ratio)", text: "Step 5: Write single-stroke Gothic capital letters A to Z between the 2H guidelines. Keep height-to-width ratio at 7:4 (except M and W at 7:5, and I at 7:1)." },
+          { title: "Step 6: Vertical (90°) vs. Inclined (75°) Lettering & Numbers", text: "Step 6: Practice numerals 0 to 9 and inclined lettering tilted at 75° to the right. Toggle Vertical (90°) and Inclined (75°) in the sidebar to compare!" }
+        ],
+        quiz: [
+          { q: "What is the standard BIS Title Block size placed at the bottom-right of a drawing sheet?", opts: ["100 mm × 40 mm", "185 mm × 65 mm", "250 mm × 100 mm"], ans: 1 },
+          { q: "How much filing margin is left on the LEFT side of an A2/A3 drawing sheet?", opts: ["5 mm", "10 mm", "20 mm"], ans: 2 },
+          { q: "At what angle are inclined engineering letters sloped to the right as per BIS (IS 9609)?", opts: ["45°", "60°", "75°"], ans: 2 }
+        ]
+      },
+      hi: {
+        panelBtn: "पैनल", appTitle: "शीट लेआउट, टाइटल ब्लॉक और लेटरिंग", light: "लाइट", projector: "प्रोजेक्टर", dark: "डार्क",
+        accSteps: "📐 स्टेप-बाय-स्टेप शीट और लेटरिंग", prev: "पीछे", auto: "ऑटो", next: "आगे",
+        accDims: "📏 BIS मानक माप (IS 10711 / IS 9609)", accQuiz: "🎯 क्लासरूम क्विज़ (रोल नं. 1–21)", pickTrainee: "रैंडम ट्रेनी चुनें (1–21)",
+        viewSplit: "स्प्लिट (3D + 2D)", view3D: "केवल 3D", view2D: "केवल 2D शीट",
+        pane3dTitle: "🧊 3D ड्राइंग बोर्ड, शीट मार्जिन और T-स्क्वायर", pane2dTitle: "📄 2D टाइटल ब्लॉक और लेटरिंग शीट",
+        narrateBtn: "आवाज़ सुनें", stopBtn: "रोकें",
+        voiceMissing: "नोट: आपके डिवाइस में हिन्दी वॉइस पैक इंस्टॉल नहीं है, कृपया ऊपर लिखा सबटाइटल पढ़ें।",
+        steps: [
+          { title: "स्टेप 1: ड्राइंग शीट मार्जिन (बाएं 20 mm)", text: "स्टेप 1: ड्राइंग बोर्ड पर A2 या A3 शीट लगाएं। बाईं (Left) तरफ 20 mm का मार्जिन और ऊपर, दाएं व नीचे 10 mm का बॉर्डर HB पेंसिल से खींचें।" },
+          { title: "स्टेप 2: 185 × 65 mm का BIS टाइटल ब्लॉक बनाएं", text: "स्टेप 2: बॉर्डर के अंदर नीचे दाईं (Bottom-Right) तरफ 185 mm चौड़ा और 65 mm ऊंचा Title Block बॉक्स बनाएं।" },
+          { title: "स्टेप 3: टाइटल ब्लॉक के कॉलम और रो बांटें", text: "स्टेप 3: 185 × 65 mm बॉक्स को 25 mm, 20 mm और 20 mm की लाइनों में बांटें—जिसमें संस्थान का नाम, टाइटल, स्केल, रोल नंबर और प्रोजेक्शन सिंबल लिखा जाता है।" },
+          { title: "स्टेप 4: 2H पेंसिल से हल्की गाइडलाइन्स खींचें", text: "स्टेप 4: बिना गाइडलाइन के कभी न लिखें! 2H पेंसिल से हेडिंग के लिए h = 10 mm और सामान्य टेक्स्ट के लिए h = 5 mm की समानांतर लाइन्स खींचें।" },
+          { title: "स्टेप 5: सिंगल-स्ट्रोक कैपिटल अक्षर (7:4 अनुपात)", text: "स्टेप 5: गाइडलाइन्स के बीच A से Z तक Single-Stroke Gothic अक्षर लिखें। अक्षर की ऊंचाई और चौड़ाई का अनुपात 7:4 रखें (M और W के लिए 7:5)।" },
+          { title: "स्टेप 6: सीधे (90°) और तिरछे (75°) अक्षर व अंक", text: "स्टेप 6: 0 से 9 तक अंक और दाईं ओर 75° झुके हुए अक्षरों का अभ्यास करें। पैनल में Vertical (90°) और Inclined (75°) बटन दबाकर अंतर देखें।" }
+        ],
+        quiz: [
+          { q: "ड्राइंग शीट के नीचे दाईं ओर बनने वाले मानक BIS Title Block का साइज क्या होता है?", opts: ["100 mm × 40 mm", "185 mm × 65 mm", "250 mm × 100 mm"], ans: 1 },
+          { q: "A2/A3 ड्राइंग शीट की बाईं (Left) तरफ फाइलिंग के लिए कितना मार्जिन छोड़ा जाता है?", opts: ["5 mm", "10 mm", "20 mm"], ans: 2 },
+          { q: "BIS मानक के अनुसार तिरछे (Inclined) अक्षर दाईं ओर कितने कोण पर झुके होते हैं?", opts: ["45°", "60°", "75°"], ans: 2 }
+        ]
+      },
+      ml: {
+        panelBtn: "പാനൽ", appTitle: "ഷീറ്റ് ലേഔട്ട്, ടൈറ്റിൽ ബ്ലോക്ക് & ലെറ്ററിംഗ്", light: "ലൈറ്റ്", projector: "പ്രൊജക്ടർ", dark: "ഡാർക്ക്",
+        accSteps: "📐 ഘട്ടം ഘട്ടമായുള്ള ഷീറ്റ് & ലെറ്ററിംഗ്", prev: "പിന്നിലേക്ക്", auto: "ഓട്ടോ", next: "അടുത്തത്",
+        accDims: "📏 BIS സ്റ്റാൻഡേർഡ് അളവുകൾ (IS 10711 / IS 9609)", accQuiz: "🎯 ക്ലാസ് റൂം ക്വിസ് (റോൾ നമ്പർ 1–21)", pickTrainee: "ട്രെയിനിയെ തിരഞ്ഞെടുക്കുക (1–21)",
+        viewSplit: "സ്പ്ലിറ്റ് (3D + 2D)", view3D: "3D മാത്രം", view2D: "2D ഷീറ്റ് മാത്രം",
+        pane3dTitle: "🧊 3D ഡ്രോയിംഗ് ബോർഡ്, ഷീറ്റ് & T-സ്ക്വയർ", pane2dTitle: "📄 2D ടൈറ്റിൽ ബ്ലോക്ക് & ലെറ്ററിംഗ് ഷീറ്റ്",
+        narrateBtn: "ശബ്ദം കേൾക്കുക", stopBtn: "നിർത്തുക",
+        voiceMissing: "ശ്രദ്ധിക്കുക: ഈ ഫോണിൽ മലയാളം വോയ്സ് പായ്ക്ക് ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. മുകളിലെ സബ്ടൈറ്റിൽ വായിക്കുക.",
+        steps: [
+          { title: "ഘട്ടം 1: ഡ്രോയിംഗ് ഷീറ്റ് മാർജിൻ (ഇടത് 20 mm)", text: "ഘട്ടം 1: ഡ്രോയിംഗ് ബോർഡിൽ A2 അല്ലെങ്കിൽ A3 ഷീറ്റ് ഉറപ്പിക്കുക. ഇടതുവശത്ത് (Left) 20 mm മാർജിനും മുകളിലും വലത്തും താഴെയും 10 mm ബോർഡറും HB പെൻസിൽ കൊണ്ട് വരയ്ക്കുക." },
+          { title: "ഘട്ടം 2: 185 × 65 mm BIS ടൈറ്റിൽ ബ്ലോക്ക് വരയ്ക്കുക", text: "ഘട്ടം 2: ബോർഡിനുള്ളിൽ താഴെ വലതുവശത്തായി (Bottom-Right) 185 mm വീതിയും 65 mm ഉയരവുമുള്ള Title Block ചതുരം വരയ്ക്കുക." },
+          { title: "ഘട്ടം 3: ടൈറ്റിൽ ബ്ലോക്ക് കള്ളികളായി തിരിക്കുക", text: "ഘട്ടം 3: 185 × 65 mm ബോക്സിനെ 25 mm, 20 mm, 20 mm വരികളായി തിരിച്ച് സ്ഥാപനത്തിന്റെ പേര്, ടൈറ്റിൽ, സ്കെയിൽ, റോൾ നമ്പർ, പ്രൊജക്ഷൻ സിംബൽ എന്നിവയ്ക്കുള്ള കോളങ്ങൾ വരയ്ക്കുക." },
+          { title: "ഘട്ടം 4: 2H പെൻസിൽ കൊണ്ട് നേർത്ത ഗൈഡ്‌ലൈനുകൾ വരയ്ക്കുക", text: "ഘട്ടം 4: ഗൈഡ്‌ലൈൻ ഇല്ലാതെ ഒരിക്കലും എഴുതരുത്! 2H പെൻസിൽ ഉപയോഗിച്ച് ഹെഡിംഗിന് h = 10 mm ഉയരത്തിലും സാധാരണ എഴുത്തിന് h = 5 mm ഉയരത്തിലും സമാന്തര വരകൾ വരയ്ക്കുക." },
+          { title: "ഘട്ടം 5: സിംഗിൾ-സ്ട്രോക്ക് ക്യാപിറ്റൽ അക്ഷരങ്ങൾ (7:4 അനുപാതം)", text: "ഘട്ടം 5: ഗൈഡ്‌ലൈനുകൾക്കിടയിൽ A മുതൽ Z വരെ Single-Stroke Gothic അക്ഷരങ്ങൾ എഴുതുക. ഉയരവും വീതിയും 7:4 അനുപാതത്തിൽ വയ്ക്കുക (M, W എന്നിവയ്ക്ക് 7:5)." },
+          { title: "ഘട്ടം 6: കുത്തനെയുള്ളതും (90°) ചെരിഞ്ഞതുമായ (75°) ലെറ്ററിംഗ്", text: "ഘട്ടം 6: 0 മുതൽ 9 വരെയുള്ള അക്കങ്ങളും വലത്തോട്ട് 75° ചെരിഞ്ഞ അക്ഷരങ്ങളും പരിശീലിക്കുക. പാനലിലെ Vertical (90°), Inclined (75°) ബട്ടണുകൾ മാറ്റി വ്യത്യാസം കാണുക." }
+        ],
+        quiz: [
+          { q: "ഡ്രോയിംഗ് ഷീറ്റിന്റെ താഴെ വലതുവശത്ത് വരയ്ക്കുന്ന BIS Title Block-ന്റെ സ്റ്റാൻഡേർഡ് അളവ് എത്ര?", opts: ["100 mm × 40 mm", "185 mm × 65 mm", "250 mm × 100 mm"], ans: 1 },
+          { q: "A2/A3 ഡ്രോയിംഗ് ഷീറ്റിന്റെ ഇടതുവശത്ത് (Left) ഫയൽ ചെയ്യുന്നതിനായി വിടുന്ന മാർജിൻ എത്ര?", opts: ["5 mm", "10 mm", "20 mm"], ans: 2 },
+          { q: "BIS നിയമപ്രകാരം ചെരിഞ്ഞ അക്ഷരങ്ങൾ (Inclined Lettering) വലത്തോട്ട് എത്ര ഡിഗ്രി ചെരിച്ചാണ് എഴുതുന്നത്?", opts: ["45°", "60°", "75°"], ans: 2 }
+        ]
+      }
+    };
+
+    const state = { lang: "en", theme: "light", fontScale: 1, step: 0, inclined: false, zoom2d: 1, autoPlayTimer: null, speechRate: 1.0 };
+
+    // THREE.JS 3D DRAWING BOARD + SHEET + T-SQUARE
+    const container = document.getElementById("threeContainer");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(0, 5.2, 6.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+    const dLight = new THREE.DirectionalLight(0xffffff, 0.65); dLight.position.set(4, 9, 6); scene.add(dLight);
+
+    // Wooden Drawing Board
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(6.4, 0.25, 4.6),
+      new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.6 })
+    );
+    scene.add(board);
+
+    // White A2 Drawing Sheet
+    const sheet = new THREE.Mesh(
+      new THREE.BoxGeometry(5.6, 0.04, 3.9),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
+    );
+    sheet.position.y = 0.14;
+    scene.add(sheet);
+
+    // Border & Title Block Lines on 3D Sheet
+    const borderPts = [
+      new THREE.Vector3(-2.45, 0.17, -1.75), new THREE.Vector3(2.62, 0.17, -1.75),
+      new THREE.Vector3(2.62, 0.17, 1.75), new THREE.Vector3(-2.45, 0.17, 1.75)
+    ];
+    const borderLoop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(borderPts), new THREE.LineBasicMaterial({ color: 0x0f172a }));
+    scene.add(borderLoop);
+
+    const tbMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.75, 0.62),
+      new THREE.MeshBasicMaterial({ color: 0x0369a1, transparent: true, opacity: 0.35 })
+    );
+    tbMesh.rotation.x = -Math.PI / 2;
+    tbMesh.position.set(1.74, 0.175, 1.43);
+    scene.add(tbMesh);
+
+    // T-Square Ruler
+    const tSquare = new THREE.Group();
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.05, 0.28), new THREE.MeshStandardMaterial({ color: 0x0284c7, transparent: true, opacity: 0.75 }));
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 1.4), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    head.position.set(-3.1, -0.02, 0);
+    tSquare.add(blade, head);
+    tSquare.position.set(0.1, 0.21, -0.5);
+    scene.add(tSquare);
+
+    function resizeThree() { const w = container.clientWidth || 400, h = container.clientHeight || 340; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
+    window.addEventListener("resize", resizeThree);
+    function animate() {
+      requestAnimationFrame(animate);
+      tSquare.position.z = -1.2 + (state.step * 0.45);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // 2D SVG SHEET RENDERER (STEP-BY-STEP WITH DIMENSIONS)
+    function render2DSheet() {
+      const g = document.getElementById("svgSheet00Group");
+      const strokeMain = state.theme === "dark" ? "#f8fafc" : "#000000";
+      const sw = state.theme === "projector" ? 2.8 : 1.8;
+      let html = "";
+
+      // Step 1+: Margin Dimension Callouts (20mm Left, 10mm Top)
+      html += `
+        <line x1="10" y1="55" x2="28" y2="55" stroke="#dc2626" stroke-width="1.5" />
+        <text x="32" y="59" fill="#dc2626" font-weight="bold" font-size="10.5">← 20 mm Filing Margin (Left)</text>
+        <line x1="280" y1="10" x2="280" y2="18" stroke="#dc2626" stroke-width="1.5" />
+        <text x="286" y="29" fill="#dc2626" font-weight="bold" font-size="10">↑ 10 mm Border (Top/Right/Bottom)</text>
+      `;
+
+      // Step 2+: Standard 185 x 65 mm BIS Title Block Construction Diagram (Top Left Area)
+      if (state.step >= 1) {
+        const bx = 46, by = 45, bw = 278, bh = 98; // Proportional to 185 x 65 mm
+        html += `
+          <text x="${bx}" y="${by - 6}" fill="#0369a1" font-weight="bold" font-size="11">BIS STANDARD TITLE BLOCK (185 × 65 mm)</text>
+          <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="rgba(3,105,161,0.06)" stroke="${strokeMain}" stroke-width="${sw}" />
+          <!-- Dimension lines for 185 mm & 65 mm -->
+          <line x1="${bx}" y1="${by + bh + 12}" x2="${bx + bw}" y2="${by + bh + 12}" stroke="#dc2626" stroke-width="1.2" />
+          <text x="${bx + 110}" y="${by + bh + 23}" fill="#dc2626" font-weight="bold" font-size="10.5">185 mm</text>
+          <line x1="${bx + bw + 10}" y1="${by}" x2="${bx + bw + 10}" y2="${by + bh}" stroke="#dc2626" stroke-width="1.2" />
+          <text x="${bx + bw + 14}" y="${by + 52}" fill="#dc2626" font-weight="bold" font-size="10.5">65 mm</text>
+        `;
+
+        if (state.step >= 2) {
+          html += `
+            <line x1="${bx}" y1="${by + 36}" x2="${bx + bw}" y2="${by + 36}" stroke="${strokeMain}" stroke-width="1.2" />
+            <line x1="${bx}" y1="${by + 67}" x2="${bx + bw}" y2="${by + 67}" stroke="${strokeMain}" stroke-width="1.2" />
+            <line x1="${bx + 175}" y1="${by}" x2="${bx + 175}" y2="${by + bh}" stroke="${strokeMain}" stroke-width="1.2" />
+            <text x="${bx + 8}" y="${by + 22}" fill="${strokeMain}" font-weight="bold" font-size="10">NSTI CALICUT (DGT • MSDE)</text>
+            <text x="${bx + 8}" y="${by + 54}" fill="${strokeMain}" font-weight="bold" font-size="9.5">TITLE: ENGINEERING DRAWING</text>
+            <text x="${bx + 8}" y="${by + 85}" fill="${strokeMain}" font-size="9">SCALE: 1:1</text>
+            <text x="${bx + 182}" y="${by + 22}" fill="#15803d" font-weight="bold" font-size="9">ROLL NO: 01–21</text>
+            <text x="${bx + 182}" y="${by + 54}" fill="#15803d" font-weight="bold" font-size="9">SHEET NO: 00</text>
+            <text x="${bx + 182}" y="${by + 85}" fill="#dc2626" font-weight="bold" font-size="9">1ST ANGLE</text>
+          `;
+        }
+      }
+
+      // Step 4+: 2H Guidelines & Single-Stroke Gothic Lettering (7:4 Ratio)
+      if (state.step >= 3) {
+        const lx = 46, ly = 205;
+        const skewAttr = state.inclined ? `transform="skewX(-15)"` : "";
+        const modeTxt = state.inclined ? "INCLINED 75° (IS 9609)" : "VERTICAL 90° (IS 9609)";
+        html += `
+          <text x="${lx}" y="${ly - 10}" fill="#15803d" font-weight="bold" font-size="11">SINGLE-STROKE LETTERING — ${modeTxt}</text>
+          <!-- 2H Guidelines for h = 10 mm -->
+          <line x1="${lx}" y1="${ly}" x2="590" y2="${ly}" stroke="#0369a1" stroke-width="1" stroke-dasharray="4,2" />
+          <line x1="${lx}" y1="${ly + 32}" x2="590" y2="${ly + 32}" stroke="#0369a1" stroke-width="1" />
+          <text x="530" y="${ly + 20}" fill="#dc2626" font-weight="bold" font-size="10">h = 10 mm (2H)</text>
+        `;
+
+        if (state.step >= 4) {
+          html += `
+            <g transform="translate(${lx + 8}, ${ly + 27})">
+              <text x="0" y="0" ${skewAttr} fill="${strokeMain}" font-family="monospace" font-weight="bold" font-size="25" letter-spacing="4">ABCDEFGHIJKLM</text>
+            </g>
+            <!-- Second row N-Z -->
+            <line x1="${lx}" y1="${ly + 46}" x2="590" y2="${ly + 46}" stroke="#0369a1" stroke-width="1" stroke-dasharray="4,2" />
+            <line x1="${lx}" y1="${ly + 78}" x2="590" y2="${ly + 78}" stroke="#0369a1" stroke-width="1" />
+            <g transform="translate(${lx + 8}, ${ly + 73})">
+              <text x="0" y="0" ${skewAttr} fill="${strokeMain}" font-family="monospace" font-weight="bold" font-size="25" letter-spacing="4">NOPQRSTUVWXYZ</text>
+            </g>
+          `;
+        }
+
+        if (state.step >= 5) {
+          html += `
+            <!-- Third row Numerals 0-9 (h = 7 mm) -->
+            <line x1="${lx}" y1="${ly + 92}" x2="320" y2="${ly + 92}" stroke="#0369a1" stroke-width="1" stroke-dasharray="4,2" />
+            <line x1="${lx}" y1="${ly + 118}" x2="320" y2="${ly + 118}" stroke="#0369a1" stroke-width="1" />
+            <g transform="translate(${lx + 8}, ${ly + 114})">
+              <text x="0" y="0" ${skewAttr} fill="#dc2626" font-family="monospace" font-weight="bold" font-size="21" letter-spacing="5">0123456789</text>
+            </g>
+            <text x="${lx}" y="${ly + 138}" fill="#0369a1" font-weight="bold" font-size="10">Ratio 7:4 (Height : Width) • Guidelines: 2H • Letters: HB</text>
+          `;
+        }
+      }
+
+      g.innerHTML = html;
+    }
+
+    function speakCurrentStep() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const text = I18N[state.lang].steps[state.step].text;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = { en: "en-IN", hi: "hi-IN", ml: "ml-IN" }[state.lang] || "en-IN";
+      utter.rate = state.speechRate;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find((v) => v.lang.toLowerCase().startsWith(state.lang));
+      const hintEl = document.getElementById("voiceHint");
+      if (matched) {
+        utter.voice = matched;
+        hintEl.style.display = "none";
+      } else if (state.lang !== "en" && voices.length > 0) {
+        hintEl.textContent = I18N[state.lang].voiceMissing;
+        hintEl.style.display = "block";
+      } else {
+        hintEl.style.display = "none";
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateUI() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+      const stepList = document.getElementById("stepListContainer"); stepList.innerHTML = "";
+      dict.steps.forEach((st, idx) => {
+        const b = document.createElement("button");
+        b.className = "step-item" + (idx === state.step ? " active" : "");
+        b.textContent = st.title;
+        b.onclick = () => { state.step = idx; updateUI(); speakCurrentStep(); };
+        stepList.appendChild(b);
+      });
+      document.getElementById("liveStepBadge").textContent = `STEP ${state.step + 1} / ${dict.steps.length}`;
+      document.getElementById("teleprompterText").textContent = dict.steps[state.step].text;
+      const qContainer = document.getElementById("quizContainer"); qContainer.innerHTML = "";
+      dict.quiz.forEach((item, qIdx) => {
+        const card = document.createElement("div"); card.className = "quiz-card";
+        card.innerHTML = `<div style="font-weight:700; font-size:0.85rem;">Q${qIdx + 1}. ${item.q}</div>`;
+        item.opts.forEach((opt, oIdx) => {
+          const ob = document.createElement("button"); ob.className = "quiz-opt"; ob.textContent = opt;
+          ob.onclick = () => ob.classList.add(oIdx === item.ans ? "correct" : "wrong");
+          card.appendChild(ob);
+        });
+        qContainer.appendChild(card);
+      });
+      render2DSheet();
+    }
+
+    document.getElementById("toggleSidebarBtn").onclick = () => { document.getElementById("sidebar").classList.toggle("collapsed"); setTimeout(resizeThree, 260); };
+    document.querySelectorAll(".lang-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".lang-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.lang = b.dataset.lang; updateUI(); speakCurrentStep(); }; });
+    document.querySelectorAll(".theme-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".theme-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.theme = b.dataset.themeVal; document.body.setAttribute("data-theme", state.theme); render2DSheet(); }; });
+    document.getElementById("fontDownBtn").onclick = () => { state.fontScale = Math.max(0.85, +(state.fontScale - 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.getElementById("fontResetBtn").onclick = () => { state.fontScale = 1; document.documentElement.style.setProperty("--font-scale", 1); };
+    document.getElementById("fontUpBtn").onclick = () => { state.fontScale = Math.min(1.5, +(state.fontScale + 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.querySelectorAll(".layout-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".layout-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); const g = document.getElementById("dualCanvasGrid"); g.className = "dual-canvas-grid"; if (b.dataset.layout === "3d") g.classList.add("mode-3d"); if (b.dataset.layout === "2d") g.classList.add("mode-2d"); setTimeout(resizeThree, 50); }; });
+    document.getElementById("prevStepBtn").onclick = () => { state.step = (state.step + 5) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("nextStepBtn").onclick = () => { state.step = (state.step + 1) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("autoPlayBtn").onclick = (e) => { if (state.autoPlayTimer) { clearInterval(state.autoPlayTimer); state.autoPlayTimer = null; e.currentTarget.classList.remove("active"); } else { e.currentTarget.classList.add("active"); speakCurrentStep(); state.autoPlayTimer = setInterval(() => document.getElementById("nextStepBtn").click(), 5500); } };
+
+    document.getElementById("letVertBtn").onclick = () => { state.inclined = false; document.getElementById("letVertBtn").classList.add("active"); document.getElementById("letInclBtn").classList.remove("active"); render2DSheet(); };
+    document.getElementById("letInclBtn").onclick = () => { state.inclined = true; document.getElementById("letInclBtn").classList.add("active"); document.getElementById("letVertBtn").classList.remove("active"); render2DSheet(); };
+
+    document.getElementById("camIsoBtn").onclick = () => { camera.position.set(3.8, 4.8, 5.8); controls.update(); };
+    document.getElementById("camTopBtn").onclick = () => { camera.position.set(0, 7.5, 0.2); controls.update(); };
+    document.getElementById("camResetBtn").onclick = () => { camera.position.set(0, 5.2, 6.2); controls.update(); };
+    document.getElementById("zoom3dInBtn").onclick = () => { camera.position.multiplyScalar(0.85); controls.update(); };
+    document.getElementById("zoom3dOutBtn").onclick = () => { camera.position.multiplyScalar(1.15); controls.update(); };
+
+    const svgEl = document.getElementById("drawingSvg");
+    function apply2DZoom() { svgEl.style.transform = `scale(${state.zoom2d})`; document.getElementById("zoom2dLabel").textContent = `${Math.round(state.zoom2d * 100)}%`; }
+    document.getElementById("zoom2dInBtn").onclick = () => { state.zoom2d = Math.min(3, +(state.zoom2d + 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dOutBtn").onclick = () => { state.zoom2d = Math.max(0.5, +(state.zoom2d - 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dFitBtn").onclick = () => { state.zoom2d = 1; apply2DZoom(); };
+
+    document.getElementById("narratePlayBtn").onclick = speakCurrentStep;
+    document.getElementById("narrateStopBtn").onclick = () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
+    document.getElementById("speechRateBtn").onclick = (e) => { const rates = [0.8, 1.0, 1.2]; state.speechRate = rates[(rates.indexOf(state.speechRate) + 1) % rates.length]; e.target.textContent = `${state.speechRate.toFixed(1)}x`; };
+    document.getElementById("pickRollBtn").onclick = () => { const roll = Math.floor(Math.random() * 21) + 1; document.getElementById("rollDisplay").textContent = `🎓 Roll No. #${roll}`; };
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    resizeThree(); updateUI(); animate();
+  </script>
+</body>
+</html>
