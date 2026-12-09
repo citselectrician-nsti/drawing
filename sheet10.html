@@ -130,6 +130,101 @@
       }
     }
 
+  
+    /* === V5 MOBILE ULTRA-COMPACT HEADER, ZERO-VACANT-SPACE CANVAS & SYMBOL NAV === */
+    .english-step-card {
+      background: var(--bg-panel);
+      border-bottom: 1.5px solid var(--border-color);
+      padding: 0.45rem 0.75rem;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      color: var(--text-primary);
+    }
+    .english-step-card strong {
+      color: var(--accent);
+    }
+    @media (max-width: 920px) {
+      header.topbar {
+        padding: 0.32rem 0.45rem !important;
+        gap: 0.28rem !important;
+      }
+      .brand-area {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .brand-title {
+        font-size: 0.85rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 58vw;
+      }
+      .toolbar-controls {
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.25rem !important;
+      }
+      .toolbar-controls button {
+        min-height: 32px !important;
+        min-width: 30px !important;
+        padding: 0.15rem 0.4rem !important;
+        font-size: 0.75rem !important;
+      }
+      /* Eliminate tall empty white margin around 2D SVG in mobile portrait */
+      .dual-canvas-grid {
+        min-height: 0 !important;
+        padding: 0.3rem !important;
+      }
+      .viewport-pane {
+        min-height: 230px !important;
+      }
+      .sheet-scroll-area {
+        padding: 0.2rem !important;
+        align-items: flex-start !important;
+      }
+      #drawingSvg {
+        width: 100% !important;
+        height: auto !important;
+        max-width: 100% !important;
+      }
+      .mobile-nav-strip {
+        padding: 0.28rem 0.45rem !important;
+        gap: 0.25rem !important;
+      }
+      .mobile-nav-btn {
+        min-height: 32px !important;
+        min-width: 34px !important;
+        padding: 0.15rem 0.45rem !important;
+        font-size: 0.8rem !important;
+      }
+      .view-switcher-bar {
+        padding: 0.28rem 0.45rem !important;
+        gap: 0.25rem !important;
+      }
+      .view-switcher-bar button {
+        min-height: 32px !important;
+        padding: 0.15rem 0.45rem !important;
+        font-size: 0.75rem !important;
+      }
+      aside.sidebar {
+        position: fixed !important;
+        top: var(--header-h, 82px) !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: 88vw !important;
+        max-width: 360px !important;
+        z-index: 60 !important;
+        box-shadow: 6px 0 24px rgba(0, 0, 0, 0.35) !important;
+      }
+      aside.sidebar.collapsed {
+        transform: translateX(-105%) !important;
+        margin-left: 0 !important;
+      }
+      #stepListContainer .step-item:not(.active) {
+        display: none !important;
+      }
+    }
+
   </style>
 </head>
 <body data-theme="light">
@@ -569,56 +664,108 @@ const I18N = {
     resizeThree(); updateUI(); animate();
   </script>
 <script>
-    // Mobile Header Height Sync + Always-Visible Step & Sheet Navigation
-    (function initMobileNav() {
+    (function initV5MobileAndAlignment() {
+      const isMobile = () => window.innerWidth <= 920;
+
+      // 1. Shorten topbar labels on mobile (EN/HI/ML, Light/Proj/Dark) to save vertical height
+      function applyCompactMobileLabels() {
+        const compact = isMobile();
+        document.querySelectorAll(".lang-btn").forEach(b => {
+          if (b.dataset.lang === "en") b.textContent = compact ? "EN" : "English";
+          if (b.dataset.lang === "hi") b.textContent = compact ? "हि" : "हिन्दी";
+          if (b.dataset.lang === "ml") b.textContent = compact ? "മല" : "മലയാളം";
+        });
+        document.querySelectorAll(".theme-btn").forEach(b => {
+          if (b.dataset.themeVal === "light") b.textContent = compact ? "☀" : "Light";
+          if (b.dataset.themeVal === "projector") b.textContent = compact ? "📽" : "Projector";
+          if (b.dataset.themeVal === "dark") b.textContent = compact ? "🌙" : "Dark";
+        });
+      }
+
+      // 2. Sync dynamic header height so sidebar panel NEVER clips at top
       const headerEl = document.querySelector("header.topbar");
       function syncHeaderHeight() {
         if (headerEl) {
           document.documentElement.style.setProperty("--header-h", headerEl.offsetHeight + "px");
         }
       }
-      syncHeaderHeight();
-      window.addEventListener("resize", syncHeaderHeight);
 
-      // Auto-collapse sidebar on mobile so canvas + step navigation are immediately visible
-      const sb = document.getElementById("sidebar");
-      if (window.innerWidth <= 920 && sb) {
-        sb.classList.add("collapsed");
-      }
+      // 3. Replace previous mobile nav strip with ultra-compact Symbol Navigation + Always-Visible English Step Text
+      const oldStrip = document.querySelector(".mobile-nav-strip");
+      if (oldStrip) oldStrip.remove();
 
-      // Inject Always-Visible Step Prev/Next & Sheet Prev/Next Strip above the stage
       const stage = document.querySelector("main.stage-container");
       if (stage) {
         const strip = document.createElement("div");
         strip.className = "mobile-nav-strip";
         strip.innerHTML = `
           <div class="mobile-nav-group">
-            <button type="button" id="stagePrevStepBtn" class="mobile-nav-btn">◀ Prev Step</button>
-            <span id="stageStepIndicator" class="mobile-step-pill">Step 1 / 6</span>
-            <button type="button" id="stageNextStepBtn" class="mobile-nav-btn">Next Step ▶</button>
+            <button type="button" id="symPrevStepBtn" class="mobile-nav-btn" title="Previous Step">◀</button>
+            <span id="symStepBadge" class="mobile-step-pill">1 / 6</span>
+            <button type="button" id="symNextStepBtn" class="mobile-nav-btn" title="Next Step">▶</button>
+            <button type="button" id="symSpeakBtn" class="mobile-nav-btn" title="Speak Step">🔊</button>
           </div>
           <div class="mobile-nav-group">
-            <a href="sheet09.html" class="mobile-nav-btn">◀ S09</a>
-            <a href="sheet11.html" class="mobile-nav-btn">S11 ▶</a>
+            <a href="sheet09.html" class="mobile-nav-btn" title="Previous Sheet">⟪ S09</a>
+            <a href="index.html" class="mobile-nav-btn" title="All Sheets">⌂</a>
+            <a href="sheet11.html" class="mobile-nav-btn" title="Next Sheet">S11 ⟫</a>
           </div>
         `;
         stage.insertBefore(strip, stage.firstChild);
 
-        document.getElementById("stagePrevStepBtn").onclick = () => document.getElementById("prevStepBtn").click();
-        document.getElementById("stageNextStepBtn").onclick = () => document.getElementById("nextStepBtn").click();
+        // Always-Visible English Step Instruction Box right below symbol bar
+        const engCard = document.createElement("div");
+        engCard.id = "englishStepTextCard";
+        engCard.className = "english-step-card";
+        stage.insertBefore(engCard, strip.nextSibling);
 
-        // Keep indicator synced whenever updateUI runs
-        const origUpdateUI = window.updateUI;
-        if (typeof origUpdateUI === "function") {
-          window.updateUI = function() {
-            origUpdateUI();
-            const ind = document.getElementById("stageStepIndicator");
-            const total = (I18N[state.lang] && I18N[state.lang].steps) ? I18N[state.lang].steps.length : 6;
-            if (ind) ind.textContent = `Step ${state.step + 1} / ${total}`;
-            syncHeaderHeight();
-          };
-          window.updateUI();
-        }
+        document.getElementById("symPrevStepBtn").onclick = () => document.getElementById("prevStepBtn").click();
+        document.getElementById("symNextStepBtn").onclick = () => document.getElementById("nextStepBtn").click();
+        document.getElementById("symSpeakBtn").onclick = () => document.getElementById("narratePlayBtn").click();
+      }
+
+      // 4. Ensure Panel button reliably toggles sidebar open/closed on every page
+      const toggleBtn = document.getElementById("toggleSidebarBtn");
+      const sb = document.getElementById("sidebar");
+      if (toggleBtn && sb) {
+        toggleBtn.onclick = (e) => {
+          e.preventDefault();
+          syncHeaderHeight();
+          sb.classList.toggle("collapsed");
+          if (typeof resizeThree === "function") setTimeout(resizeThree, 260);
+        };
+        if (isMobile()) sb.classList.add("collapsed");
+      }
+
+      // 5. Hook updateUI so English Step Text is ALWAYS written on screen even when Hindi/Malayalam is active
+      const origUpdateUI = window.updateUI;
+      if (typeof origUpdateUI === "function") {
+        window.updateUI = function() {
+          origUpdateUI();
+          applyCompactMobileLabels();
+          syncHeaderHeight();
+          const enDict = I18N["en"];
+          const total = enDict.steps.length;
+          const badge = document.getElementById("symStepBadge");
+          if (badge) badge.textContent = `${state.step + 1} / ${total}`;
+          const engCard = document.getElementById("englishStepTextCard");
+          if (engCard && enDict.steps[state.step]) {
+            const st = enDict.steps[state.step];
+            const txt = typeof st.getText === "function" ? st.getText(state.projMode || state) : st.text;
+            engCard.innerHTML = `<strong>${st.title}:</strong> ${txt}`;
+          }
+        };
+        window.updateUI();
+      }
+
+      // Also keep compact labels after language button clicks
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.addEventListener("click", () => setTimeout(() => { applyCompactMobileLabels(); syncHeaderHeight(); }, 10));
+      });
+
+      window.addEventListener("resize", () => { applyCompactMobileLabels(); syncHeaderHeight(); });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncHeaderHeight);
       }
     })();
     </script>

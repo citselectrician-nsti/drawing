@@ -130,6 +130,101 @@
       }
     }
 
+  
+    /* === V5 MOBILE ULTRA-COMPACT HEADER, ZERO-VACANT-SPACE CANVAS & SYMBOL NAV === */
+    .english-step-card {
+      background: var(--bg-panel);
+      border-bottom: 1.5px solid var(--border-color);
+      padding: 0.45rem 0.75rem;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      color: var(--text-primary);
+    }
+    .english-step-card strong {
+      color: var(--accent);
+    }
+    @media (max-width: 920px) {
+      header.topbar {
+        padding: 0.32rem 0.45rem !important;
+        gap: 0.28rem !important;
+      }
+      .brand-area {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .brand-title {
+        font-size: 0.85rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 58vw;
+      }
+      .toolbar-controls {
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.25rem !important;
+      }
+      .toolbar-controls button {
+        min-height: 32px !important;
+        min-width: 30px !important;
+        padding: 0.15rem 0.4rem !important;
+        font-size: 0.75rem !important;
+      }
+      /* Eliminate tall empty white margin around 2D SVG in mobile portrait */
+      .dual-canvas-grid {
+        min-height: 0 !important;
+        padding: 0.3rem !important;
+      }
+      .viewport-pane {
+        min-height: 230px !important;
+      }
+      .sheet-scroll-area {
+        padding: 0.2rem !important;
+        align-items: flex-start !important;
+      }
+      #drawingSvg {
+        width: 100% !important;
+        height: auto !important;
+        max-width: 100% !important;
+      }
+      .mobile-nav-strip {
+        padding: 0.28rem 0.45rem !important;
+        gap: 0.25rem !important;
+      }
+      .mobile-nav-btn {
+        min-height: 32px !important;
+        min-width: 34px !important;
+        padding: 0.15rem 0.45rem !important;
+        font-size: 0.8rem !important;
+      }
+      .view-switcher-bar {
+        padding: 0.28rem 0.45rem !important;
+        gap: 0.25rem !important;
+      }
+      .view-switcher-bar button {
+        min-height: 32px !important;
+        padding: 0.15rem 0.45rem !important;
+        font-size: 0.75rem !important;
+      }
+      aside.sidebar {
+        position: fixed !important;
+        top: var(--header-h, 82px) !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: 88vw !important;
+        max-width: 360px !important;
+        z-index: 60 !important;
+        box-shadow: 6px 0 24px rgba(0, 0, 0, 0.35) !important;
+      }
+      aside.sidebar.collapsed {
+        transform: translateX(-105%) !important;
+        margin-left: 0 !important;
+      }
+      #stepListContainer .step-item:not(.active) {
+        display: none !important;
+      }
+    }
+
   </style>
 </head>
 <body data-theme="light">
@@ -452,20 +547,47 @@ const I18N = {
       <circle cx="395" cy="258" r="24" fill="${motorRunning ? "#dcfce7" : "none"}" stroke="${wireCol}" stroke-width="2.2" />
       <text x="380" y="262" fill="${wireCol}" font-size="11" font-weight="bold">M 3~</text>
 
-      <!-- Control Circuit Ladder (Right Side x=480..595) -->
-      <line x1="495" y1="55" x2="495" y2="95" stroke="${strokeMain}" stroke-width="1.6" />
-      <text x="502" y="78" fill="${strokeMain}" font-size="8.5" font-weight="bold">95-96 OLR</text>
-      <line x1="495" y1="95" x2="495" y2="130" stroke="#dc2626" stroke-width="1.8" />
-      <text x="502" y="116" fill="#dc2626" font-size="8.5" font-weight="bold">STOP (NC)</text>
-      <!-- Start NO + 13-14 Latch -->
-      <line x1="495" y1="130" x2="495" y2="175" stroke="${wireCol}" stroke-width="2" />
-      <polyline points="495,138 545,138 545,170 495,170" fill="none" stroke="${wireCol}" stroke-width="1.6" />
-      <text x="550" y="157" fill="${wireCol}" font-size="8.5" font-weight="bold">13-14</text>
-      <!-- Coil A1-A2 -->
-      <rect x="478" y="185" width="34" height="22" fill="${motorRunning ? "#dcfce7" : "#ffffff"}" stroke="${wireCol}" stroke-width="1.8" />
-      <text x="483" y="200" fill="${wireCol}" font-size="8.5" font-weight="bold">A1-A2</text>
-      <line x1="495" y1="207" x2="495" y2="245" stroke="${strokeMain}" stroke-width="1.6" />
-      <text x="482" y="258" fill="${strokeMain}" font-size="8.5" font-weight="bold">Neutral</text>
+      <!-- Control Circuit Ladder (Aligned Terminals & Contacts x=480..595) -->
+      <line x1="495" y1="55" x2="495" y2="70" stroke="#dc2626" stroke-width="1.8" />
+      <!-- OLR NC Contact (95-96) -->
+      <circle cx="495" cy="70" r="2.2" fill="#dc2626" />
+      <line x1="488" y1="70" x2="488" y2="88" stroke="#dc2626" stroke-width="1.8" />
+      <circle cx="495" cy="88" r="2.2" fill="#dc2626" />
+      <text x="503" y="82" fill="${strokeMain}" font-size="8.5" font-weight="bold">95-96 OLR</text>
+
+      <line x1="495" y1="88" x2="495" y2="104" stroke="#dc2626" stroke-width="1.8" />
+      <!-- STOP Push Button (NC) -->
+      <circle cx="495" cy="104" r="2.2" fill="#dc2626" />
+      <line x1="487" y1="104" x2="487" y2="122" stroke="#dc2626" stroke-width="2" />
+      <line x1="480" y1="113" x2="487" y2="113" stroke="#dc2626" stroke-width="1.5" />
+      <circle cx="495" cy="122" r="2.2" fill="#dc2626" />
+      <text x="503" y="116" fill="#dc2626" font-size="8.5" font-weight="bold">STOP (NC)</text>
+
+      <!-- Junction Node to Start PB & 13-14 Auxiliary Latch -->
+      <line x1="495" y1="122" x2="495" y2="138" stroke="#dc2626" stroke-width="1.8" />
+      <circle cx="495" cy="134" r="2.5" fill="#dc2626" />
+      <!-- START Push Button (NO) -->
+      <circle cx="495" cy="138" r="2.2" fill="${wireCol}" />
+      <line x1="495" y1="138" x2="${motorRunning ? 495 : 485}" y2="158" stroke="${wireCol}" stroke-width="2" />
+      <circle cx="495" cy="158" r="2.2" fill="${wireCol}" />
+      <text x="454" y="152" fill="${wireCol}" font-size="8" font-weight="bold">START</text>
+
+      <!-- Parallel Holding Contact 13-14 -->
+      <polyline points="495,134 542,134 542,140" fill="none" stroke="${wireCol}" stroke-width="1.6" />
+      <circle cx="542" cy="140" r="2" fill="${wireCol}" />
+      <line x1="542" y1="140" x2="${motorRunning ? 542 : 533}" y2="156" stroke="${wireCol}" stroke-width="2" />
+      <circle cx="542" cy="156" r="2" fill="${wireCol}" />
+      <polyline points="542,156 542,164 495,164" fill="none" stroke="${wireCol}" stroke-width="1.6" />
+      <circle cx="495" cy="164" r="2.5" fill="${wireCol}" />
+      <text x="548" y="152" fill="${wireCol}" font-size="8.5" font-weight="bold">13-14</text>
+
+      <!-- Wire down to Coil A1-A2 -->
+      <line x1="495" y1="158" x2="495" y2="184" stroke="${wireCol}" stroke-width="1.8" />
+      <rect x="476" y="184" width="38" height="22" fill="${motorRunning ? "#dcfce7" : "#ffffff"}" stroke="${wireCol}" stroke-width="1.8" />
+      <text x="482" y="199" fill="${wireCol}" font-size="8.5" font-weight="bold">A1-A2</text>
+      <line x1="495" y1="206" x2="495" y2="242" stroke="${strokeMain}" stroke-width="1.8" />
+      <line x1="482" y1="242" x2="508" y2="242" stroke="${strokeMain}" stroke-width="2.2" />
+      <text x="478" y="255" fill="${strokeMain}" font-size="8.5" font-weight="bold">Neutral (N)</text>
     `;
     g.innerHTML = html;
   }
@@ -557,56 +679,108 @@ const I18N = {
     resizeThree(); updateUI(); animate();
   </script>
 <script>
-    // Mobile Header Height Sync + Always-Visible Step & Sheet Navigation
-    (function initMobileNav() {
+    (function initV5MobileAndAlignment() {
+      const isMobile = () => window.innerWidth <= 920;
+
+      // 1. Shorten topbar labels on mobile (EN/HI/ML, Light/Proj/Dark) to save vertical height
+      function applyCompactMobileLabels() {
+        const compact = isMobile();
+        document.querySelectorAll(".lang-btn").forEach(b => {
+          if (b.dataset.lang === "en") b.textContent = compact ? "EN" : "English";
+          if (b.dataset.lang === "hi") b.textContent = compact ? "हि" : "हिन्दी";
+          if (b.dataset.lang === "ml") b.textContent = compact ? "മല" : "മലയാളം";
+        });
+        document.querySelectorAll(".theme-btn").forEach(b => {
+          if (b.dataset.themeVal === "light") b.textContent = compact ? "☀" : "Light";
+          if (b.dataset.themeVal === "projector") b.textContent = compact ? "📽" : "Projector";
+          if (b.dataset.themeVal === "dark") b.textContent = compact ? "🌙" : "Dark";
+        });
+      }
+
+      // 2. Sync dynamic header height so sidebar panel NEVER clips at top
       const headerEl = document.querySelector("header.topbar");
       function syncHeaderHeight() {
         if (headerEl) {
           document.documentElement.style.setProperty("--header-h", headerEl.offsetHeight + "px");
         }
       }
-      syncHeaderHeight();
-      window.addEventListener("resize", syncHeaderHeight);
 
-      // Auto-collapse sidebar on mobile so canvas + step navigation are immediately visible
-      const sb = document.getElementById("sidebar");
-      if (window.innerWidth <= 920 && sb) {
-        sb.classList.add("collapsed");
-      }
+      // 3. Replace previous mobile nav strip with ultra-compact Symbol Navigation + Always-Visible English Step Text
+      const oldStrip = document.querySelector(".mobile-nav-strip");
+      if (oldStrip) oldStrip.remove();
 
-      // Inject Always-Visible Step Prev/Next & Sheet Prev/Next Strip above the stage
       const stage = document.querySelector("main.stage-container");
       if (stage) {
         const strip = document.createElement("div");
         strip.className = "mobile-nav-strip";
         strip.innerHTML = `
           <div class="mobile-nav-group">
-            <button type="button" id="stagePrevStepBtn" class="mobile-nav-btn">◀ Prev Step</button>
-            <span id="stageStepIndicator" class="mobile-step-pill">Step 1 / 6</span>
-            <button type="button" id="stageNextStepBtn" class="mobile-nav-btn">Next Step ▶</button>
+            <button type="button" id="symPrevStepBtn" class="mobile-nav-btn" title="Previous Step">◀</button>
+            <span id="symStepBadge" class="mobile-step-pill">1 / 6</span>
+            <button type="button" id="symNextStepBtn" class="mobile-nav-btn" title="Next Step">▶</button>
+            <button type="button" id="symSpeakBtn" class="mobile-nav-btn" title="Speak Step">🔊</button>
           </div>
           <div class="mobile-nav-group">
-            <a href="sheet10.html" class="mobile-nav-btn">◀ S10</a>
-            <a href="sheet12.html" class="mobile-nav-btn">S12 ▶</a>
+            <a href="sheet10.html" class="mobile-nav-btn" title="Previous Sheet">⟪ S10</a>
+            <a href="index.html" class="mobile-nav-btn" title="All Sheets">⌂</a>
+            <a href="sheet12.html" class="mobile-nav-btn" title="Next Sheet">S12 ⟫</a>
           </div>
         `;
         stage.insertBefore(strip, stage.firstChild);
 
-        document.getElementById("stagePrevStepBtn").onclick = () => document.getElementById("prevStepBtn").click();
-        document.getElementById("stageNextStepBtn").onclick = () => document.getElementById("nextStepBtn").click();
+        // Always-Visible English Step Instruction Box right below symbol bar
+        const engCard = document.createElement("div");
+        engCard.id = "englishStepTextCard";
+        engCard.className = "english-step-card";
+        stage.insertBefore(engCard, strip.nextSibling);
 
-        // Keep indicator synced whenever updateUI runs
-        const origUpdateUI = window.updateUI;
-        if (typeof origUpdateUI === "function") {
-          window.updateUI = function() {
-            origUpdateUI();
-            const ind = document.getElementById("stageStepIndicator");
-            const total = (I18N[state.lang] && I18N[state.lang].steps) ? I18N[state.lang].steps.length : 6;
-            if (ind) ind.textContent = `Step ${state.step + 1} / ${total}`;
-            syncHeaderHeight();
-          };
-          window.updateUI();
-        }
+        document.getElementById("symPrevStepBtn").onclick = () => document.getElementById("prevStepBtn").click();
+        document.getElementById("symNextStepBtn").onclick = () => document.getElementById("nextStepBtn").click();
+        document.getElementById("symSpeakBtn").onclick = () => document.getElementById("narratePlayBtn").click();
+      }
+
+      // 4. Ensure Panel button reliably toggles sidebar open/closed on every page
+      const toggleBtn = document.getElementById("toggleSidebarBtn");
+      const sb = document.getElementById("sidebar");
+      if (toggleBtn && sb) {
+        toggleBtn.onclick = (e) => {
+          e.preventDefault();
+          syncHeaderHeight();
+          sb.classList.toggle("collapsed");
+          if (typeof resizeThree === "function") setTimeout(resizeThree, 260);
+        };
+        if (isMobile()) sb.classList.add("collapsed");
+      }
+
+      // 5. Hook updateUI so English Step Text is ALWAYS written on screen even when Hindi/Malayalam is active
+      const origUpdateUI = window.updateUI;
+      if (typeof origUpdateUI === "function") {
+        window.updateUI = function() {
+          origUpdateUI();
+          applyCompactMobileLabels();
+          syncHeaderHeight();
+          const enDict = I18N["en"];
+          const total = enDict.steps.length;
+          const badge = document.getElementById("symStepBadge");
+          if (badge) badge.textContent = `${state.step + 1} / ${total}`;
+          const engCard = document.getElementById("englishStepTextCard");
+          if (engCard && enDict.steps[state.step]) {
+            const st = enDict.steps[state.step];
+            const txt = typeof st.getText === "function" ? st.getText(state.projMode || state) : st.text;
+            engCard.innerHTML = `<strong>${st.title}:</strong> ${txt}`;
+          }
+        };
+        window.updateUI();
+      }
+
+      // Also keep compact labels after language button clicks
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.addEventListener("click", () => setTimeout(() => { applyCompactMobileLabels(); syncHeaderHeight(); }, 10));
+      });
+
+      window.addEventListener("resize", () => { applyCompactMobileLabels(); syncHeaderHeight(); });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncHeaderHeight);
       }
     })();
     </script>
