@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>CITS ED | SHEET 07: Fasteners: Threads, Bolts, Nuts & Washers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root { --font-scale: 1; --bg-app: #f1f5f9; --bg-panel: #ffffff; --bg-canvas: #f8fafc; --bg-teleprompter: #0f172a; --text-teleprompter: #f8fafc; --text-primary: #0f172a; --text-secondary: #334155; --border-color: #cbd5e1; --accent: #0369a1; --accent-soft: #e0f2fe; --danger: #dc2626; --success: #15803d; }
+    [data-theme="projector"] { --bg-app: #ffffff; --bg-panel: #ffffff; --bg-canvas: #ffffff; --bg-teleprompter: #000000; --text-teleprompter: #ffff00; --text-primary: #000000; --text-secondary: #000000; --border-color: #000000; --accent: #003566; --accent-soft: #ffea00; --danger: #d90429; --success: #006400; }
+    [data-theme="dark"] { --bg-app: #090d16; --bg-panel: #111827; --bg-canvas: #0b1120; --bg-teleprompter: #020617; --text-teleprompter: #38bdf8; --text-primary: #f8fafc; --text-secondary: #cbd5e1; --border-color: #334155; --accent: #38bdf8; --accent-soft: #1e293b; --danger: #f87171; --success: #4ade80; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: calc(16px * var(--font-scale)); }
+    body { font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Malayalam', sans-serif; background: var(--bg-app); color: var(--text-primary); min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
+    header.topbar { background: var(--bg-panel); border-bottom: 2px solid var(--border-color); padding: 0.5rem 0.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; z-index: 30; }
+    .brand-area { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .brand-badge { background: var(--accent); color: #fff; font-weight: 700; padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.82rem; }
+    [data-theme="dark"] .brand-badge { color: #090d16; }
+    .brand-title { font-weight: 700; font-size: 0.96rem; }
+    .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn-group { display: inline-flex; border: 1.5px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--bg-panel); }
+    button, a.nav-home { font-family: inherit; cursor: pointer; border: none; background: transparent; color: var(--text-primary); font-weight: 600; font-size: 0.84rem; min-height: 40px; min-width: 40px; padding: 0.35rem 0.6rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; text-decoration: none; }
+    button:hover, a.nav-home:hover { background: var(--accent-soft); }
+    button.active { background: var(--accent); color: #ffffff; }
+    [data-theme="dark"] button.active { color: #090d16; }
+    .btn-outline { border: 1.5px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); }
+    .workspace { flex: 1; display: flex; position: relative; min-height: 0; }
+    aside.sidebar { width: 350px; max-width: 90vw; background: var(--bg-panel); border-right: 2px solid var(--border-color); display: flex; flex-direction: column; overflow-y: auto; transition: margin-left 0.25s ease, transform 0.25s ease; z-index: 20; }
+    aside.sidebar.collapsed { margin-left: -350px; }
+    details.accordion { border-bottom: 1.5px solid var(--border-color); }
+    details.accordion summary { list-style: none; padding: 0.72rem 0.85rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 46px; }
+    details.accordion summary::-webkit-details-marker { display: none; }
+    details.accordion[open] summary { background: var(--accent-soft); border-bottom: 1px solid var(--border-color); }
+    .accordion-body { padding: 0.8rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .step-item { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.48rem 0.65rem; line-height: 1.3; }
+    .dim-box { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.55rem; background: var(--bg-canvas); font-size: 0.83rem; line-height: 1.45; }
+    .control-label { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; }
+    input[type="range"] { width: 100%; height: 28px; accent-color: var(--accent); }
+    main.stage-container { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg-canvas); }
+    .view-switcher-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem; padding: 0.45rem 0.75rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); }
+    .dual-canvas-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; min-height: 400px; }
+    .dual-canvas-grid.mode-3d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-3d .pane-2d { display: none; }
+    .dual-canvas-grid.mode-2d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-2d .pane-3d { display: none; }
+    .viewport-pane { border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-canvas); overflow: hidden; display: flex; flex-direction: column; min-height: 350px; }
+    .pane-header { padding: 0.35rem 0.65rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem; font-weight: 700; font-size: 0.84rem; }
+    .pane-tools { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .pane-tools button { min-height: 34px; min-width: 34px; padding: 0.2rem 0.45rem; font-size: 0.78rem; border: 1px solid var(--border-color); border-radius: 6px; }
+    #threeContainer { flex: 1; width: 100%; height: 100%; touch-action: none; }
+    .sheet-scroll-area { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 0.5rem; touch-action: pan-x pan-y pinch-zoom; }
+    #drawingSvg { background: #ffffff; border: 2px solid #000000; transform-origin: center center; transition: transform 0.15s ease-out; max-width: none; }
+    [data-theme="dark"] #drawingSvg { background: #0f172a; border-color: #38bdf8; }
+    .teleprompter-bar { background: var(--bg-teleprompter); color: var(--text-teleprompter); padding: 0.65rem 0.9rem; border-top: 2px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .subtitle-box { flex: 1; min-width: 240px; }
+    .step-badge-live { display: inline-block; background: var(--accent); color: #ffffff; font-weight: 700; font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 4px; margin-bottom: 0.25rem; }
+    [data-theme="dark"] .step-badge-live { color: #090d16; }
+    .teleprompter-text { font-size: 1rem; font-weight: 600; line-height: 1.45; }
+    .voice-hint { font-size: 0.78rem; color: #fbbf24; margin-top: 0.2rem; display: none; }
+    .narration-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .narration-controls button { background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; }
+    .narration-controls button.active { background: var(--accent); }
+    .quiz-card { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .quiz-opt { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 6px; padding: 0.45rem 0.6rem; }
+    .quiz-opt.correct { background: var(--success); color: #fff; }
+    .quiz-opt.wrong { background: var(--danger); color: #fff; }
+    @media (max-width: 920px) {
+      aside.sidebar { position: fixed; top: 56px; bottom: 0; left: 0; box-shadow: 4px 0 20px rgba(0,0,0,0.25); }
+      aside.sidebar.collapsed { transform: translateX(-105%); margin-left: 0; }
+      .dual-canvas-grid { grid-template-columns: 1fr; }
+      .viewport-pane { min-height: 300px; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="topbar">
+    <div class="brand-area">
+      <a href="index.html" class="nav-home btn-outline" title="Home">🏠</a>
+      <button id="toggleSidebarBtn" class="btn-outline">☰ <span data-i18n="panelBtn">Panel</span></button>
+      <span class="brand-badge">SHEET 07</span>
+      <span class="brand-title" data-i18n="appTitle">Fasteners: Threads, Bolts, Nuts & Washers</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="btn-group">
+        <button class="lang-btn active" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        <button class="lang-btn" data-lang="ml">മലയാളം</button>
+      </div>
+      <div class="btn-group">
+        <button id="fontDownBtn">A-</button>
+        <button id="fontResetBtn">A</button>
+        <button id="fontUpBtn">A+</button>
+      </div>
+      <div class="btn-group">
+        <button class="theme-btn active" data-theme-val="light" data-i18n="light">Light</button>
+        <button class="theme-btn" data-theme-val="projector" data-i18n="projector">Projector</button>
+        <button class="theme-btn" data-theme-val="dark" data-i18n="dark">Dark</button>
+      </div>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar">
+      <details class="accordion" open>
+        <summary><span data-i18n="accSteps">📐 Step-by-Step Construction</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <div class="btn-group" style="width:100%;">
+            <button id="prevStepBtn" style="flex:1;">⏮ <span data-i18n="prev">Prev</span></button>
+            <button id="autoPlayBtn" style="flex:1;">▶ <span data-i18n="auto">Auto</span></button>
+            <button id="nextStepBtn" style="flex:1;"><span data-i18n="next">Next</span> ⏭</button>
+          </div>
+          <div id="stepListContainer" style="display:flex; flex-direction:column; gap:0.4rem;"></div>
+        </div>
+      </details>
+
+      <details class="accordion" open>
+        <summary><span data-i18n="accDims">📏 Interactive Controls & Dimensions</span><span>▼</span></summary>
+        <div class="accordion-body">
+          
+  <div>
+    <div class="control-label"><span>Explode Bolt-Washer-Nut:</span><span id="expValText">50%</span></div>
+    <input type="range" id="expSlider" min="0" max="100" value="50" />
+  </div>
+
+          <div id="dimFormulaBox" class="dim-box"></div>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span data-i18n="accQuiz">🎯 Classroom Quiz (Roll No. 1–21)</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <button id="pickRollBtn" class="btn-outline" style="width:100%; background:var(--accent-soft);">🎲 <span data-i18n="pickTrainee">Pick Random Trainee (1–21)</span></button>
+          <div id="rollDisplay" style="font-weight:700; text-align:center; padding:0.4rem; border:1.5px dashed var(--accent); border-radius:8px;">Roll No. 1–21</div>
+          <div id="quizContainer" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        </div>
+      </details>
+    </aside>
+
+    <main class="stage-container">
+      <div class="view-switcher-bar">
+        <div class="btn-group">
+          <button class="layout-btn active" data-layout="split" data-i18n="viewSplit">Split (3D + 2D)</button>
+          <button class="layout-btn" data-layout="3d" data-i18n="view3D">3D Only</button>
+          <button class="layout-btn" data-layout="2d" data-i18n="view2D">2D Sheet Only</button>
+        </div>
+        <div class="pane-tools">
+          <button id="camIsoBtn">Isometric</button>
+          <button id="camFrontBtn">Front</button>
+          <button id="camTopBtn">Top</button>
+          <button id="camResetBtn">↺</button>
+        </div>
+      </div>
+
+      <div id="dualCanvasGrid" class="dual-canvas-grid">
+        <section class="viewport-pane pane-3d">
+          <div class="pane-header"><span data-i18n="pane3dTitle">🧊 3D Model View</span><div class="pane-tools"><button id="zoom3dInBtn">+</button><button id="zoom3dOutBtn">−</button></div></div>
+          <div id="threeContainer"></div>
+        </section>
+
+        <section class="viewport-pane pane-2d">
+          <div class="pane-header"><span data-i18n="pane2dTitle">📄 2D Engineering Drawing Sheet</span><div class="pane-tools"><button id="zoom2dOutBtn">−</button><span id="zoom2dLabel" style="padding:0 0.35rem; align-self:center; font-size:0.78rem;">100%</span><button id="zoom2dInBtn">+</button><button id="zoom2dFitBtn">Fit</button></div></div>
+          <div class="sheet-scroll-area">
+            <svg id="drawingSvg" width="640" height="460" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="620" height="440" fill="none" stroke="currentColor" stroke-width="2.5" />
+              <rect x="16" y="16" width="608" height="428" fill="none" stroke="currentColor" stroke-width="1" />
+              <!-- Safe Drawing Canvas: x=[26..614], y=[26..350] -->
+              <g id="svgMainGroup"></g>
+              <!-- Flush Bottom-Right Title Block -->
+              <g transform="translate(342, 368)">
+                <rect x="0" y="0" width="282" height="76" fill="var(--bg-panel, #ffffff)" stroke="currentColor" stroke-width="1.8" />
+                <line x1="0" y1="25" x2="282" y2="25" stroke="currentColor" stroke-width="1.2" />
+                <line x1="0" y1="50" x2="282" y2="50" stroke="currentColor" stroke-width="1.2" />
+                <text x="8" y="17" fill="currentColor" font-weight="bold" font-size="11">CITS ELECTRICIAN • SHEET 07</text>
+                <text x="8" y="42" fill="currentColor" font-weight="bold" font-size="9.5">FASTENERS, LOCKING NUTS & FOUNDATION BOLTS</text>
+                <text id="tbDynamicSub" x="8" y="67" fill="#dc2626" font-weight="bold" font-size="9.5">METRIC 60° • PROPORTIONS IN TERMS OF d</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </div>
+
+      <footer class="teleprompter-bar">
+        <div class="subtitle-box">
+          <span id="liveStepBadge" class="step-badge-live">STEP 1 / 6</span>
+          <div id="teleprompterText" class="teleprompter-text"></div>
+          <div id="voiceHint" class="voice-hint"></div>
+        </div>
+        <div class="narration-controls"><button id="narratePlayBtn" class="active">🔊 <span data-i18n="narrateBtn">Narrate</span></button><button id="narrateStopBtn">⏹ <span data-i18n="stopBtn">Stop</span></button><button id="speechRateBtn">1.0x</button></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    
+const I18N = {
+  en: {
+    panelBtn: "Panel", appTitle: "Fasteners: Threads, Bolts, Nuts & Washers", light: "Light", projector: "Projector", dark: "Dark",
+    accSteps: "📐 Step-by-Step Fasteners", prev: "Prev", auto: "Auto", next: "Next",
+    accDims: "📏 Explode Assembly & Standard Proportions", pickTrainee: "Pick Random Trainee (1–21)", accQuiz: "🎯 Classroom Quiz (Roll No. 1–21)",
+    viewSplit: "Split (3D + 2D)", view3D: "3D Only", view2D: "2D Sheet Only",
+    pane3dTitle: "🧊 3D Exploded Bolt, Nut & Washer Assembly", pane2dTitle: "📄 2D Screw Threads, Nuts & Foundation Bolts Sheet",
+    narrateBtn: "Narrate", stopBtn: "Stop",
+    voiceMissing: "Note: Offline voice pack not installed on device. Read subtitle above.",
+    steps: [
+      {
+        title: "Step 1: Screw Thread Elements (Crest, Root, Pitch, Angle)",
+        getText: () => "Screw Thread Terms: Crest is the top ridge, Root is the bottom groove, Pitch (P) is the distance between adjacent crests, and Metric V-thread angle is 60° (BSW is 55°).",
+        dims: "<strong>Metric Thread:</strong> Angle = 60°, Depth d = 0.613 × P<br><strong>BSW Thread:</strong> Angle = 55°, Depth d = 0.64 × P<br><strong>Square Thread:</strong> Angle = 90°, Depth d = 0.5 × P."
+      },
+      {
+        title: "Step 2: Hexagonal Bolt, Nut & Washer Assembly (M20)",
+        getText: () => "Hex Bolt & Nut Proportions (Bolt Diameter d = 20 mm): Across-flats width W = 1.5d + 3 mm (33 mm), Bolt Head thickness = 0.8d (16 mm), Nut thickness = d (20 mm).",
+        dims: "<strong>Standard Proportions (d = 20 mm):</strong><br>• Nut Thickness T = d = 20 mm<br>• Head Thickness = 0.8d = 16 mm<br>• Washer Outer Dia = 2d + 3 mm = 43 mm."
+      },
+      {
+        title: "Step 3: Stud, Cap Screw, Machine Screw & Set Screw",
+        getText: () => "Screws & Studs: A Stud has threads on both ends (no head) used in motor end-shields. Cap screws have hex/socket heads; Set screws have flat/cone points to lock pulleys on shafts.",
+        dims: "<strong>Stud:</strong> Metal end (1d) + Plain shank + Nut end (2d)<br><strong>Set Screw:</strong> Prevents rotation between shaft and collar."
+      },
+      {
+        title: "Step 4: Locking Nuts (Castle, Slotted, Check & Wing Nut)",
+        getText: () => "Locking Nuts: Vibration in electrical motors can loosen nuts. Slotted and Castle nuts use a split cotter pin through the bolt hole; Check nuts lock by jamming; Wing nuts allow hand tightening.",
+        dims: "<strong>Castle Nut:</strong> Cylindrical slotted collar on top for split pin<br><strong>Check Nut (Lock Nut):</strong> Thin nut (0.6d) tightened against main nut."
+      },
+      {
+        title: "Step 5: Lock Washers (Plain, Spring & Toothed Washers)",
+        getText: () => "Washers: A Plain washer distributes clamping load. A Helical Spring washer exerts axial tension to prevent loosening, and a Toothed star washer bites into metal for earthing continuity!",
+        dims: "<strong>Electrical Tip:</strong> Star/toothed lock washers cut through paint/oxide to ensure low-resistance earth bonding."
+      },
+      {
+        title: "Step 6: Foundation Bolts (Rag, Lewis, Eye & T-Bolt)",
+        getText: () => "Foundation Bolts: Used to anchor heavy motors, alternators, and transformers to concrete floors. Rag bolts have tapered jagged shanks; Eye bolts lift heavy machines; T-bolts slide in machine bed slots.",
+        dims: "<strong>Rag Bolt:</strong> Tapered shank grouted in concrete<br><strong>Lewis Bolt:</strong> Tapered side + removable key for easy removal."
+      }
+    ],
+    quiz: [
+      { q: "What is the standard included thread angle of an ISO Metric V-thread?", opts: ["55°", "60°", "90°"], ans: 1 },
+      { q: "For a hexagonal bolt of diameter d, what is the standard thickness of a hexagonal nut?", opts: ["0.5d", "0.8d", "1.0d (equal to diameter d)"], ans: 2 },
+      { q: "Which fastener has threads on both ends and no head, commonly used on motor end-covers?", opts: ["Stud", "Set Screw", "Eye Bolt"], ans: 0 }
+    ]
+  },
+  hi: {
+    panelBtn: "पैनल", appTitle: "फास्टनर्स: थ्रेड, बोल्ट, नट और लॉकिंग डिवाइस", light: "लाइट", projector: "प्रोजेक्टर", dark: "डार्क",
+    accSteps: "📐 स्टेप-बाय-स्टेप फास्टनर्स", prev: "पीछे", auto: "ऑटो", next: "आगे",
+    accDims: "📏 एक्सप्लोड स्लाइडर और मानक अनुपात", pickTrainee: "रैंडम ट्रेनी चुनें (1–21)", accQuiz: "🎯 क्लासरूम क्विज़ (रोल नं. 1–21)",
+    viewSplit: "स्प्लिट (3D + 2D)", view3D: "केवल 3D", view2D: "केवल 2D शीट",
+    pane3dTitle: "🧊 3D बोल्ट, नट और स्प्रिंग वॉशर असेंबली", pane2dTitle: "📄 2D थ्रेड, लॉकिंग नट और फाउंडेशन बोल्ट शीट",
+    narrateBtn: "आवाज़ सुनें", stopBtn: "रोकें",
+    voiceMissing: "नोट: डिवाइस में हिन्दी वॉइस इंस्टॉल नहीं है, कृपया सबटाइटल पढ़ें।",
+    steps: [
+      { title: "स्टेप 1: स्क्रू थ्रेड के मुख्य भाग (Crest, Root, Pitch)", getText: () => "Screw Thread: सबसे ऊपरी सिरे को Crest, निचली खाई को Root, दो थ्रेड के बीच की दूरी को Pitch (P) कहते हैं। Metric V-thread का कोण 60° होता है।", dims: "<strong>Metric Thread:</strong> कोण = 60°, गहराई d = 0.613 × P<br><strong>BSW Thread:</strong> कोण = 55° | <strong>Square Thread:</strong> 90°." },
+      { title: "स्टेप 2: हेक्सागोनल बोल्ट, नट और वॉशर (d = 20 mm)", getText: () => "Hex Bolt & Nut (व्यास d = 20 mm): नट की मोटाई बोल्ट के व्यास d (20 mm) के बराबर होती है, और बोल्ट हेड की मोटाई 0.8d (16 mm) रखी जाती है।", dims: "<strong>मानक अनुपात (d = 20 mm):</strong> नट मोटाई = d (20 mm), हेड = 0.8d (16 mm), वॉशर व्यास = 2d + 3 mm." },
+      { title: "स्टेप 3: स्टड, कैप स्क्रू, मशीन स्क्रू और सेट स्क्रू", getText: () => "Stud और Screws: Stud के दोनों सिरों पर थ्रेड होती है और हेड नहीं होता—इसका उपयोग मोटर कवर में होता है। Set screw शाफ्ट पर पुली को लॉक करता है।", dims: "<strong>Stud:</strong> दोनों तरफ थ्रेड (बिना हेड)<br><strong>Set Screw:</strong> शाफ्ट और कॉलर को घूमने से रोकता है।" },
+      { title: "स्टेप 4: लॉकिंग नट्स (Castle, Slotted, Check & Wing Nut)", getText: () => "Locking Nuts: मोटर के वाइब्रेशन से नट ढीला न हो, इसके लिए Slotted और Castle नट में स्प्लिट पिन लगाई जाती है। Wing nut को हाथ से कसा जाता है।", dims: "<strong>Castle Nut:</strong> ऊपर स्लॉट वाला कॉलर (Split Pin के लिए)<br><strong>Check Nut:</strong> मुख्य नट के ऊपर पतला लॉक नट (0.6d)।" },
+      { title: "स्टेप 5: लॉक वॉशर (Plain, Spring और Toothed Washer)", getText: () => "Lock Washers: Plain वॉशर दबाव फैलाता है, Spring वॉशर तनाव बनाकर नट को ढीला होने से रोकता है, और Toothed वॉशर अर्थिंग कनेक्शन को मजबूत करता है।", dims: "<strong>इलेक्ट्रिकल उपयोग:</strong> Toothed star washer पेंट को काटकर अर्थिंग कंटिन्यूटी बनाए रखता है।" },
+      { title: "स्टेप 6: फाउंडेशन बोल्ट (Rag, Lewis, Eye & T-Bolt)", getText: () => "Foundation Bolts: भारी मोटर और ट्रांसफार्मर को कंक्रीट फर्श पर जाम करने के लिए Rag और Lewis बोल्ट उपयोग होते हैं। Eye bolt भारी मशीन उठाने के काम आता है।", dims: "<strong>Rag Bolt:</strong> कंक्रीट में जाम होने वाला खुरदरा बोल्ट<br><strong>Eye Bolt:</strong> मोटर उठाने के लिए रिंग वाला बोल्ट।" }
+    ],
+    quiz: [
+      { q: "ISO Metric V-thread का मानक कोण कितना होता है?", opts: ["55°", "60°", "90°"], ans: 1 },
+      { q: "d व्यास वाले हेक्सागोनल बोल्ट के नट की मानक मोटाई कितनी होती है?", opts: ["0.5d", "0.8d", "1.0d (व्यास d के बराबर)"], ans: 2 },
+      { q: "किस फास्टनर में हेड नहीं होता और दोनों सिरों पर थ्रेड कटी होती है?", opts: ["स्टड (Stud)", "सेट स्क्रू (Set Screw)", "आई बोल्ट (Eye Bolt)"], ans: 0 }
+    ]
+  },
+  ml: {
+    panelBtn: "പാനൽ", appTitle: "ഫാസ്റ്റനറുകൾ: സ്ക്രൂ ത്രെഡ്, ബോൾട്ട്, നട്ട് & വാഷർ", light: "ലൈറ്റ്", projector: "പ്രൊജക്ടർ", dark: "ഡാർക്ക്",
+    accSteps: "📐 ഘട്ടം ഘട്ടമായുള്ള ഫാസ്റ്റനറുകൾ", prev: "പിന്നിലേക്ക്", auto: "ഓട്ടോ", next: "അടുത്തത്",
+    accDims: "📏 എക്സ്പ്ലോഡ് സ്ലൈഡറും അളവുകളും", pickTrainee: "ട്രെയിനിയെ തിരഞ്ഞെടുക്കുക (1–21)", accQuiz: "🎯 ക്ലാസ് റൂം ക്വിസ് (റോൾ നമ്പർ 1–21)",
+    viewSplit: "സ്പ്ലിറ്റ് (3D + 2D)", view3D: "3D മാത്രം", view2D: "2D ഷീറ്റ് മാത്രം",
+    pane3dTitle: "🧊 3D ബോൾട്ട്, നട്ട് & സ്പ്രിംഗ് വാഷർ അസംബ്ലി", pane2dTitle: "📄 2D ത്രെഡ്, ലോക്കിംഗ് നട്ട് & ഫൗണ്ടേഷൻ ബോൾട്ട്",
+    narrateBtn: "ശബ്ദം കേൾക്കുക", stopBtn: "നിർത്തുക",
+    voiceMissing: "ശ്രദ്ധിക്കുക: ഫോണിൽ മലയാളം വോയ്സ് ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. സബ്ടൈറ്റിൽ വായിക്കുക.",
+    steps: [
+      { title: "ഘട്ടം 1: സ്ക്രൂ ത്രെഡ് ഭാഗങ്ങൾ (Crest, Root, Pitch)", getText: () => "Screw Thread: ത്രെഡിന്റെ മുകൾ ഭാഗം Crest, താഴ്ഭാഗം Root, അടുത്തടുത്ത രണ്ട് ത്രെഡുകൾ തമ്മിലുള്ള ദൂരം Pitch (P) എന്നിവയാണ്. Metric V-thread കോൺ 60° ആണ്.", dims: "<strong>Metric Thread:</strong> കോൺ = 60°, ആഴം d = 0.613 × P<br><strong>BSW:</strong> 55° | <strong>Square Thread:</strong> 90°." },
+      { title: "ഘട്ടം 2: ഹെക്സഗണൽ ബോൾട്ട്, നട്ട് & വാഷർ (d = 20 mm)", getText: () => "Hex Bolt & Nut (വ്യാസം d = 20 mm): നട്ടിന്റെ കനം ബോൾട്ടിന്റെ വ്യാസത്തിന് തുല്യവും (d = 20 mm), ബോൾട്ട് ഹെഡിന്റെ കനം 0.8d (16 mm) ഉം ആയിരിക്കും.", dims: "<strong>അളവുകൾ (d = 20 mm):</strong> നട്ട് കനം = d (20 mm), ഹെഡ് = 0.8d (16 mm), വാഷർ വ്യാസം = 2d + 3 mm." },
+      { title: "ഘട്ടം 3: സ്റ്റഡ്, ക്യാപ് സ്ക്രൂ, മെഷീൻ സ്ക്രൂ & സെറ്റ് സ്ക്രൂ", getText: () => "Stud & Screws: രണ്ടറ്റത്തും ത്രെഡുള്ളതും ഹെഡ് ഇല്ലാത്തതുമായ ഫാസ്റ്റനറാണ് Stud (മോട്ടോർ എൻഡ് കവറുകളിൽ ഉപയോഗിക്കുന്നു). Set screw ഷാഫ്റ്റിൽ പുള്ളിയെ ഉറപ്പിക്കുന്നു.", dims: "<strong>Stud:</strong> രണ്ടറ്റത്തും ത്രെഡ് (ഹെഡ് ഇല്ല)<br><strong>Set Screw:</strong> ഷാഫ്റ്റും കോളറും തെന്നാതെ ലോക്ക് ചെയ്യുന്നു." },
+      { title: "ഘട്ടം 4: ലോക്കിംഗ് നട്ടുകൾ (Castle, Slotted, Check & Wing Nut)", getText: () => "Locking Nuts: മോട്ടോറിന്റെ വൈബ്രേഷൻ കാരണം നട്ട് അഴിഞ്ഞുപോകാതിരിക്കാൻ Slotted, Castle നട്ടുകളിൽ സ്പ്ലിറ്റ് പിൻ ഇടുന്നു. Wing nut കൈകൊണ്ട് മുറുക്കാൻ ഉപയോഗിക്കുന്നു.", dims: "<strong>Castle Nut:</strong> സ്പ്ലിറ്റ് പിൻ ഇടാൻ മുകളിൽ സ്ലോട്ടുള്ള കോളർ<br><strong>Check Nut:</strong> പ്രധാന നട്ടിനൊപ്പം മുറുക്കുന്ന കനം കുറഞ്ഞ നട്ട് (0.6d)." },
+      { title: "ഘട്ടം 5: ലോക്ക് വാഷറുകൾ (Plain, Spring & Toothed Washer)", getText: () => "Lock Washers: Plain വാഷർ മർദ്ദം തുല്യമായി നൽകുന്നു, Spring വാഷർ നട്ട് അഴിഞ്ഞുപോകാതെ തടയുന്നു, Toothed വാഷർ നല്ല എർത്തിംഗ് കണക്ഷൻ നൽകുന്നു.", dims: "<strong>ഇലക്ട്രിക്കൽ ടിപ്പ്:</strong> Toothed star washer പെയിന്റ് നീക്കി കൃത്യമായ എർത്തിംഗ് ഉറപ്പാക്കുന്നു." },
+      { title: "ഘട്ടം 6: ഫൗണ്ടേഷൻ ബോൾട്ടുകൾ (Rag, Lewis, Eye & T-Bolt)", getText: () => "Foundation Bolts: വലിയ മോട്ടോറുകളും ജനറേറ്ററുകളും കോൺക്രീറ്റ് തറയിൽ ഉറപ്പിക്കാൻ Rag, Lewis ബോൾട്ടുകൾ ഉപയോഗിക്കുന്നു. Eye bolt മോട്ടോർ ഉയർത്താൻ ഉപയോഗിക്കുന്നു.", dims: "<strong>Rag Bolt:</strong> കോൺക്രീറ്റിൽ ഉറപ്പിക്കുന്ന ബോൾട്ട്<br><strong>Eye Bolt:</strong> ഭാരമുള്ള യന്ത്രങ്ങൾ ഉയർത്താൻ വളയമുള്ള ബോൾട്ട്." }
+    ],
+    quiz: [
+      { q: "ISO Metric V-thread-ന്റെ സ്റ്റാൻഡേർഡ് കോൺ എത്ര ഡിഗ്രിയാണ്?", opts: ["55°", "60°", "90°"], ans: 1 },
+      { q: "d വ്യാസമുള്ള ഹെക്സഗണൽ ബോൾട്ടിന്റെ നട്ടിന്റെ കനം എത്രയായിരിക്കും?", opts: ["0.5d", "0.8d", "1.0d (വ്യാസം d-ക്ക് തുല്യം)"], ans: 2 },
+      { q: "ഹെഡ് ഇല്ലാത്തതും രണ്ടറ്റത്തും ത്രെഡ് ഉള്ളതുമായ ഫാസ്റ്റനർ ഏതാണ്?", opts: ["സ്റ്റഡ് (Stud)", "സെറ്റ് സ്ക്രൂ (Set Screw)", "ഐ ബോൾട്ട് (Eye Bolt)"], ans: 0 }
+    ]
+  }
+};
+
+
+    const state = { lang: "en", theme: "light", fontScale: 1, step: 0, modeVal: "A", sliderVal: 50, zoom2d: 1, autoPlayTimer: null, speechRate: 1.0 };
+
+    const container = document.getElementById("threeContainer");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(5.2, 4.2, 6.5);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+    const dLight = new THREE.DirectionalLight(0xffffff, 0.65); dLight.position.set(5, 8, 7); scene.add(dLight);
+
+    
+  const boltAsm = new THREE.Group();
+  scene.add(boltAsm);
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.55, roughness: 0.3 });
+  const nutMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, metalness: 0.4, roughness: 0.35 });
+  const washMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.5, roughness: 0.3 });
+  const eMat = new THREE.LineBasicMaterial({ color: 0x0f172a });
+
+  // Hex Bolt Head + Threaded Shank
+  const headMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.7, 6), steelMat);
+  headMesh.rotation.z = Math.PI / 2;
+  headMesh.position.x = -1.6;
+  headMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(headMesh.geometry), eMat));
+  boltAsm.add(headMesh);
+
+  const shankMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 3.2, 24), steelMat);
+  shankMesh.rotation.z = Math.PI / 2;
+  shankMesh.position.x = 0.3;
+  boltAsm.add(shankMesh);
+
+  // Spring Lock Washer
+  const washerMesh = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.14, 12, 28), washMat);
+  washerMesh.rotation.y = Math.PI / 2;
+  boltAsm.add(washerMesh);
+
+  // Hex Nut
+  const nutMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.85, 6), nutMat);
+  nutMesh.rotation.z = Math.PI / 2;
+  nutMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(nutMesh.geometry), eMat));
+  boltAsm.add(nutMesh);
+
+  function sync3D() {
+    const gap = (state.sliderVal / 100) * 1.4;
+    washerMesh.position.x = 0.75 + gap * 0.5;
+    nutMesh.position.x = 1.45 + gap * 1.2;
+  }
+  function onFrame() {
+    boltAsm.rotation.y = Math.sin(Date.now() * 0.0008) * 0.35;
+  }
+
+
+    function resizeThree() { const w = container.clientWidth || 400, h = container.clientHeight || 340; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
+    window.addEventListener("resize", resizeThree);
+    function animate() { requestAnimationFrame(animate); if (typeof onFrame === "function") onFrame(); controls.update(); renderer.render(scene, camera); }
+
+    
+  function render2DSheet() {
+    const g = document.getElementById("svgMainGroup");
+    const strokeMain = state.theme === "dark" ? "#f8fafc" : "#000000";
+    const sw = state.theme === "projector" ? 2.8 : 2.0;
+    let html = "";
+
+    // Top-Left: Screw Thread Profiles (Metric 60° V-Thread & Square Thread) inside x=[38..315], y=[38..185]
+    html += `
+      <text x="42" y="42" fill="#0369a1" font-weight="bold" font-size="10.5">1. SCREW THREAD PROFILES (METRIC 60° & SQUARE)</text>
+      <!-- Metric V-Thread Zig-Zag -->
+      <polyline points="45,115 65,75 85,115 105,75 125,115 145,75 165,115" fill="none" stroke="${strokeMain}" stroke-width="${sw}" />
+      <line x1="65" y1="62" x2="65" y2="75" stroke="#dc2626" stroke-width="1.2" />
+      <line x1="105" y1="62" x2="105" y2="75" stroke="#dc2626" stroke-width="1.2" />
+      <line x1="65" y1="66" x2="105" y2="66" stroke="#dc2626" stroke-width="1.2" />
+      <text x="72" y="61" fill="#dc2626" font-size="9.5" font-weight="bold">Pitch (P)</text>
+      <text x="82" y="102" fill="#15803d" font-size="9.5" font-weight="bold">60°</text>
+      <text x="48" y="130" fill="${strokeMain}" font-size="9" font-weight="bold">Crest (Top) / Root (Bottom)</text>
+
+      <!-- Square Thread -->
+      <polyline points="195,115 195,78 215,78 215,115 235,115 235,78 255,78 255,115 275,115 275,78 295,78" fill="none" stroke="#0369a1" stroke-width="${sw}" />
+      <text x="205" y="130" fill="#0369a1" font-size="9" font-weight="bold">Square Thread (90°)</text>
+    `;
+
+    // Top-Right: Hexagonal Bolt, Washer & Castle/Check Nut Assembly inside x=[335..605], y=[38..185]
+    if (state.step >= 1) {
+      html += `
+        <text x="342" y="42" fill="#dc2626" font-weight="bold" font-size="10.5">2. HEX BOLT, WASHER & CASTLE NUT (d=20)</text>
+        <line x1="340" y1="100" x2="595" y2="100" stroke="#dc2626" stroke-width="1" stroke-dasharray="6,3,2,3" />
+        <!-- Bolt Head -->
+        <rect x="355" y="72" width="24" height="56" rx="3" fill="rgba(100,116,139,0.18)" stroke="${strokeMain}" stroke-width="${sw}" />
+        <line x1="355" y1="86" x2="379" y2="86" stroke="${strokeMain}" stroke-width="1.4" />
+        <line x1="355" y1="114" x2="379" y2="114" stroke="${strokeMain}" stroke-width="1.4" />
+        <!-- Bolt Shank & Threads -->
+        <rect x="379" y="85" width="145" height="30" fill="none" stroke="${strokeMain}" stroke-width="${sw}" />
+        <line x1="445" y1="88" x2="524" y2="88" stroke="#0369a1" stroke-width="1.2" />
+        <line x1="445" y1="112" x2="524" y2="112" stroke="#0369a1" stroke-width="1.2" />
+        <!-- Washer + Nut -->
+        <rect x="462" y="68" width="7" height="64" fill="#d97706" stroke="${strokeMain}" stroke-width="1.4" />
+        <rect x="469" y="72" width="32" height="56" rx="3" fill="rgba(3,105,161,0.18)" stroke="${strokeMain}" stroke-width="${sw}" />
+        <text x="355" y="146" fill="#15803d" font-size="9" font-weight="bold">Head=0.8d | Nut=1.0d | Washer=2d+3</text>
+      `;
+    }
+
+    // Bottom-Left: Stud, Set Screw, Spring & Toothed Washers inside x=[38..325], y=[165..345]
+    if (state.step >= 2) {
+      html += `
+        <text x="42" y="175" fill="#15803d" font-weight="bold" font-size="10.5">3. STUD, SET SCREW & LOCK WASHERS</text>
+        <!-- Stud -->
+        <rect x="45" y="192" width="115" height="16" fill="none" stroke="${strokeMain}" stroke-width="1.8" />
+        <line x1="75" y1="192" x2="75" y2="208" stroke="${strokeMain}" stroke-width="1.4" />
+        <line x1="115" y1="192" x2="115" y2="208" stroke="${strokeMain}" stroke-width="1.4" />
+        <text x="65" y="222" fill="${strokeMain}" font-size="9" font-weight="bold">Stud (Both Ends Threaded)</text>
+
+        <!-- Spring Washer & Toothed Star Washer -->
+        <circle cx="220" cy="202" r="18" fill="none" stroke="#d97706" stroke-width="3" />
+        <line x1="232" y1="186" x2="240" y2="194" stroke="#dc2626" stroke-width="2" />
+        <text x="192" y="232" fill="#d97706" font-size="9" font-weight="bold">Spring Washer</text>
+
+        <circle cx="288" cy="202" r="16" fill="none" stroke="#0369a1" stroke-width="2" stroke-dasharray="3,2" />
+        <text x="262" y="232" fill="#0369a1" font-size="9" font-weight="bold">Toothed Washer</text>
+      `;
+    }
+
+    // Foundation Bolts (Rag Bolt & Eye Bolt) inside x=[42..325], y=[248..348]
+    if (state.step >= 5) {
+      html += `
+        <text x="42" y="258" fill="#dc2626" font-weight="bold" font-size="10.5">4. FOUNDATION BOLTS (RAG & EYE BOLT)</text>
+        <!-- Rag Bolt Tapered Body -->
+        <polygon points="75,272 91,272 98,334 68,334" fill="rgba(100,116,139,0.2)" stroke="${strokeMain}" stroke-width="1.8" />
+        <text x="56" y="346" fill="${strokeMain}" font-size="9" font-weight="bold">Rag Foundation Bolt</text>
+        <!-- Eye Bolt -->
+        <circle cx="215" cy="285" r="14" fill="none" stroke="#0369a1" stroke-width="2.5" />
+        <rect x="209" y="299" width="12" height="35" fill="none" stroke="${strokeMain}" stroke-width="1.8" />
+        <text x="186" y="346" fill="#0369a1" font-size="9" font-weight="bold">Lifting Eye Bolt</text>
+      `;
+    }
+    g.innerHTML = html;
+  }
+
+
+    function getStepText() {
+      const s = I18N[state.lang].steps[state.step];
+      return typeof s.getText === "function" ? s.getText(state) : s.text;
+    }
+
+    function speakCurrentStep() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(getStepText());
+      utter.lang = { en: "en-IN", hi: "hi-IN", ml: "ml-IN" }[state.lang] || "en-IN";
+      utter.rate = state.speechRate;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find((v) => v.lang.toLowerCase().startsWith(state.lang));
+      const hintEl = document.getElementById("voiceHint");
+      if (matched) { utter.voice = matched; hintEl.style.display = "none"; }
+      else if (state.lang !== "en" && voices.length > 0) { hintEl.textContent = I18N[state.lang].voiceMissing; hintEl.style.display = "block"; }
+      else { hintEl.style.display = "none"; }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateUI() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+      const stepList = document.getElementById("stepListContainer"); stepList.innerHTML = "";
+      dict.steps.forEach((st, idx) => {
+        const b = document.createElement("button");
+        b.className = "step-item" + (idx === state.step ? " active" : "");
+        b.textContent = st.title;
+        b.onclick = () => { state.step = idx; updateUI(); speakCurrentStep(); };
+        stepList.appendChild(b);
+      });
+      document.getElementById("liveStepBadge").textContent = `STEP ${state.step + 1} / ${dict.steps.length}`;
+      document.getElementById("teleprompterText").textContent = getStepText();
+      document.getElementById("dimFormulaBox").innerHTML = dict.steps[state.step].dims;
+
+      const qContainer = document.getElementById("quizContainer"); qContainer.innerHTML = "";
+      dict.quiz.forEach((item, qIdx) => {
+        const card = document.createElement("div"); card.className = "quiz-card";
+        card.innerHTML = `<div style="font-weight:700; font-size:0.85rem;">Q${qIdx + 1}. ${item.q}</div>`;
+        item.opts.forEach((opt, oIdx) => {
+          const ob = document.createElement("button"); ob.className = "quiz-opt"; ob.textContent = opt;
+          ob.onclick = () => ob.classList.add(oIdx === item.ans ? "correct" : "wrong");
+          card.appendChild(ob);
+        });
+        qContainer.appendChild(card);
+      });
+      if (typeof sync3D === "function") sync3D();
+      render2DSheet();
+    }
+
+    document.getElementById("toggleSidebarBtn").onclick = () => { document.getElementById("sidebar").classList.toggle("collapsed"); setTimeout(resizeThree, 260); };
+    document.querySelectorAll(".lang-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".lang-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.lang = b.dataset.lang; updateUI(); speakCurrentStep(); }; });
+    document.querySelectorAll(".theme-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".theme-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.theme = b.dataset.themeVal; document.body.setAttribute("data-theme", state.theme); render2DSheet(); }; });
+    document.getElementById("fontDownBtn").onclick = () => { state.fontScale = Math.max(0.85, +(state.fontScale - 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.getElementById("fontResetBtn").onclick = () => { state.fontScale = 1; document.documentElement.style.setProperty("--font-scale", 1); };
+    document.getElementById("fontUpBtn").onclick = () => { state.fontScale = Math.min(1.5, +(state.fontScale + 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.querySelectorAll(".layout-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".layout-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); const g = document.getElementById("dualCanvasGrid"); g.className = "dual-canvas-grid"; if (b.dataset.layout === "3d") g.classList.add("mode-3d"); if (b.dataset.layout === "2d") g.classList.add("mode-2d"); setTimeout(resizeThree, 50); }; });
+    document.getElementById("prevStepBtn").onclick = () => { state.step = (state.step + 5) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("nextStepBtn").onclick = () => { state.step = (state.step + 1) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("autoPlayBtn").onclick = (e) => { if (state.autoPlayTimer) { clearInterval(state.autoPlayTimer); state.autoPlayTimer = null; e.currentTarget.classList.remove("active"); } else { e.currentTarget.classList.add("active"); speakCurrentStep(); state.autoPlayTimer = setInterval(() => document.getElementById("nextStepBtn").click(), 6000); } };
+
+    document.getElementById("camIsoBtn").onclick = () => { camera.position.set(5.2, 4.2, 6.5); controls.update(); };
+    document.getElementById("camFrontBtn").onclick = () => { camera.position.set(0, 1.5, 8.2); controls.update(); };
+    document.getElementById("camTopBtn").onclick = () => { camera.position.set(0, 8.5, 0.2); controls.update(); };
+    document.getElementById("camResetBtn").onclick = () => { camera.position.set(5.2, 4.2, 6.5); controls.update(); };
+    document.getElementById("zoom3dInBtn").onclick = () => { camera.position.multiplyScalar(0.85); controls.update(); };
+    document.getElementById("zoom3dOutBtn").onclick = () => { camera.position.multiplyScalar(1.15); controls.update(); };
+    const svgEl = document.getElementById("drawingSvg");
+    function apply2DZoom() { svgEl.style.transform = `scale(${state.zoom2d})`; document.getElementById("zoom2dLabel").textContent = `${Math.round(state.zoom2d * 100)}%`; }
+    document.getElementById("zoom2dInBtn").onclick = () => { state.zoom2d = Math.min(3, +(state.zoom2d + 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dOutBtn").onclick = () => { state.zoom2d = Math.max(0.5, +(state.zoom2d - 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dFitBtn").onclick = () => { state.zoom2d = 1; apply2DZoom(); };
+    document.getElementById("narratePlayBtn").onclick = speakCurrentStep;
+    document.getElementById("narrateStopBtn").onclick = () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
+    document.getElementById("speechRateBtn").onclick = (e) => { const rates = [0.8, 1.0, 1.2]; state.speechRate = rates[(rates.indexOf(state.speechRate) + 1) % rates.length]; e.target.textContent = `${state.speechRate.toFixed(1)}x`; };
+    document.getElementById("pickRollBtn").onclick = () => { const roll = Math.floor(Math.random() * 21) + 1; document.getElementById("rollDisplay").textContent = `🎓 Roll No. #${roll}`; };
+
+    
+  document.getElementById("expSlider").oninput = (e) => {
+    state.sliderVal = Number(e.target.value);
+    document.getElementById("expValText").textContent = `${state.sliderVal}%`;
+    sync3D();
+  };
+
+
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    resizeThree(); updateUI(); animate();
+  </script>
+</body>
+</html>

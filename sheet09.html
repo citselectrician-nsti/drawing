@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>CITS ED | SHEET 09: Electrical & Electronics Symbols (BIS / ISO)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root { --font-scale: 1; --bg-app: #f1f5f9; --bg-panel: #ffffff; --bg-canvas: #f8fafc; --bg-teleprompter: #0f172a; --text-teleprompter: #f8fafc; --text-primary: #0f172a; --text-secondary: #334155; --border-color: #cbd5e1; --accent: #0369a1; --accent-soft: #e0f2fe; --danger: #dc2626; --success: #15803d; }
+    [data-theme="projector"] { --bg-app: #ffffff; --bg-panel: #ffffff; --bg-canvas: #ffffff; --bg-teleprompter: #000000; --text-teleprompter: #ffff00; --text-primary: #000000; --text-secondary: #000000; --border-color: #000000; --accent: #003566; --accent-soft: #ffea00; --danger: #d90429; --success: #006400; }
+    [data-theme="dark"] { --bg-app: #090d16; --bg-panel: #111827; --bg-canvas: #0b1120; --bg-teleprompter: #020617; --text-teleprompter: #38bdf8; --text-primary: #f8fafc; --text-secondary: #cbd5e1; --border-color: #334155; --accent: #38bdf8; --accent-soft: #1e293b; --danger: #f87171; --success: #4ade80; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: calc(16px * var(--font-scale)); }
+    body { font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Malayalam', sans-serif; background: var(--bg-app); color: var(--text-primary); min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
+    header.topbar { background: var(--bg-panel); border-bottom: 2px solid var(--border-color); padding: 0.5rem 0.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; z-index: 30; }
+    .brand-area { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .brand-badge { background: var(--accent); color: #fff; font-weight: 700; padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.82rem; }
+    [data-theme="dark"] .brand-badge { color: #090d16; }
+    .brand-title { font-weight: 700; font-size: 0.96rem; }
+    .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn-group { display: inline-flex; border: 1.5px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--bg-panel); }
+    button, a.nav-home { font-family: inherit; cursor: pointer; border: none; background: transparent; color: var(--text-primary); font-weight: 600; font-size: 0.84rem; min-height: 40px; min-width: 40px; padding: 0.35rem 0.6rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; text-decoration: none; }
+    button:hover, a.nav-home:hover { background: var(--accent-soft); }
+    button.active { background: var(--accent); color: #ffffff; }
+    [data-theme="dark"] button.active { color: #090d16; }
+    .btn-outline { border: 1.5px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); }
+    .workspace { flex: 1; display: flex; position: relative; min-height: 0; }
+    aside.sidebar { width: 350px; max-width: 90vw; background: var(--bg-panel); border-right: 2px solid var(--border-color); display: flex; flex-direction: column; overflow-y: auto; transition: margin-left 0.25s ease, transform 0.25s ease; z-index: 20; }
+    aside.sidebar.collapsed { margin-left: -350px; }
+    details.accordion { border-bottom: 1.5px solid var(--border-color); }
+    details.accordion summary { list-style: none; padding: 0.72rem 0.85rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 46px; }
+    details.accordion summary::-webkit-details-marker { display: none; }
+    details.accordion[open] summary { background: var(--accent-soft); border-bottom: 1px solid var(--border-color); }
+    .accordion-body { padding: 0.8rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .step-item { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.48rem 0.65rem; line-height: 1.3; }
+    .dim-box { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.55rem; background: var(--bg-canvas); font-size: 0.83rem; line-height: 1.45; }
+    .control-label { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; }
+    input[type="range"] { width: 100%; height: 28px; accent-color: var(--accent); }
+    main.stage-container { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg-canvas); }
+    .view-switcher-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem; padding: 0.45rem 0.75rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); }
+    .dual-canvas-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; min-height: 400px; }
+    .dual-canvas-grid.mode-3d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-3d .pane-2d { display: none; }
+    .dual-canvas-grid.mode-2d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-2d .pane-3d { display: none; }
+    .viewport-pane { border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-canvas); overflow: hidden; display: flex; flex-direction: column; min-height: 350px; }
+    .pane-header { padding: 0.35rem 0.65rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem; font-weight: 700; font-size: 0.84rem; }
+    .pane-tools { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .pane-tools button { min-height: 34px; min-width: 34px; padding: 0.2rem 0.45rem; font-size: 0.78rem; border: 1px solid var(--border-color); border-radius: 6px; }
+    #threeContainer { flex: 1; width: 100%; height: 100%; touch-action: none; }
+    .sheet-scroll-area { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 0.5rem; touch-action: pan-x pan-y pinch-zoom; }
+    #drawingSvg { background: #ffffff; border: 2px solid #000000; transform-origin: center center; transition: transform 0.15s ease-out; max-width: none; }
+    [data-theme="dark"] #drawingSvg { background: #0f172a; border-color: #38bdf8; }
+    .teleprompter-bar { background: var(--bg-teleprompter); color: var(--text-teleprompter); padding: 0.65rem 0.9rem; border-top: 2px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .subtitle-box { flex: 1; min-width: 240px; }
+    .step-badge-live { display: inline-block; background: var(--accent); color: #ffffff; font-weight: 700; font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 4px; margin-bottom: 0.25rem; }
+    [data-theme="dark"] .step-badge-live { color: #090d16; }
+    .teleprompter-text { font-size: 1rem; font-weight: 600; line-height: 1.45; }
+    .voice-hint { font-size: 0.78rem; color: #fbbf24; margin-top: 0.2rem; display: none; }
+    .narration-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .narration-controls button { background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; }
+    .narration-controls button.active { background: var(--accent); }
+    .quiz-card { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .quiz-opt { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 6px; padding: 0.45rem 0.6rem; }
+    .quiz-opt.correct { background: var(--success); color: #fff; }
+    .quiz-opt.wrong { background: var(--danger); color: #fff; }
+    @media (max-width: 920px) {
+      aside.sidebar { position: fixed; top: 56px; bottom: 0; left: 0; box-shadow: 4px 0 20px rgba(0,0,0,0.25); }
+      aside.sidebar.collapsed { transform: translateX(-105%); margin-left: 0; }
+      .dual-canvas-grid { grid-template-columns: 1fr; }
+      .viewport-pane { min-height: 300px; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="topbar">
+    <div class="brand-area">
+      <a href="index.html" class="nav-home btn-outline" title="Home">🏠</a>
+      <button id="toggleSidebarBtn" class="btn-outline">☰ <span data-i18n="panelBtn">Panel</span></button>
+      <span class="brand-badge">SHEET 09</span>
+      <span class="brand-title" data-i18n="appTitle">Electrical & Electronics Symbols (BIS / ISO)</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="btn-group">
+        <button class="lang-btn active" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        <button class="lang-btn" data-lang="ml">മലയാളം</button>
+      </div>
+      <div class="btn-group">
+        <button id="fontDownBtn">A-</button>
+        <button id="fontResetBtn">A</button>
+        <button id="fontUpBtn">A+</button>
+      </div>
+      <div class="btn-group">
+        <button class="theme-btn active" data-theme-val="light" data-i18n="light">Light</button>
+        <button class="theme-btn" data-theme-val="projector" data-i18n="projector">Projector</button>
+        <button class="theme-btn" data-theme-val="dark" data-i18n="dark">Dark</button>
+      </div>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar">
+      <details class="accordion" open>
+        <summary><span data-i18n="accSteps">📐 Step-by-Step Construction</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <div class="btn-group" style="width:100%;">
+            <button id="prevStepBtn" style="flex:1;">⏮ <span data-i18n="prev">Prev</span></button>
+            <button id="autoPlayBtn" style="flex:1;">▶ <span data-i18n="auto">Auto</span></button>
+            <button id="nextStepBtn" style="flex:1;"><span data-i18n="next">Next</span> ⏭</button>
+          </div>
+          <div id="stepListContainer" style="display:flex; flex-direction:column; gap:0.4rem;"></div>
+        </div>
+      </details>
+
+      <details class="accordion" open>
+        <summary><span data-i18n="accDims">📏 Interactive Controls & Dimensions</span><span>▼</span></summary>
+        <div class="accordion-body">
+          
+  <div class="btn-group" style="width:100%;">
+    <button id="hwMcbBtn" class="active" style="flex:1;">3D MCB</button>
+    <button id="hwTxBtn" style="flex:1;">3D Transformer</button>
+    <button id="hwMotorBtn" style="flex:1;">3D Motor</button>
+  </div>
+
+          <div id="dimFormulaBox" class="dim-box"></div>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span data-i18n="accQuiz">🎯 Classroom Quiz (Roll No. 1–21)</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <button id="pickRollBtn" class="btn-outline" style="width:100%; background:var(--accent-soft);">🎲 <span data-i18n="pickTrainee">Pick Random Trainee (1–21)</span></button>
+          <div id="rollDisplay" style="font-weight:700; text-align:center; padding:0.4rem; border:1.5px dashed var(--accent); border-radius:8px;">Roll No. 1–21</div>
+          <div id="quizContainer" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        </div>
+      </details>
+    </aside>
+
+    <main class="stage-container">
+      <div class="view-switcher-bar">
+        <div class="btn-group">
+          <button class="layout-btn active" data-layout="split" data-i18n="viewSplit">Split (3D + 2D)</button>
+          <button class="layout-btn" data-layout="3d" data-i18n="view3D">3D Only</button>
+          <button class="layout-btn" data-layout="2d" data-i18n="view2D">2D Sheet Only</button>
+        </div>
+        <div class="pane-tools">
+          <button id="camIsoBtn">Isometric</button>
+          <button id="camFrontBtn">Front</button>
+          <button id="camTopBtn">Top</button>
+          <button id="camResetBtn">↺</button>
+        </div>
+      </div>
+
+      <div id="dualCanvasGrid" class="dual-canvas-grid">
+        <section class="viewport-pane pane-3d">
+          <div class="pane-header"><span data-i18n="pane3dTitle">🧊 3D Model View</span><div class="pane-tools"><button id="zoom3dInBtn">+</button><button id="zoom3dOutBtn">−</button></div></div>
+          <div id="threeContainer"></div>
+        </section>
+
+        <section class="viewport-pane pane-2d">
+          <div class="pane-header"><span data-i18n="pane2dTitle">📄 2D Engineering Drawing Sheet</span><div class="pane-tools"><button id="zoom2dOutBtn">−</button><span id="zoom2dLabel" style="padding:0 0.35rem; align-self:center; font-size:0.78rem;">100%</span><button id="zoom2dInBtn">+</button><button id="zoom2dFitBtn">Fit</button></div></div>
+          <div class="sheet-scroll-area">
+            <svg id="drawingSvg" width="640" height="460" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="620" height="440" fill="none" stroke="currentColor" stroke-width="2.5" />
+              <rect x="16" y="16" width="608" height="428" fill="none" stroke="currentColor" stroke-width="1" />
+              <!-- Safe Drawing Canvas: x=[26..614], y=[26..350] -->
+              <g id="svgMainGroup"></g>
+              <!-- Flush Bottom-Right Title Block -->
+              <g transform="translate(342, 368)">
+                <rect x="0" y="0" width="282" height="76" fill="var(--bg-panel, #ffffff)" stroke="currentColor" stroke-width="1.8" />
+                <line x1="0" y1="25" x2="282" y2="25" stroke="currentColor" stroke-width="1.2" />
+                <line x1="0" y1="50" x2="282" y2="50" stroke="currentColor" stroke-width="1.2" />
+                <text x="8" y="17" fill="currentColor" font-weight="bold" font-size="11">CITS ELECTRICIAN • SHEET 09</text>
+                <text x="8" y="42" fill="currentColor" font-weight="bold" font-size="9.5">ELECTRICAL, ELECTRONICS & LOGIC SYMBOLS</text>
+                <text id="tbDynamicSub" x="8" y="67" fill="#dc2626" font-weight="bold" font-size="9.5">STD: IS 2032 / IEC 60617</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </div>
+
+      <footer class="teleprompter-bar">
+        <div class="subtitle-box">
+          <span id="liveStepBadge" class="step-badge-live">STEP 1 / 6</span>
+          <div id="teleprompterText" class="teleprompter-text"></div>
+          <div id="voiceHint" class="voice-hint"></div>
+        </div>
+        <div class="narration-controls"><button id="narratePlayBtn" class="active">🔊 <span data-i18n="narrateBtn">Narrate</span></button><button id="narrateStopBtn">⏹ <span data-i18n="stopBtn">Stop</span></button><button id="speechRateBtn">1.0x</button></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    
+const I18N = {
+  en: {
+    panelBtn: "Panel", appTitle: "Electrical & Electronics Symbols (BIS / ISO)", light: "Light", projector: "Projector", dark: "Dark",
+    accSteps: "📐 Step-by-Step Symbol Groups", prev: "Prev", auto: "Auto", next: "Next",
+    accDims: "📏 3D Hardware ↔ 2D Symbol Reference", pickTrainee: "Pick Random Trainee (1–21)", accQuiz: "🎯 Classroom Quiz (Roll No. 1–21)",
+    viewSplit: "Split (3D + 2D)", view3D: "3D Only", view2D: "2D Sheet Only",
+    pane3dTitle: "🧊 3D Electrical Hardware (MCB, Transformer, Earth)", pane2dTitle: "📄 2D BIS / ISO Graphical Symbols Sheet",
+    narrateBtn: "Narrate", stopBtn: "Stop",
+    voiceMissing: "Note: Offline voice pack not installed on device. Read subtitle above.",
+    steps: [
+      {
+        title: "Step 1: Supply, Earthing, Fuse & Circuit Breaker (MCB)",
+        getText: () => "Basic Power Symbols (IS 2032 / IEC 60617): Sine wave (~) denotes AC supply, straight/dashed line denotes DC, inverted stepped bars denote Earth, and a crossed rectangle/trip arc denotes MCB.",
+        dims: "<strong>Standard:</strong> IS 2032 / IEC 60617<br><strong>Symbols:</strong> AC (~), DC (⎓), Earth (⏚), Fuse, and Thermal-Magnetic MCB."
+      },
+      {
+        title: "Step 2: Switches, Push Buttons & Contactor Coils (NO / NC)",
+        getText: () => "Control Gear Symbols: Normally Open (NO) contact stays open until energized; Normally Closed (NC) contact breaks when the contactor coil (A1–A2) is energized.",
+        dims: "<strong>Terminals:</strong> Coil = A1–A2; NO = 13–14; NC = 21–22; Power = 1/L1–2/T1."
+      },
+      {
+        title: "Step 3: Transformers, Motors & Measuring Instruments",
+        getText: () => "Machines & Meters: Two coupled coils represent a Transformer; circle with M~ denotes an AC Induction Motor; circles with A, V, W, kWh denote Ammeter, Voltmeter, Wattmeter & Energy Meter.",
+        dims: "<strong>Machines:</strong> 3-Phase Induction Motor (M 3~), Step-Down Transformer, CT & PT."
+      },
+      {
+        title: "Step 4: Semiconductor Devices (Diode, Zener, LED, BJT, SCR)",
+        getText: () => "Electronics Symbols: Diode allows one-way current; Zener conducts in reverse breakdown; LED emits light arrows; BJT (NPN/PNP) amplifies; SCR (Thyristor) has a Gate trigger lead.",
+        dims: "<strong>Pins:</strong> Diode (A, K), Transistor (B, C, E), SCR/Thyristor (A, K, G)."
+      },
+      {
+        title: "Step 5: Digital Logic Gates (AND, OR, NOT, NAND, NOR)",
+        getText: () => "Digital & IT Symbols: D-shaped AND gate outputs 1 only when all inputs are 1; curved OR gate outputs 1 if any input is 1; bubble at output denotes inversion (NOT, NAND, NOR).",
+        dims: "<strong>Logic:</strong> AND (Y = A·B), OR (Y = A+B), NOT (Y = Ā), NAND, NOR."
+      },
+      {
+        title: "Step 6: Complete Multi-Trade Symbol Chart Review",
+        getText: () => "Symbol Mastery: Always draw graphical symbols with uniform line thickness (HB pencil), proper alignment, and clear terminal markings on circuit blueprints.",
+        dims: "<strong>Drawing Rule:</strong> Symbols show electrical function, not physical size."
+      }
+    ],
+    quiz: [
+      { q: "What are the standard terminal markings for an electromagnetic Contactor coil?", opts: ["L1 and L2", "A1 and A2", "13 and 14"], ans: 1 },
+      { q: "Which terminal numbers represent a Normally Open (NO) auxiliary contact on a contactor?", opts: ["13 – 14", "21 – 22", "95 – 96"], ans: 0 },
+      { q: "What extra terminal distinguishes an SCR (Thyristor) symbol from a standard PN Diode?", opts: ["Base (B)", "Gate (G)", "Drain (D)"], ans: 1 }
+    ]
+  },
+  hi: {
+    panelBtn: "पैनल", appTitle: "इलेक्ट्रिकल और इलेक्ट्रॉनिक्स सिंबल (BIS / ISO)", light: "लाइट", projector: "प्रोजेक्टर", dark: "डार्क",
+    accSteps: "📐 स्टेप-बाय-स्टेप सिंबल समूह", prev: "पीछे", auto: "ऑटो", next: "आगे",
+    accDims: "📏 3D पुर्जे और सिंबल जानकारी", pickTrainee: "रैंडम ट्रेनी चुनें (1–21)", accQuiz: "🎯 क्लासरूम क्विज़ (रोल नं. 1–21)",
+    viewSplit: "स्प्लिट (3D + 2D)", view3D: "केवल 3D", view2D: "केवल 2D शीट",
+    pane3dTitle: "🧊 3D इलेक्ट्रिकल हार्डवेयर (MCB, ट्रांसफार्मर, अर्थ)", pane2dTitle: "📄 2D BIS / ISO मानक सिंबल शीट",
+    narrateBtn: "आवाज़ सुनें", stopBtn: "रोकें",
+    voiceMissing: "नोट: डिवाइस में हिन्दी वॉइस इंस्टॉल नहीं है, कृपया सबटाइटल पढ़ें।",
+    steps: [
+      { title: "स्टेप 1: सप्लाई, अर्थिंग, फ्यूज और MCB सिंबल", getText: () => "Power Symbols (IS 2032): साइन वेव (~) AC सप्लाई, सीधी/डैश लाइन DC, उल्टी सीढ़ी जैसी लाइन Earth और आर्क वाला स्विच MCB दर्शाता है।", dims: "<strong>मानक:</strong> IS 2032 / IEC 60617 (AC, DC, Earth, Fuse, MCB)." },
+      { title: "स्टेप 2: स्विच, पुश बटन और कॉन्टैक्टर कॉइल (NO / NC)", getText: () => "Control Symbols: NO (13–14) सामान्य अवस्था में खुला रहता है, और NC (21–22) कॉइल (A1–A2) में सप्लाई आने पर खुल जाता है।", dims: "<strong>टर्मिनल:</strong> Coil = A1–A2 | NO = 13–14 | NC = 21–22." },
+      { title: "स्टेप 3: ट्रांसफार्मर, मोटर और मापक यंत्र (Meters)", getText: () => "Machines & Meters: दो आमने-सामने कॉइल Transformer, गोल घेरे में M~ Induction Motor और A, V, W, kWh मीटर दर्शाते हैं।", dims: "<strong>मशीनें:</strong> 3-Phase Motor (M 3~), Transformer, Ammeter, Voltmeter." },
+      { title: "स्टेप 4: इलेक्ट्रॉनिक्स डिवाइस (Diode, Zener, LED, BJT, SCR)", getText: () => "Electronics Symbols: Diode एक दिशा में करंट भेजता है, LED प्रकाश तीर दिखाता है, BJT एम्पलीफायर है और SCR में Gate (G) टर्मिनल होता है।", dims: "<strong>पिन:</strong> Diode (A, K), Transistor (B, C, E), SCR (A, K, G)." },
+      { title: "स्टेप 5: डिजिटल लॉजिक गेट्स (AND, OR, NOT, NAND, NOR)", getText: () => "Logic Gates: D-आकार का AND गेट, मुड़ा हुआ OR गेट, और आगे छोटा गोला (Bubble) लगाने से NOT, NAND व NOR गेट बनते हैं।", dims: "<strong>लॉजिक:</strong> AND, OR, NOT, NAND, NOR गेट सिंबल।" },
+      { title: "स्टेप 6: संपूर्ण सिंबल चार्ट रिवीजन", getText: () => "नियम: सर्किट डायग्राम में सभी सिंबल HB पेंसिल से एक समान मोटाई में बनाएं और टर्मिनल नंबर जरूर लिखें।", dims: "<strong>नियम:</strong> सिंबल उपकरण का आकार नहीं बल्कि उसका इलेक्ट्रिकल कार्य दिखाता है।" }
+    ],
+    quiz: [
+      { q: "कॉन्टैक्टर (Contactor) कॉइल के मानक टर्मिनल नंबर क्या होते हैं?", opts: ["L1 और L2", "A1 और A2", "13 और 14"], ans: 1 },
+      { q: "कॉन्टैक्टर के Normally Open (NO) सहायक कॉन्टैक्ट का नंबर क्या होता है?", opts: ["13 – 14", "21 – 22", "95 – 96"], ans: 0 },
+      { q: "सामान्य डायोड की तुलना में SCR (Thyristor) में कौन सा अतिरिक्त टर्मिनल होता है?", opts: ["Base (B)", "Gate (G)", "Drain (D)"], ans: 1 }
+    ]
+  },
+  ml: {
+    panelBtn: "പാനൽ", appTitle: "ഇലക്ട്രിക്കൽ & ഇലക്ട്രോണിക്സ് സിംബലുകൾ (BIS/ISO)", light: "ലൈറ്റ്", projector: "പ്രൊജക്ടർ", dark: "ഡാർക്ക്",
+    accSteps: "📐 ഘട്ടം ഘട്ടമായുള്ള സിംബലുകൾ", prev: "പിന്നിലേക്ക്", auto: "ഓട്ടോ", next: "അടുത്തത്",
+    accDims: "📏 3D ഉപകരണങ്ങളും സിംബലുകളും", pickTrainee: "ട്രെയിനിയെ തിരഞ്ഞെടുക്കുക (1–21)", accQuiz: "🎯 ക്ലാസ് റൂം ക്വിസ് (റോൾ നമ്പർ 1–21)",
+    viewSplit: "സ്പ്ലിറ്റ് (3D + 2D)", view3D: "3D മാത്രം", view2D: "2D ഷീറ്റ് മാത്രം",
+    pane3dTitle: "🧊 3D ഇലക്ട്രിക്കൽ ഉപകരണങ്ങൾ (MCB, ട്രാൻസ്ഫോർമർ)", pane2dTitle: "📄 2D BIS / ISO സിംബൽ ഡ്രോയിംഗ് ഷീറ്റ്",
+    narrateBtn: "ശബ്ദം കേൾക്കുക", stopBtn: "നിർത്തുക",
+    voiceMissing: "ശ്രദ്ധിക്കുക: ഫോണിൽ മലയാളം വോയ്സ് ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. സബ്ടൈറ്റിൽ വായിക്കുക.",
+    steps: [
+      { title: "ഘട്ടം 1: സപ്ലൈ, എർത്തിംഗ്, ഫ്യൂസ് & MCB സിംബലുകൾ", getText: () => "Power Symbols (IS 2032): സൈൻ വേവ് (~) AC സപ്ലൈയും, നേർവര DC-യും, തലതിരിഞ്ഞ പടികൾ Earth-ഉം, ആർക്കുള്ള സ്വിച്ച് MCB-യും കാണിക്കുന്നു.", dims: "<strong>സ്റ്റാൻഡേർഡ്:</strong> IS 2032 / IEC 60617 (AC, DC, Earth, Fuse, MCB)." },
+      { title: "ഘട്ടം 2: സ്വിച്ചുകൾ, പുഷ് ബട്ടൺ & കോൺടാക്റ്റർ (NO / NC)", getText: () => "Control Symbols: NO (13–14) സാധാരണ തുറന്നിരിക്കുന്ന കോണ്ടാക്റ്റും, NC (21–22) കോയിലിൽ (A1–A2) വൈദ്യുതി എത്തുമ്പോൾ തുറക്കുന്നതുമാണ്.", dims: "<strong>ടെർമിനലുകൾ:</strong> Coil = A1–A2 | NO = 13–14 | NC = 21–22." },
+      { title: "ഘട്ടം 3: ട്രാൻസ്ഫോർമർ, മോട്ടോർ & മീറ്ററുകൾ", getText: () => "Machines & Meters: രണ്ട് കോയിലുകൾ Transformer-ഉം, വൃത്തത്തിനുള്ളിൽ M~ Induction Motor-ഉം, A, V, W, kWh മീറ്ററുകളെയും സൂചിപ്പിക്കുന്നു.", dims: "<strong>മെഷീനുകൾ:</strong> 3-Phase Motor (M 3~), Transformer, Ammeter, Voltmeter." },
+      { title: "ഘട്ടം 4: ഇലക്ട്രോണിക്സ് ഉപകരണങ്ങൾ (Diode, LED, BJT, SCR)", getText: () => "Electronics Symbols: Diode ഒരു ദിശയിലേക്ക് മാത്രം കറന്റ് കടത്തിവിടുന്നു, LED പ്രകാശം പുറത്തുവിടുന്നു, SCR-ന് Gate (G) ടെർമിനൽ ഉണ്ട്.", dims: "<strong>പിന്നുകൾ:</strong> Diode (A, K), Transistor (B, C, E), SCR (A, K, G)." },
+      { title: "ഘട്ടം 5: ഡിജിറ്റൽ ലോജിക് ഗേറ്റുകൾ (AND, OR, NOT, NAND, NOR)", getText: () => "Logic Gates: D-ആകൃതിയിലുള്ള AND ഗേറ്റ്, വളഞ്ഞ OR ഗേറ്റ്, ഔട്ട്പുട്ടിൽ ചെറിയ വൃത്തമുള്ള (Bubble) NOT, NAND, NOR ഗേറ്റുകൾ.", dims: "<strong>ലോജിക്:</strong> AND, OR, NOT, NAND, NOR ഗേറ്റ് സിംബലുകൾ." },
+      { title: "ഘട്ടം 6: മുഴുവൻ സിംബൽ ചാർട്ട് അവലോകനം", getText: () => "നിയമം: സർക്യൂട്ട് ഡ്രോയിംഗുകളിൽ HB പെൻസിൽ ഉപയോഗിച്ച് ഒരേ കനത്തിൽ സിംബലുകൾ വരയ്ക്കുകയും ടെർമിനൽ നമ്പറുകൾ എഴുതുകയും ചെയ്യുക.", dims: "<strong>നിയമം:</strong> സിംബലുകൾ ഉപകരണത്തിന്റെ പ്രവർത്തനത്തെയാണ് കാണിക്കുന്നത്." }
+    ],
+    quiz: [
+      { q: "കോൺടാക്റ്റർ (Contactor) കോയിലിന്റെ സ്റ്റാൻഡേർഡ് ടെർമിനൽ നമ്പറുകൾ ഏതാണ്?", opts: ["L1, L2", "A1, A2", "13, 14"], ans: 1 },
+      { q: "Normally Open (NO) ഓക്സിലറി കോണ്ടാക്റ്റിന്റെ ടെർമിനൽ നമ്പർ ഏതാണ്?", opts: ["13 – 14", "21 – 22", "95 – 96"], ans: 0 },
+      { q: "സാധാരണ ഡയോഡിൽ നിന്ന് SCR-നെ വ്യത്യസ്തമാക്കുന്ന അധിക ടെർമിനൽ ഏതാണ്?", opts: ["Base (B)", "Gate (G)", "Drain (D)"], ans: 1 }
+    ]
+  }
+};
+
+
+    const state = { lang: "en", theme: "light", fontScale: 1, step: 0, modeVal: "A", sliderVal: 50, zoom2d: 1, autoPlayTimer: null, speechRate: 1.0 };
+
+    const container = document.getElementById("threeContainer");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(5.2, 4.2, 6.5);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+    const dLight = new THREE.DirectionalLight(0xffffff, 0.65); dLight.position.set(5, 8, 7); scene.add(dLight);
+
+    
+  // 3D MCB, Transformer & Motor Toggle
+  const mcbGroup = new THREE.Group();
+  const mcbBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.4, 1.8), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
+  mcbBody.add(new THREE.LineSegments(new THREE.EdgesGeometry(mcbBody.geometry), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+  const mcbToggle = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 0.5), new THREE.MeshStandardMaterial({ color: 0x0369a1 }));
+  mcbToggle.position.set(0, 0.2, 1.0);
+  mcbGroup.add(mcbBody, mcbToggle);
+  scene.add(mcbGroup);
+
+  const txGroup = new THREE.Group(); txGroup.visible = false;
+  const core = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.2, 0.8), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.5 }));
+  const coil1 = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.5, 24), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+  coil1.position.x = -0.65;
+  const coil2 = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.5, 24), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+  coil2.position.x = 0.65;
+  txGroup.add(core, coil1, coil2);
+  scene.add(txGroup);
+
+  const motGroup = new THREE.Group(); motGroup.visible = false;
+  const stator = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 2.2, 28), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+  stator.rotation.z = Math.PI / 2;
+  const rotorShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 3.2, 20), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+  rotorShaft.rotation.z = Math.PI / 2;
+  motGroup.add(stator, rotorShaft);
+  scene.add(motGroup);
+
+  function sync3D() {
+    mcbGroup.visible = state.modeVal === "A";
+    txGroup.visible = state.modeVal === "B";
+    motGroup.visible = state.modeVal === "C";
+  }
+  function onFrame() {
+    if (motGroup.visible) rotorShaft.rotation.x += 0.05;
+  }
+
+
+    function resizeThree() { const w = container.clientWidth || 400, h = container.clientHeight || 340; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
+    window.addEventListener("resize", resizeThree);
+    function animate() { requestAnimationFrame(animate); if (typeof onFrame === "function") onFrame(); controls.update(); renderer.render(scene, camera); }
+
+    
+  function render2DSheet() {
+    const g = document.getElementById("svgMainGroup");
+    const strokeMain = state.theme === "dark" ? "#f8fafc" : "#000000";
+    const sw = state.theme === "projector" ? 2.8 : 2.0;
+    let html = "";
+
+    // Grid of Standardized BIS/ISO Symbols (Bounded strictly inside x=[32..608], y=[34..345])
+    // Row 1: Power & Protection (y=42..120)
+    html += `
+      <text x="38" y="38" fill="#0369a1" font-weight="bold" font-size="10">1. SUPPLY, EARTH, FUSE & MCB (IS 2032)</text>
+      <!-- AC Sine -->
+      <path d="M 48,75 Q 58,55 68,75 T 88,75" fill="none" stroke="#dc2626" stroke-width="${sw}" />
+      <text x="52" y="102" fill="${strokeMain}" font-size="9" font-weight="bold">AC (~)</text>
+      <!-- Earth -->
+      <line x1="145" y1="55" x2="145" y2="78" stroke="${strokeMain}" stroke-width="${sw}" />
+      <line x1="127" y1="78" x2="163" y2="78" stroke="#15803d" stroke-width="${sw}" />
+      <line x1="133" y1="84" x2="157" y2="84" stroke="#15803d" stroke-width="${sw}" />
+      <line x1="139" y1="90" x2="151" y2="90" stroke="#15803d" stroke-width="${sw}" />
+      <text x="130" y="104" fill="#15803d" font-size="9" font-weight="bold">Earth</text>
+      <!-- Fuse -->
+      <line x1="200" y1="75" x2="265" y2="75" stroke="${strokeMain}" stroke-width="${sw}" />
+      <rect x="215" y="67" width="35" height="16" fill="none" stroke="${strokeMain}" stroke-width="${sw}" />
+      <text x="220" y="102" fill="${strokeMain}" font-size="9" font-weight="bold">Fuse</text>
+      <!-- MCB -->
+      <line x1="305" y1="75" x2="328" y2="75" stroke="${strokeMain}" stroke-width="${sw}" />
+      <line x1="328" y1="75" x2="355" y2="60" stroke="#dc2626" stroke-width="${sw}" />
+      <line x1="355" y1="75" x2="378" y2="75" stroke="${strokeMain}" stroke-width="${sw}" />
+      <text x="328" y="102" fill="#dc2626" font-size="9" font-weight="bold">MCB</text>
+    `;
+
+    // Row 2: Contactor Coil, NO, NC, Transformer & Motor (y=122..215)
+    if (state.step >= 1) {
+      html += `
+        <text x="38" y="128" fill="#15803d" font-weight="bold" font-size="10">2. CONTACTOR (A1-A2), NO/NC, TRANSFORMER & MOTOR</text>
+        <!-- Coil -->
+        <rect x="48" y="145" width="36" height="22" fill="none" stroke="${strokeMain}" stroke-width="${sw}" />
+        <text x="48" y="182" fill="${strokeMain}" font-size="8.5" font-weight="bold">Coil A1-A2</text>
+        <!-- NO Contact -->
+        <line x1="125" y1="156" x2="145" y2="156" stroke="${strokeMain}" stroke-width="${sw}" />
+        <line x1="145" y1="156" x2="165" y2="142" stroke="#0369a1" stroke-width="${sw}" />
+        <line x1="165" y1="156" x2="185" y2="156" stroke="${strokeMain}" stroke-width="${sw}" />
+        <text x="135" y="182" fill="#0369a1" font-size="8.5" font-weight="bold">NO (13-14)</text>
+        <!-- NC Contact -->
+        <line x1="215" y1="156" x2="238" y2="156" stroke="${strokeMain}" stroke-width="${sw}" />
+        <line x1="238" y1="146" x2="238" y2="164" stroke="#dc2626" stroke-width="${sw}" />
+        <line x1="235" y1="150" x2="262" y2="162" stroke="#dc2626" stroke-width="${sw}" />
+        <line x1="262" y1="156" x2="282" y2="156" stroke="${strokeMain}" stroke-width="${sw}" />
+        <text x="226" y="182" fill="#dc2626" font-size="8.5" font-weight="bold">NC (21-22)</text>
+      `;
+    }
+    if (state.step >= 2) {
+      html += `
+        <!-- Transformer -->
+        <circle cx="345" cy="156" r="14" fill="none" stroke="${strokeMain}" stroke-width="${sw}" />
+        <circle cx="363" cy="156" r="14" fill="none" stroke="${strokeMain}" stroke-width="${sw}" />
+        <text x="328" y="182" fill="${strokeMain}" font-size="8.5" font-weight="bold">Transformer</text>
+        <!-- 3-Phase Motor -->
+        <circle cx="445" cy="156" r="17" fill="none" stroke="#15803d" stroke-width="${sw}" />
+        <text x="435" y="160" fill="#15803d" font-weight="bold" font-size="11">M~</text>
+        <text x="424" y="182" fill="#15803d" font-size="8.5" font-weight="bold">3φ Motor</text>
+        <!-- Energy Meter -->
+        <rect x="505" y="140" width="38" height="30" fill="none" stroke="${strokeMain}" stroke-width="${sw}" />
+        <text x="512" y="159" fill="${strokeMain}" font-weight="bold" font-size="10">kWh</text>
+        <text x="506" y="182" fill="${strokeMain}" font-size="8.5" font-weight="bold">Meter</text>
+      `;
+    }
+
+    // Row 3: Semiconductor Devices (y=205..280)
+    if (state.step >= 3) {
+      html += `
+        <text x="38" y="206" fill="#dc2626" font-weight="bold" font-size="10">3. ELECTRONICS: DIODE, ZENER, LED, BJT & SCR</text>
+        <!-- Diode -->
+        <polygon points="55,222 55,244 77,233" fill="none" stroke="${strokeMain}" stroke-width="${sw}" />
+        <line x1="77" y1="222" x2="77" y2="244" stroke="${strokeMain}" stroke-width="${sw}" />
+        <text x="52" y="260" fill="${strokeMain}" font-size="8.5" font-weight="bold">Diode</text>
+        <!-- Zener -->
+        <polygon points="125,222 125,244 147,233" fill="none" stroke="#0369a1" stroke-width="${sw}" />
+        <polyline points="142,220 147,222 147,244 152,246" fill="none" stroke="#0369a1" stroke-width="${sw}" />
+        <text x="124" y="260" fill="#0369a1" font-size="8.5" font-weight="bold">Zener</text>
+        <!-- SCR -->
+        <polygon points="205,222 205,244 227,233" fill="none" stroke="#dc2626" stroke-width="${sw}" />
+        <line x1="227" y1="222" x2="227" y2="244" stroke="#dc2626" stroke-width="${sw}" />
+        <line x1="227" y1="240" x2="238" y2="248" stroke="#dc2626" stroke-width="${sw}" />
+        <text x="200" y="260" fill="#dc2626" font-size="8.5" font-weight="bold">SCR (G)</text>
+        <!-- NPN Transistor -->
+        <circle cx="305" cy="233" r="16" fill="none" stroke="${strokeMain}" stroke-width="1.5" />
+        <line x1="298" y1="223" x2="298" y2="243" stroke="${strokeMain}" stroke-width="2.2" />
+        <line x1="298" y1="228" x2="314" y2="220" stroke="${strokeMain}" stroke-width="1.6" />
+        <line x1="298" y1="238" x2="314" y2="246" stroke="${strokeMain}" stroke-width="1.6" />
+        <text x="285" y="260" fill="${strokeMain}" font-size="8.5" font-weight="bold">NPN BJT</text>
+      `;
+    }
+
+    // Row 4: Logic Gates (y=278..348, bounded left of Title Block x < 330)
+    if (state.step >= 4) {
+      html += `
+        <text x="38" y="280" fill="#0369a1" font-weight="bold" font-size="10">4. DIGITAL LOGIC GATES (AND, OR, NOT, NAND)</text>
+        <!-- AND -->
+        <path d="M 55,294 L 75,294 A 15,15 0 0 1 75,324 L 55,324 Z" fill="none" stroke="${strokeMain}" stroke-width="${sw}" />
+        <text x="58" y="338" fill="${strokeMain}" font-size="8.5" font-weight="bold">AND</text>
+        <!-- OR -->
+        <path d="M 125,294 Q 145,294 162,309 Q 145,324 125,324 Q 134,309 125,294 Z" fill="none" stroke="#15803d" stroke-width="${sw}" />
+        <text x="134" y="338" fill="#15803d" font-size="8.5" font-weight="bold">OR</text>
+        <!-- NOT -->
+        <polygon points="195,295 195,323 218,309" fill="none" stroke="#dc2626" stroke-width="${sw}" />
+        <circle cx="222" cy="309" r="3.5" fill="none" stroke="#dc2626" stroke-width="1.6" />
+        <text x="198" y="338" fill="#dc2626" font-size="8.5" font-weight="bold">NOT</text>
+        <!-- NAND -->
+        <path d="M 258,294 L 278,294 A 15,15 0 0 1 278,324 L 258,324 Z" fill="none" stroke="#0369a1" stroke-width="${sw}" />
+        <circle cx="297" cy="309" r="3.5" fill="none" stroke="#0369a1" stroke-width="1.6" />
+        <text x="262" y="338" fill="#0369a1" font-size="8.5" font-weight="bold">NAND</text>
+      `;
+    }
+    g.innerHTML = html;
+  }
+
+
+    function getStepText() {
+      const s = I18N[state.lang].steps[state.step];
+      return typeof s.getText === "function" ? s.getText(state) : s.text;
+    }
+
+    function speakCurrentStep() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(getStepText());
+      utter.lang = { en: "en-IN", hi: "hi-IN", ml: "ml-IN" }[state.lang] || "en-IN";
+      utter.rate = state.speechRate;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find((v) => v.lang.toLowerCase().startsWith(state.lang));
+      const hintEl = document.getElementById("voiceHint");
+      if (matched) { utter.voice = matched; hintEl.style.display = "none"; }
+      else if (state.lang !== "en" && voices.length > 0) { hintEl.textContent = I18N[state.lang].voiceMissing; hintEl.style.display = "block"; }
+      else { hintEl.style.display = "none"; }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateUI() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+      const stepList = document.getElementById("stepListContainer"); stepList.innerHTML = "";
+      dict.steps.forEach((st, idx) => {
+        const b = document.createElement("button");
+        b.className = "step-item" + (idx === state.step ? " active" : "");
+        b.textContent = st.title;
+        b.onclick = () => { state.step = idx; updateUI(); speakCurrentStep(); };
+        stepList.appendChild(b);
+      });
+      document.getElementById("liveStepBadge").textContent = `STEP ${state.step + 1} / ${dict.steps.length}`;
+      document.getElementById("teleprompterText").textContent = getStepText();
+      document.getElementById("dimFormulaBox").innerHTML = dict.steps[state.step].dims;
+
+      const qContainer = document.getElementById("quizContainer"); qContainer.innerHTML = "";
+      dict.quiz.forEach((item, qIdx) => {
+        const card = document.createElement("div"); card.className = "quiz-card";
+        card.innerHTML = `<div style="font-weight:700; font-size:0.85rem;">Q${qIdx + 1}. ${item.q}</div>`;
+        item.opts.forEach((opt, oIdx) => {
+          const ob = document.createElement("button"); ob.className = "quiz-opt"; ob.textContent = opt;
+          ob.onclick = () => ob.classList.add(oIdx === item.ans ? "correct" : "wrong");
+          card.appendChild(ob);
+        });
+        qContainer.appendChild(card);
+      });
+      if (typeof sync3D === "function") sync3D();
+      render2DSheet();
+    }
+
+    document.getElementById("toggleSidebarBtn").onclick = () => { document.getElementById("sidebar").classList.toggle("collapsed"); setTimeout(resizeThree, 260); };
+    document.querySelectorAll(".lang-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".lang-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.lang = b.dataset.lang; updateUI(); speakCurrentStep(); }; });
+    document.querySelectorAll(".theme-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".theme-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.theme = b.dataset.themeVal; document.body.setAttribute("data-theme", state.theme); render2DSheet(); }; });
+    document.getElementById("fontDownBtn").onclick = () => { state.fontScale = Math.max(0.85, +(state.fontScale - 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.getElementById("fontResetBtn").onclick = () => { state.fontScale = 1; document.documentElement.style.setProperty("--font-scale", 1); };
+    document.getElementById("fontUpBtn").onclick = () => { state.fontScale = Math.min(1.5, +(state.fontScale + 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.querySelectorAll(".layout-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".layout-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); const g = document.getElementById("dualCanvasGrid"); g.className = "dual-canvas-grid"; if (b.dataset.layout === "3d") g.classList.add("mode-3d"); if (b.dataset.layout === "2d") g.classList.add("mode-2d"); setTimeout(resizeThree, 50); }; });
+    document.getElementById("prevStepBtn").onclick = () => { state.step = (state.step + 5) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("nextStepBtn").onclick = () => { state.step = (state.step + 1) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("autoPlayBtn").onclick = (e) => { if (state.autoPlayTimer) { clearInterval(state.autoPlayTimer); state.autoPlayTimer = null; e.currentTarget.classList.remove("active"); } else { e.currentTarget.classList.add("active"); speakCurrentStep(); state.autoPlayTimer = setInterval(() => document.getElementById("nextStepBtn").click(), 6000); } };
+
+    document.getElementById("camIsoBtn").onclick = () => { camera.position.set(5.2, 4.2, 6.5); controls.update(); };
+    document.getElementById("camFrontBtn").onclick = () => { camera.position.set(0, 1.5, 8.2); controls.update(); };
+    document.getElementById("camTopBtn").onclick = () => { camera.position.set(0, 8.5, 0.2); controls.update(); };
+    document.getElementById("camResetBtn").onclick = () => { camera.position.set(5.2, 4.2, 6.5); controls.update(); };
+    document.getElementById("zoom3dInBtn").onclick = () => { camera.position.multiplyScalar(0.85); controls.update(); };
+    document.getElementById("zoom3dOutBtn").onclick = () => { camera.position.multiplyScalar(1.15); controls.update(); };
+    const svgEl = document.getElementById("drawingSvg");
+    function apply2DZoom() { svgEl.style.transform = `scale(${state.zoom2d})`; document.getElementById("zoom2dLabel").textContent = `${Math.round(state.zoom2d * 100)}%`; }
+    document.getElementById("zoom2dInBtn").onclick = () => { state.zoom2d = Math.min(3, +(state.zoom2d + 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dOutBtn").onclick = () => { state.zoom2d = Math.max(0.5, +(state.zoom2d - 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dFitBtn").onclick = () => { state.zoom2d = 1; apply2DZoom(); };
+    document.getElementById("narratePlayBtn").onclick = speakCurrentStep;
+    document.getElementById("narrateStopBtn").onclick = () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
+    document.getElementById("speechRateBtn").onclick = (e) => { const rates = [0.8, 1.0, 1.2]; state.speechRate = rates[(rates.indexOf(state.speechRate) + 1) % rates.length]; e.target.textContent = `${state.speechRate.toFixed(1)}x`; };
+    document.getElementById("pickRollBtn").onclick = () => { const roll = Math.floor(Math.random() * 21) + 1; document.getElementById("rollDisplay").textContent = `🎓 Roll No. #${roll}`; };
+
+    
+  document.getElementById("hwMcbBtn").onclick = () => { state.modeVal = "A"; ["hwMcbBtn","hwTxBtn","hwMotorBtn"].forEach(id => document.getElementById(id).classList.remove("active")); document.getElementById("hwMcbBtn").classList.add("active"); sync3D(); };
+  document.getElementById("hwTxBtn").onclick = () => { state.modeVal = "B"; ["hwMcbBtn","hwTxBtn","hwMotorBtn"].forEach(id => document.getElementById(id).classList.remove("active")); document.getElementById("hwTxBtn").classList.add("active"); sync3D(); };
+  document.getElementById("hwMotorBtn").onclick = () => { state.modeVal = "C"; ["hwMcbBtn","hwTxBtn","hwMotorBtn"].forEach(id => document.getElementById(id).classList.remove("active")); document.getElementById("hwMotorBtn").classList.add("active"); sync3D(); };
+
+
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    resizeThree(); updateUI(); animate();
+  </script>
+</body>
+</html>
