@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>CITS ED | SHEET 11: Circuit Diagrams & Instrument Block Diagrams</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root { --font-scale: 1; --bg-app: #f1f5f9; --bg-panel: #ffffff; --bg-canvas: #f8fafc; --bg-teleprompter: #0f172a; --text-teleprompter: #f8fafc; --text-primary: #0f172a; --text-secondary: #334155; --border-color: #cbd5e1; --accent: #0369a1; --accent-soft: #e0f2fe; --danger: #dc2626; --success: #15803d; }
+    [data-theme="projector"] { --bg-app: #ffffff; --bg-panel: #ffffff; --bg-canvas: #ffffff; --bg-teleprompter: #000000; --text-teleprompter: #ffff00; --text-primary: #000000; --text-secondary: #000000; --border-color: #000000; --accent: #003566; --accent-soft: #ffea00; --danger: #d90429; --success: #006400; }
+    [data-theme="dark"] { --bg-app: #090d16; --bg-panel: #111827; --bg-canvas: #0b1120; --bg-teleprompter: #020617; --text-teleprompter: #38bdf8; --text-primary: #f8fafc; --text-secondary: #cbd5e1; --border-color: #334155; --accent: #38bdf8; --accent-soft: #1e293b; --danger: #f87171; --success: #4ade80; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: calc(16px * var(--font-scale)); }
+    body { font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Malayalam', sans-serif; background: var(--bg-app); color: var(--text-primary); min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
+    header.topbar { background: var(--bg-panel); border-bottom: 2px solid var(--border-color); padding: 0.5rem 0.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; z-index: 30; }
+    .brand-area { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .brand-badge { background: var(--accent); color: #fff; font-weight: 700; padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.82rem; }
+    [data-theme="dark"] .brand-badge { color: #090d16; }
+    .brand-title { font-weight: 700; font-size: 0.96rem; }
+    .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn-group { display: inline-flex; border: 1.5px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--bg-panel); }
+    button, a.nav-home { font-family: inherit; cursor: pointer; border: none; background: transparent; color: var(--text-primary); font-weight: 600; font-size: 0.84rem; min-height: 40px; min-width: 40px; padding: 0.35rem 0.6rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; text-decoration: none; }
+    button:hover, a.nav-home:hover { background: var(--accent-soft); }
+    button.active { background: var(--accent); color: #ffffff; }
+    [data-theme="dark"] button.active { color: #090d16; }
+    .btn-outline { border: 1.5px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); }
+    .workspace { flex: 1; display: flex; position: relative; min-height: 0; }
+    aside.sidebar { width: 350px; max-width: 90vw; background: var(--bg-panel); border-right: 2px solid var(--border-color); display: flex; flex-direction: column; overflow-y: auto; transition: margin-left 0.25s ease, transform 0.25s ease; z-index: 20; }
+    aside.sidebar.collapsed { margin-left: -350px; }
+    details.accordion { border-bottom: 1.5px solid var(--border-color); }
+    details.accordion summary { list-style: none; padding: 0.72rem 0.85rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 46px; }
+    details.accordion summary::-webkit-details-marker { display: none; }
+    details.accordion[open] summary { background: var(--accent-soft); border-bottom: 1px solid var(--border-color); }
+    .accordion-body { padding: 0.8rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .step-item { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.48rem 0.65rem; line-height: 1.3; }
+    .dim-box { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.55rem; background: var(--bg-canvas); font-size: 0.83rem; line-height: 1.45; }
+    main.stage-container { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg-canvas); }
+    .view-switcher-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem; padding: 0.45rem 0.75rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); }
+    .dual-canvas-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; min-height: 400px; }
+    .dual-canvas-grid.mode-3d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-3d .pane-2d { display: none; }
+    .dual-canvas-grid.mode-2d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-2d .pane-3d { display: none; }
+    .viewport-pane { border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-canvas); overflow: hidden; display: flex; flex-direction: column; min-height: 350px; }
+    .pane-header { padding: 0.35rem 0.65rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem; font-weight: 700; font-size: 0.84rem; }
+    .pane-tools { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .pane-tools button { min-height: 34px; min-width: 34px; padding: 0.2rem 0.45rem; font-size: 0.78rem; border: 1px solid var(--border-color); border-radius: 6px; }
+    #threeContainer { flex: 1; width: 100%; height: 100%; touch-action: none; }
+    .sheet-scroll-area { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 0.5rem; touch-action: pan-x pan-y pinch-zoom; }
+    #drawingSvg { background: #ffffff; border: 2px solid #000000; transform-origin: center center; transition: transform 0.15s ease-out; max-width: none; }
+    [data-theme="dark"] #drawingSvg { background: #0f172a; border-color: #38bdf8; }
+    .teleprompter-bar { background: var(--bg-teleprompter); color: var(--text-teleprompter); padding: 0.65rem 0.9rem; border-top: 2px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .subtitle-box { flex: 1; min-width: 240px; }
+    .step-badge-live { display: inline-block; background: var(--accent); color: #ffffff; font-weight: 700; font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 4px; margin-bottom: 0.25rem; }
+    [data-theme="dark"] .step-badge-live { color: #090d16; }
+    .teleprompter-text { font-size: 1rem; font-weight: 600; line-height: 1.45; }
+    .voice-hint { font-size: 0.78rem; color: #fbbf24; margin-top: 0.2rem; display: none; }
+    .narration-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .narration-controls button { background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; }
+    .narration-controls button.active { background: var(--accent); }
+    .quiz-card { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .quiz-opt { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 6px; padding: 0.45rem 0.6rem; }
+    .quiz-opt.correct { background: var(--success); color: #fff; }
+    .quiz-opt.wrong { background: var(--danger); color: #fff; }
+    @media (max-width: 920px) {
+      aside.sidebar { position: fixed; top: 56px; bottom: 0; left: 0; box-shadow: 4px 0 20px rgba(0,0,0,0.25); }
+      aside.sidebar.collapsed { transform: translateX(-105%); margin-left: 0; }
+      .dual-canvas-grid { grid-template-columns: 1fr; }
+      .viewport-pane { min-height: 300px; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="topbar">
+    <div class="brand-area">
+      <a href="index.html" class="nav-home btn-outline" title="Home">🏠</a>
+      <button id="toggleSidebarBtn" class="btn-outline">☰ <span data-i18n="panelBtn">Panel</span></button>
+      <span class="brand-badge">SHEET 11</span>
+      <span class="brand-title" data-i18n="appTitle">Circuit Diagrams & Instrument Block Diagrams</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="btn-group">
+        <button class="lang-btn active" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        <button class="lang-btn" data-lang="ml">മലയാളം</button>
+      </div>
+      <div class="btn-group">
+        <button id="fontDownBtn">A-</button>
+        <button id="fontResetBtn">A</button>
+        <button id="fontUpBtn">A+</button>
+      </div>
+      <div class="btn-group">
+        <button class="theme-btn active" data-theme-val="light" data-i18n="light">Light</button>
+        <button class="theme-btn" data-theme-val="projector" data-i18n="projector">Projector</button>
+        <button class="theme-btn" data-theme-val="dark" data-i18n="dark">Dark</button>
+      </div>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar">
+      <details class="accordion" open>
+        <summary><span data-i18n="accSteps">📐 Step-by-Step Construction</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <div class="btn-group" style="width:100%;">
+            <button id="prevStepBtn" style="flex:1;">⏮ <span data-i18n="prev">Prev</span></button>
+            <button id="autoPlayBtn" style="flex:1;">▶ <span data-i18n="auto">Auto</span></button>
+            <button id="nextStepBtn" style="flex:1;"><span data-i18n="next">Next</span> ⏭</button>
+          </div>
+          <div id="stepListContainer" style="display:flex; flex-direction:column; gap:0.4rem;"></div>
+        </div>
+      </details>
+
+      <details class="accordion" open>
+        <summary><span data-i18n="accDims">📏 Interactive Controls & Specifications</span><span>▼</span></summary>
+        <div class="accordion-body">
+          
+  <div class="btn-group" style="width:100%;">
+    <button id="dolStartBtn" style="flex:1; background:#dcfce7; color:#15803d;">▶ Press START</button>
+    <button id="dolStopBtn" style="flex:1; background:#fee2e2; color:#dc2626;">⏹ Press STOP</button>
+  </div>
+
+          <div id="dimFormulaBox" class="dim-box"></div>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span data-i18n="accQuiz">🎯 Classroom Quiz (Roll No. 1–21)</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <button id="pickRollBtn" class="btn-outline" style="width:100%; background:var(--accent-soft);">🎲 <span data-i18n="pickTrainee">Pick Random Trainee (1–21)</span></button>
+          <div id="rollDisplay" style="font-weight:700; text-align:center; padding:0.4rem; border:1.5px dashed var(--accent); border-radius:8px;">Roll No. 1–21</div>
+          <div id="quizContainer" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        </div>
+      </details>
+    </aside>
+
+    <main class="stage-container">
+      <div class="view-switcher-bar">
+        <div class="btn-group">
+          <button class="layout-btn active" data-layout="split" data-i18n="viewSplit">Split (3D + 2D)</button>
+          <button class="layout-btn" data-layout="3d" data-i18n="view3D">3D Only</button>
+          <button class="layout-btn" data-layout="2d" data-i18n="view2D">2D Sheet Only</button>
+        </div>
+        <div class="pane-tools">
+          <button id="camIsoBtn">Isometric</button>
+          <button id="camFrontBtn">Front</button>
+          <button id="camTopBtn">Top</button>
+          <button id="camResetBtn">↺</button>
+        </div>
+      </div>
+
+      <div id="dualCanvasGrid" class="dual-canvas-grid">
+        <section class="viewport-pane pane-3d">
+          <div class="pane-header"><span data-i18n="pane3dTitle">🧊 3D Model View</span><div class="pane-tools"><button id="zoom3dInBtn">+</button><button id="zoom3dOutBtn">−</button></div></div>
+          <div id="threeContainer"></div>
+        </section>
+
+        <section class="viewport-pane pane-2d">
+          <div class="pane-header"><span data-i18n="pane2dTitle">📄 2D Engineering Drawing Sheet</span><div class="pane-tools"><button id="zoom2dOutBtn">−</button><span id="zoom2dLabel" style="padding:0 0.35rem; align-self:center; font-size:0.78rem;">100%</span><button id="zoom2dInBtn">+</button><button id="zoom2dFitBtn">Fit</button></div></div>
+          <div class="sheet-scroll-area">
+            <svg id="drawingSvg" width="640" height="460" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="620" height="440" fill="none" stroke="currentColor" stroke-width="2.5" />
+              <rect x="16" y="16" width="608" height="428" fill="none" stroke="currentColor" stroke-width="1" />
+              <!-- Safe Drawing Canvas: x=[26..614], y=[26..350] -->
+              <g id="svgMainGroup"></g>
+              <!-- Flush Bottom-Right Title Block -->
+              <g transform="translate(342, 368)">
+                <rect x="0" y="0" width="282" height="76" fill="var(--bg-panel, #ffffff)" stroke="currentColor" stroke-width="1.8" />
+                <line x1="0" y1="25" x2="282" y2="25" stroke="currentColor" stroke-width="1.2" />
+                <line x1="0" y1="50" x2="282" y2="50" stroke="currentColor" stroke-width="1.2" />
+                <text x="8" y="17" fill="currentColor" font-weight="bold" font-size="11">CITS ELECTRICIAN • SHEET 11</text>
+                <text x="8" y="42" fill="currentColor" font-weight="bold" font-size="9.5">DOL STARTER CIRCUIT, CRO & RECTIFIER BLOCKS</text>
+                <text id="tbDynamicSub" x="8" y="67" fill="#dc2626" font-weight="bold" font-size="9.5">IEC 60617 • CONTROL VOLTAGE 230V AC</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </div>
+
+      <footer class="teleprompter-bar">
+        <div class="subtitle-box">
+          <span id="liveStepBadge" class="step-badge-live">STEP 1 / 6</span>
+          <div id="teleprompterText" class="teleprompter-text"></div>
+          <div id="voiceHint" class="voice-hint"></div>
+        </div>
+        <div class="narration-controls"><button id="narratePlayBtn" class="active">🔊 <span data-i18n="narrateBtn">Narrate</span></button><button id="narrateStopBtn">⏹ <span data-i18n="stopBtn">Stop</span></button><button id="speechRateBtn">1.0x</button></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    
+const I18N = {
+  en: {
+    panelBtn: "Panel", appTitle: "Circuit Diagrams & Instrument Block Diagrams", light: "Light", projector: "Projector", dark: "Dark",
+    accSteps: "📐 Step-by-Step Circuits & Block Diagrams", prev: "Prev", auto: "Auto", next: "Next",
+    accDims: "📏 Interactive Circuit Operation", pickTrainee: "Pick Random Trainee (1–21)", accQuiz: "🎯 Classroom Quiz (Roll No. 1–21)",
+    viewSplit: "Split (3D + 2D)", view3D: "3D Only", view2D: "2D Sheet Only",
+    pane3dTitle: "🧊 3D Contactor, OLR & Instrument Panel", pane2dTitle: "📄 2D Motor Circuit & Instrument Block Diagrams Sheet",
+    narrateBtn: "Narrate", stopBtn: "Stop",
+    voiceMissing: "Note: Offline voice pack not installed on device. Read subtitle above.",
+    steps: [
+      {
+        title: "Step 1: Block Diagram Concept (Input → Process → Output)",
+        getText: () => "Block Diagrams: A block diagram simplifies complex instruments into functional rectangular blocks connected by directional signal arrows—showing WHAT each stage does without individual wire details.",
+        dims: "<strong>Rule:</strong> Signal flows Left → Right; Feedback flows Right → Left."
+      },
+      {
+        title: "Step 2: Cathode Ray Oscilloscope (CRO) Functional Block Diagram",
+        getText: () => "CRO Block Diagram: Input signal passes through Vertical Attenuator and Amplifier to Y-plates, while the Trigger Circuit and Time-Base Generator drive X-plates with a sawtooth sweep.",
+        dims: "<strong>CRO Blocks:</strong> Vertical Amplifier (Y), Trigger + Time-Base Sawtooth (X), CRT Electron Gun."
+      },
+      {
+        title: "Step 3: Digital Energy Meter & SMPS Power Supply Block Diagram",
+        getText: () => "SMPS & Energy Meter: In an SMPS, 230V AC passes through EMI Filter → Bridge Rectifier → High-Frequency MOSFET Chopper → Ferrite Transformer → Output Filter with Optocoupler feedback.",
+        dims: "<strong>SMPS Stages:</strong> AC Input → Rectifier → 50 kHz Chopper → Isolation Tx → Regulated DC."
+      },
+      {
+        title: "Step 4: 3-Phase DOL Starter Power Circuit (L1, L2, L3)",
+        getText: () => "DOL Power Circuit: Three-phase 415V supply flows through TP MCB → Main Contactor KM1 (1-2, 3-4, 5-6) → Thermal Overload Relay (OLR) → 3-Phase Squirrel Cage Induction Motor.",
+        dims: "<strong>Power Path:</strong> R-Y-B (415V, 50Hz) → MCB → KM1 Main Contacts → OLR → Motor (U, V, W)."
+      },
+      {
+        title: "Step 5: DOL Control Circuit with Hold-On Latch (13–14)",
+        getText: () => "DOL Control Circuit: Control supply passes through OLR NC (95–96) → Stop PB (NC) → Start PB (NO). Pressing Start energizes coil A1–A2 and closes auxiliary NO (13–14) to latch the motor ON!",
+        dims: "<strong>Interactive:</strong> Click 'Press START' and 'Press STOP' in the sidebar to test the latch!"
+      },
+      {
+        title: "Step 6: Bridge Rectifier + Capacitor Filter Circuit Diagram",
+        getText: () => "Electronics Circuit Diagram: Four diodes (D1–D4) convert stepped-down 12V AC into pulsating DC, smoothed by an electrolytic filter capacitor (1000 µF) and regulated by IC 7805.",
+        dims: "<strong>DC Output:</strong> Vdc = 1.414 × Vrms (Peak) → 5V Regulated via 7805."
+      }
+    ],
+    quiz: [
+      { q: "In a Cathode Ray Oscilloscope (CRO), which block generates the horizontal sawtooth sweep voltage?", opts: ["Vertical Amplifier", "Time-Base Generator", "High-Voltage Supply"], ans: 1 },
+      { q: "Which auxiliary contact on Contactor KM1 keeps a DOL motor running after the Start button is released?", opts: ["NC contact 21–22", "NO holding contact 13–14", "OLR contact 97–98"], ans: 1 },
+      { q: "Which terminal pair on a Thermal Overload Relay (OLR) trips the control circuit during motor overload?", opts: ["95 – 96 (NC)", "13 – 14 (NO)", "A1 – A2"], ans: 0 }
+    ]
+  },
+  hi: {
+    panelBtn: "पैनल", appTitle: "सर्किट डायग्राम और उपकरण ब्लॉक डायग्राम", light: "लाइट", projector: "प्रोजेक्टर", dark: "डार्क",
+    accSteps: "📐 स्टेप-बाय-स्टेप सर्किट और ब्लॉक डायग्राम", prev: "पीछे", auto: "ऑटो", next: "आगे",
+    accDims: "📏 इंटरैक्टिव DOL स्टार्टर कंट्रोल", pickTrainee: "रैंडम ट्रेनी चुनें (1–21)", accQuiz: "🎯 क्लासरूम क्विज़ (रोल नं. 1–21)",
+    viewSplit: "स्प्लिट (3D + 2D)", view3D: "केवल 3D", view2D: "केवल 2D शीट",
+    pane3dTitle: "🧊 3D कॉन्टैक्टर, OLR और मोटर मॉडल", pane2dTitle: "📄 2D मोटर सर्किट और CRO ब्लॉक डायग्राम शीट",
+    narrateBtn: "आवाज़ सुनें", stopBtn: "रोकें",
+    voiceMissing: "नोट: डिवाइस में हिन्दी वॉइस इंस्टॉल नहीं है, कृपया सबटाइटल पढ़ें।",
+    steps: [
+      { title: "स्टेप 1: ब्लॉक डायग्राम का सिद्धांत (Input → Process → Output)", getText: () => "Block Diagram: जटिल उपकरणों को आयताकार ब्लॉक और तीर (Arrows) के माध्यम से सरल रूप में दिखाया जाता है ताकि सिग्नल का रास्ता आसानी से समझ आए।", dims: "<strong>नियम:</strong> सिग्नल बाएं से दाएं चलता है; फीडबैक दाएं से बाएं।" },
+      { title: "स्टेप 2: CRO का फंक्शनल ब्लॉक डायग्राम", getText: () => "CRO Block Diagram: इनपुट सिग्नल Vertical Amplifier से Y-प्लेट पर जाता है, जबकि Trigger और Time-Base Generator X-प्लेट को सॉ-टूथ वोल्टेज देते हैं।", dims: "<strong>CRO ब्लॉक:</strong> Vertical Amp (Y), Time-Base Generator (X), CRT स्क्रीन।" },
+      { title: "स्टेप 3: SMPS पावर सप्लाई और एनर्जी मीटर ब्लॉक डायग्राम", getText: () => "SMPS Block Diagram: 230V AC पहले Bridge Rectifier से DC बनता है, फिर हाई-फ्रीक्वेंसी चॉपर और फेराइट ट्रांसफार्मर से होकर रेगुलेटेड DC आउटपुट देता है।", dims: "<strong>SMPS स्टेज:</strong> AC → Rectifier → Chopper → Ferrite Tx → DC Output." },
+      { title: "स्टेप 4: 3-फेज DOL स्टार्टर पावर सर्किट (L1, L2, L3)", getText: () => "DOL Power Circuit: 415V सप्लाई MCB से होकर Main Contactor KM1 और Thermal Overload Relay (OLR) के रास्ते 3-फेज मोटर तक जाती है।", dims: "<strong>पावर पथ:</strong> R-Y-B → TP MCB → KM1 → OLR → 3φ Motor." },
+      { title: "स्टेप 5: DOL कंट्रोल सर्किट और होल्ड-ऑन लैच (13–14)", getText: () => "DOL Control Circuit: Start बटन दबाने पर कॉइल A1–A2 चालू होती है और NO कॉन्टैक्ट (13–14) बंद होकर मोटर को लगातार चालू रखता है। पैनल में START/STOP दबाकर देखें!", dims: "<strong>इंटरैक्टिव:</strong> पैनल में 'Press START' और 'Press STOP' दबाकर जांचें।" },
+      { title: "स्टेप 6: ब्रिज रेक्टिफायर और फिल्टर सर्किट डायग्राम", getText: () => "Bridge Rectifier: चार डायोड (D1–D4) AC को DC में बदलते हैं और कैपेसिटर फिल्टर रिपल को साफ करके स्थिर DC वोल्टेज देता है।", dims: "<strong>DC आउटपुट:</strong> Bridge Rectifier + 1000 µF Capacitor Filter." }
+    ],
+    quiz: [
+      { q: "CRO में हॉरिजॉन्टल सॉ-टूथ (Sawtooth) वेव कौन सा ब्लॉक उत्पन्न करता है?", opts: ["Vertical Amplifier", "Time-Base Generator", "High-Voltage Supply"], ans: 1 },
+      { q: "Start बटन छोड़ने के बाद भी DOL मोटर को चालू रखने वाला सहायक कॉन्टैक्ट कौन सा है?", opts: ["NC 21–22", "NO 13–14 (Holding Contact)", "OLR 97–98"], ans: 1 },
+      { q: "ओवरलोड होने पर कंट्रोल सर्किट को ट्रिप करने वाला OLR टर्मिनल कौन सा है?", opts: ["95 – 96 (NC)", "13 – 14 (NO)", "A1 – A2"], ans: 0 }
+    ]
+  },
+  ml: {
+    panelBtn: "പാനൽ", appTitle: "സർക്യൂട്ട് & ഉപകരണ ബ്ലോക്ക് ഡയഗ്രമുകൾ", light: "ലൈറ്റ്", projector: "പ്രൊജക്ടർ", dark: "ഡാർക്ക്",
+    accSteps: "📐 ഘട്ടം ഘട്ടമായുള്ള സർക്യൂട്ടും ബ്ലോക്ക് ഡയഗ്രമും", prev: "പിന്നിലേക്ക്", auto: "ഓട്ടോ", next: "അടുത്തത്",
+    accDims: "📏 ഇന്ററാക്ടീവ് DOL സ്റ്റാർട്ടർ കൺട്രോൾ", pickTrainee: "ട്രെയിനിയെ തിരഞ്ഞെടുക്കുക (1–21)", accQuiz: "🎯 ക്ലാസ് റൂം ക്വിസ് (റോൾ നമ്പർ 1–21)",
+    viewSplit: "സ്പ്ലിറ്റ് (3D + 2D)", view3D: "3D മാത്രം", view2D: "2D ഷീറ്റ് മാത്രം",
+    pane3dTitle: "🧊 3D കോൺടാക്റ്റർ, OLR & മോട്ടോർ", pane2dTitle: "📄 2D മോട്ടോർ സർക്യൂട്ട് & CRO ബ്ലോക്ക് ഡയഗ്രം",
+    narrateBtn: "ശബ്ദം കേൾക്കുക", stopBtn: "നിർത്തുക",
+    voiceMissing: "ശ്രദ്ധിക്കുക: ഫോണിൽ മലയാളം വോയ്സ് ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. സബ്ടൈറ്റിൽ വായിക്കുക.",
+    steps: [
+      { title: "ഘട്ടം 1: ബ്ലോക്ക് ഡയഗ്രം ആശയം (Input → Process → Output)", getText: () => "Block Diagram: സങ്കീർണ്ണമായ ഉപകരണങ്ങളുടെ പ്രവർത്തനം ചതുര ബ്ലോക്കുകളും അമ്പടയാളങ്ങളും ഉപയോഗിച്ച് ലളിതമായി കാണിക്കുന്നതാണ് ബ്ലോക്ക് ഡയഗ്രം.", dims: "<strong>നിയമം:</strong> സിഗ്നൽ ഇടത്തുനിന്ന് വലത്തോട്ട് ഒഴുകുന്നു." },
+      { title: "ഘട്ടം 2: CRO ഫങ്ഷണൽ ബ്ലോക്ക് ഡയഗ്രം", getText: () => "CRO Block Diagram: ഇൻപുട്ട് സിഗ്നൽ Vertical Amplifier വഴി Y-പ്ലേറ്റിലേക്കും, Time-Base Generator വഴി X-പ്ലേറ്റിലേക്കും എത്തുന്നു.", dims: "<strong>CRO ബ്ലോക്കുകൾ:</strong> Vertical Amp (Y), Time-Base Generator (X), CRT." },
+      { title: "ഘട്ടം 3: SMPS പവർ സപ്ലൈ & എനർജി മീറ്റർ ബ്ലോക്ക് ഡയഗ്രം", getText: () => "SMPS Block Diagram: 230V AC ബ്രിഡ്ജ് റെക്റ്റിഫയർ വഴി DC ആക്കി ഹൈ-ഫ്രീക്വൻസി ചോപ്പറും ട്രാൻസ്ഫോർമറും വഴി റെഗുലേറ്റഡ് DC നൽകുന്നു.", dims: "<strong>SMPS ഘട്ടങ്ങൾ:</strong> AC → Rectifier → Chopper → Ferrite Tx → DC." },
+      { title: "ഘട്ടം 4: 3-ഫേസ് DOL സ്റ്റാർട്ടർ പവർ സർക്യൂട്ട് (L1, L2, L3)", getText: () => "DOL Power Circuit: 415V സപ്ലൈ MCB, Main Contactor KM1, OLR എന്നിവയിലൂടെ 3-ഫേസ് മോട്ടോറിലേക്ക് എത്തുന്നു.", dims: "<strong>പവർ പാത:</strong> R-Y-B → TP MCB → KM1 → OLR → 3φ Motor." },
+      { title: "ഘട്ടം 5: DOL കൺട്രോൾ സർക്യൂട്ടും ഹോൾഡ്-ഓൺ ലാച്ചും (13–14)", getText: () => "DOL Control Circuit: Start ബട്ടൺ അമർത്തുമ്പോൾ കോയിൽ A1–A2 പ്രവർത്തിക്കുകയും NO കോണ്ടാക്റ്റ് (13–14) വഴി മോട്ടോർ തുടർച്ചയായി ഓടുകയും ചെയ്യുന്നു.", dims: "<strong>പരീക്ഷിക്കുക:</strong> പാനലിലെ 'Press START', 'Press STOP' ബട്ടണുകൾ അമർത്തി നോക്കുക." },
+      { title: "ഘട്ടം 6: ബ്രിഡ്ജ് റെക്റ്റിഫയർ & ഫിൽറ്റർ സർക്യൂട്ട് ഡയഗ്രം", getText: () => "Bridge Rectifier: നാല് ഡയോഡുകൾ (D1–D4) AC-യെ DC ആക്കി മാറ്റുകയും കപ്പാസിറ്റർ ഫിൽറ്റർ ശുദ്ധമായ DC നൽകുകയും ചെയ്യുന്നു.", dims: "<strong>DC ഔട്ട്പുട്ട്:</strong> Bridge Rectifier + 1000 µF Capacitor Filter." }
+    ],
+    quiz: [
+      { q: "CRO-യിൽ ഹൊറിസോണ്ടൽ സോ-ടൂത്ത് (Sawtooth) തരംഗം നിർമ്മിക്കുന്ന ബ്ലോക്ക് ഏതാണ്?", opts: ["Vertical Amplifier", "Time-Base Generator", "High-Voltage Supply"], ans: 1 },
+      { q: "Start ബട്ടൺ വിട്ടാലും DOL മോട്ടോർ ഓടിക്കൊണ്ടിരിക്കാൻ സഹായിക്കുന്ന കോണ്ടാക്റ്റ് ഏത്?", opts: ["NC 21–22", "NO 13–14 (Holding Contact)", "OLR 97–98"], ans: 1 },
+      { q: "ഓവർലോഡ് സമയത്ത് കൺട്രോൾ സർക്യൂട്ട് ട്രിപ്പ് ചെയ്യുന്ന OLR ടെർമിനൽ ഏതാണ്?", opts: ["95 – 96 (NC)", "13 – 14 (NO)", "A1 – A2"], ans: 0 }
+    ]
+  }
+};
+
+
+    const state = { lang: "en", theme: "light", fontScale: 1, step: 0, modeVal: "A", zoom2d: 1, autoPlayTimer: null, speechRate: 1.0 };
+
+    const container = document.getElementById("threeContainer");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(5.4, 4.4, 6.6);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+    const dLight = new THREE.DirectionalLight(0xffffff, 0.65); dLight.position.set(5, 8, 7); scene.add(dLight);
+
+    
+  const dol3D = new THREE.Group();
+  scene.add(dol3D);
+  const contBody = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.8, 1.5), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+  contBody.position.set(-1.3, 1.2, 0);
+  const plunger = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.6), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+  plunger.position.set(-1.3, 2.2, 0);
+  const motorBody = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.0, 28), new THREE.MeshStandardMaterial({ color: 0x0369a1 }));
+  motorBody.rotation.z = Math.PI / 2;
+  motorBody.position.set(1.4, 1.1, 0);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 2.8, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+  shaft.rotation.z = Math.PI / 2;
+  shaft.position.set(1.4, 1.1, 0);
+  dol3D.add(contBody, plunger, motorBody, shaft);
+
+  let motorRunning = false;
+  function sync3D() {
+    plunger.position.y = motorRunning ? 2.05 : 2.25;
+    plunger.material.color.setHex(motorRunning ? 0x22c55e : 0xdc2626);
+  }
+  function onFrame() {
+    if (motorRunning) shaft.rotation.x += 0.14;
+  }
+
+
+    function resizeThree() { const w = container.clientWidth || 400, h = container.clientHeight || 340; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
+    window.addEventListener("resize", resizeThree);
+    function animate() { requestAnimationFrame(animate); if (typeof onFrame === "function") onFrame(); controls.update(); renderer.render(scene, camera); }
+
+    
+  function render2DSheet() {
+    const g = document.getElementById("svgMainGroup");
+    const strokeMain = state.theme === "dark" ? "#f8fafc" : "#000000";
+    const sw = state.theme === "projector" ? 2.8 : 2.0;
+    let html = "";
+
+    // Top-Left: CRO Functional Block Diagram (x=[34..325], y=[36..175])
+    html += `
+      <text x="38" y="42" fill="#0369a1" font-weight="bold" font-size="10">1. CRO FUNCTIONAL BLOCK DIAGRAM</text>
+      <rect x="40" y="55" width="65" height="32" fill="rgba(3,105,161,0.1)" stroke="${strokeMain}" stroke-width="1.5" />
+      <text x="46" y="74" fill="${strokeMain}" font-size="8.5" font-weight="bold">Vert. Amp</text>
+      <line x1="105" y1="71" x2="135" y2="71" stroke="#dc2626" stroke-width="1.5" />
+      <rect x="135" y="55" width="58" height="32" fill="rgba(22,163,74,0.1)" stroke="${strokeMain}" stroke-width="1.5" />
+      <text x="142" y="74" fill="${strokeMain}" font-size="8.5" font-weight="bold">Delay Line</text>
+      <line x1="193" y1="71" x2="225" y2="71" stroke="#dc2626" stroke-width="1.5" />
+      <!-- CRT Screen Block -->
+      <rect x="225" y="52" width="78" height="82" rx="6" fill="rgba(245,158,11,0.12)" stroke="${strokeMain}" stroke-width="1.8" />
+      <text x="238" y="96" fill="#d97706" font-size="10" font-weight="bold">CRT (Y/X)</text>
+      <!-- Trigger & Time Base -->
+      <rect x="40" y="102" width="65" height="32" fill="rgba(3,105,161,0.1)" stroke="${strokeMain}" stroke-width="1.5" />
+      <text x="52" y="121" fill="${strokeMain}" font-size="8.5" font-weight="bold">Trigger</text>
+      <line x1="105" y1="118" x2="135" y2="118" stroke="#0369a1" stroke-width="1.5" />
+      <rect x="135" y="102" width="58" height="32" fill="rgba(3,105,161,0.1)" stroke="${strokeMain}" stroke-width="1.5" />
+      <text x="139" y="121" fill="${strokeMain}" font-size="8.5" font-weight="bold">Time-Base</text>
+      <line x1="193" y1="118" x2="225" y2="118" stroke="#0369a1" stroke-width="1.5" />
+    `;
+
+    // Bottom-Left: Bridge Rectifier + Filter Circuit (x=[34..325], y=[185..345])
+    if (state.step >= 5) {
+      html += `
+        <text x="38" y="192" fill="#15803d" font-weight="bold" font-size="10">2. BRIDGE RECTIFIER & CAPACITOR FILTER</text>
+        <polygon points="120,215 165,255 120,295 75,255" fill="none" stroke="${strokeMain}" stroke-width="1.8" />
+        <text x="98" y="258" fill="#dc2626" font-size="9" font-weight="bold">D1–D4</text>
+        <line x1="165" y1="255" x2="275" y2="255" stroke="#dc2626" stroke-width="1.8" />
+        <line x1="120" y1="295" x2="275" y2="295" stroke="${strokeMain}" stroke-width="1.8" />
+        <!-- Filter Capacitor -->
+        <line x1="215" y1="255" x2="215" y2="270" stroke="#0369a1" stroke-width="1.8" />
+        <line x1="203" y1="270" x2="227" y2="270" stroke="#0369a1" stroke-width="2.5" />
+        <line x1="203" y1="278" x2="227" y2="278" stroke="#0369a1" stroke-width="2.5" />
+        <line x1="215" y1="278" x2="215" y2="295" stroke="#0369a1" stroke-width="1.8" />
+        <text x="232" y="278" fill="#0369a1" font-size="8.5" font-weight="bold">1000µF</text>
+        <text x="75" y="325" fill="#15803d" font-size="9.5" font-weight="bold">AC Input → Pulsating DC → Smooth DC Out</text>
+      `;
+    }
+
+    // Right Half: Live 3-Phase DOL Starter Power + Control Circuit (x=[342..608], y=[36..345])
+    const wireCol = motorRunning ? "#15803d" : "#dc2626";
+    html += `
+      <text x="348" y="42" fill="#dc2626" font-weight="bold" font-size="10">3. DOL STARTER CIRCUIT (${motorRunning ? "RUNNING" : "STOPPED"})</text>
+      <!-- L1, L2, L3 Power Lines -->
+      <line x1="365" y1="55" x2="365" y2="230" stroke="#dc2626" stroke-width="1.8" />
+      <line x1="395" y1="55" x2="395" y2="230" stroke="#d97706" stroke-width="1.8" />
+      <line x1="425" y1="55" x2="425" y2="230" stroke="#0369a1" stroke-width="1.8" />
+      <!-- KM1 Contactor Block -->
+      <rect x="352" y="105" width="86" height="28" fill="#ffffff" stroke="${wireCol}" stroke-width="2" />
+      <text x="378" y="123" fill="${wireCol}" font-size="9.5" font-weight="bold">KM1</text>
+      <!-- OLR Block -->
+      <rect x="352" y="155" width="86" height="24" fill="#ffffff" stroke="${strokeMain}" stroke-width="1.6" />
+      <text x="382" y="171" fill="${strokeMain}" font-size="9" font-weight="bold">OLR</text>
+      <!-- 3-Phase Motor -->
+      <circle cx="395" cy="258" r="24" fill="${motorRunning ? "#dcfce7" : "none"}" stroke="${wireCol}" stroke-width="2.2" />
+      <text x="380" y="262" fill="${wireCol}" font-size="11" font-weight="bold">M 3~</text>
+
+      <!-- Control Circuit Ladder (Right Side x=480..595) -->
+      <line x1="495" y1="55" x2="495" y2="95" stroke="${strokeMain}" stroke-width="1.6" />
+      <text x="502" y="78" fill="${strokeMain}" font-size="8.5" font-weight="bold">95-96 OLR</text>
+      <line x1="495" y1="95" x2="495" y2="130" stroke="#dc2626" stroke-width="1.8" />
+      <text x="502" y="116" fill="#dc2626" font-size="8.5" font-weight="bold">STOP (NC)</text>
+      <!-- Start NO + 13-14 Latch -->
+      <line x1="495" y1="130" x2="495" y2="175" stroke="${wireCol}" stroke-width="2" />
+      <polyline points="495,138 545,138 545,170 495,170" fill="none" stroke="${wireCol}" stroke-width="1.6" />
+      <text x="550" y="157" fill="${wireCol}" font-size="8.5" font-weight="bold">13-14</text>
+      <!-- Coil A1-A2 -->
+      <rect x="478" y="185" width="34" height="22" fill="${motorRunning ? "#dcfce7" : "#ffffff"}" stroke="${wireCol}" stroke-width="1.8" />
+      <text x="483" y="200" fill="${wireCol}" font-size="8.5" font-weight="bold">A1-A2</text>
+      <line x1="495" y1="207" x2="495" y2="245" stroke="${strokeMain}" stroke-width="1.6" />
+      <text x="482" y="258" fill="${strokeMain}" font-size="8.5" font-weight="bold">Neutral</text>
+    `;
+    g.innerHTML = html;
+  }
+
+
+    function getStepText() {
+      const s = I18N[state.lang].steps[state.step];
+      return typeof s.getText === "function" ? s.getText(state) : s.text;
+    }
+
+    function speakCurrentStep() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(getStepText());
+      utter.lang = { en: "en-IN", hi: "hi-IN", ml: "ml-IN" }[state.lang] || "en-IN";
+      utter.rate = state.speechRate;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find((v) => v.lang.toLowerCase().startsWith(state.lang));
+      const hintEl = document.getElementById("voiceHint");
+      if (matched) { utter.voice = matched; hintEl.style.display = "none"; }
+      else if (state.lang !== "en" && voices.length > 0) { hintEl.textContent = I18N[state.lang].voiceMissing; hintEl.style.display = "block"; }
+      else { hintEl.style.display = "none"; }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateUI() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+      const stepList = document.getElementById("stepListContainer"); stepList.innerHTML = "";
+      dict.steps.forEach((st, idx) => {
+        const b = document.createElement("button");
+        b.className = "step-item" + (idx === state.step ? " active" : "");
+        b.textContent = st.title;
+        b.onclick = () => { state.step = idx; updateUI(); speakCurrentStep(); };
+        stepList.appendChild(b);
+      });
+      document.getElementById("liveStepBadge").textContent = `STEP ${state.step + 1} / ${dict.steps.length}`;
+      document.getElementById("teleprompterText").textContent = getStepText();
+      document.getElementById("dimFormulaBox").innerHTML = dict.steps[state.step].dims;
+
+      const qContainer = document.getElementById("quizContainer"); qContainer.innerHTML = "";
+      dict.quiz.forEach((item, qIdx) => {
+        const card = document.createElement("div"); card.className = "quiz-card";
+        card.innerHTML = `<div style="font-weight:700; font-size:0.85rem;">Q${qIdx + 1}. ${item.q}</div>`;
+        item.opts.forEach((opt, oIdx) => {
+          const ob = document.createElement("button"); ob.className = "quiz-opt"; ob.textContent = opt;
+          ob.onclick = () => ob.classList.add(oIdx === item.ans ? "correct" : "wrong");
+          card.appendChild(ob);
+        });
+        qContainer.appendChild(card);
+      });
+      if (typeof sync3D === "function") sync3D();
+      render2DSheet();
+    }
+
+    document.getElementById("toggleSidebarBtn").onclick = () => { document.getElementById("sidebar").classList.toggle("collapsed"); setTimeout(resizeThree, 260); };
+    document.querySelectorAll(".lang-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".lang-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.lang = b.dataset.lang; updateUI(); speakCurrentStep(); }; });
+    document.querySelectorAll(".theme-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".theme-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.theme = b.dataset.themeVal; document.body.setAttribute("data-theme", state.theme); render2DSheet(); }; });
+    document.getElementById("fontDownBtn").onclick = () => { state.fontScale = Math.max(0.85, +(state.fontScale - 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.getElementById("fontResetBtn").onclick = () => { state.fontScale = 1; document.documentElement.style.setProperty("--font-scale", 1); };
+    document.getElementById("fontUpBtn").onclick = () => { state.fontScale = Math.min(1.5, +(state.fontScale + 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.querySelectorAll(".layout-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".layout-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); const g = document.getElementById("dualCanvasGrid"); g.className = "dual-canvas-grid"; if (b.dataset.layout === "3d") g.classList.add("mode-3d"); if (b.dataset.layout === "2d") g.classList.add("mode-2d"); setTimeout(resizeThree, 50); }; });
+    document.getElementById("prevStepBtn").onclick = () => { state.step = (state.step + 5) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("nextStepBtn").onclick = () => { state.step = (state.step + 1) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("autoPlayBtn").onclick = (e) => { if (state.autoPlayTimer) { clearInterval(state.autoPlayTimer); state.autoPlayTimer = null; e.currentTarget.classList.remove("active"); } else { e.currentTarget.classList.add("active"); speakCurrentStep(); state.autoPlayTimer = setInterval(() => document.getElementById("nextStepBtn").click(), 6000); } };
+
+    document.getElementById("camIsoBtn").onclick = () => { camera.position.set(5.4, 4.4, 6.6); controls.update(); };
+    document.getElementById("camFrontBtn").onclick = () => { camera.position.set(0, 1.5, 8.2); controls.update(); };
+    document.getElementById("camTopBtn").onclick = () => { camera.position.set(0, 8.5, 0.2); controls.update(); };
+    document.getElementById("camResetBtn").onclick = () => { camera.position.set(5.4, 4.4, 6.6); controls.update(); };
+    document.getElementById("zoom3dInBtn").onclick = () => { camera.position.multiplyScalar(0.85); controls.update(); };
+    document.getElementById("zoom3dOutBtn").onclick = () => { camera.position.multiplyScalar(1.15); controls.update(); };
+    const svgEl = document.getElementById("drawingSvg");
+    function apply2DZoom() { svgEl.style.transform = `scale(${state.zoom2d})`; document.getElementById("zoom2dLabel").textContent = `${Math.round(state.zoom2d * 100)}%`; }
+    document.getElementById("zoom2dInBtn").onclick = () => { state.zoom2d = Math.min(3, +(state.zoom2d + 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dOutBtn").onclick = () => { state.zoom2d = Math.max(0.5, +(state.zoom2d - 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dFitBtn").onclick = () => { state.zoom2d = 1; apply2DZoom(); };
+    document.getElementById("narratePlayBtn").onclick = speakCurrentStep;
+    document.getElementById("narrateStopBtn").onclick = () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
+    document.getElementById("speechRateBtn").onclick = (e) => { const rates = [0.8, 1.0, 1.2]; state.speechRate = rates[(rates.indexOf(state.speechRate) + 1) % rates.length]; e.target.textContent = `${state.speechRate.toFixed(1)}x`; };
+    document.getElementById("pickRollBtn").onclick = () => { const roll = Math.floor(Math.random() * 21) + 1; document.getElementById("rollDisplay").textContent = `🎓 Roll No. #${roll}`; };
+
+    
+  document.getElementById("dolStartBtn").onclick = () => { motorRunning = true; sync3D(); render2DSheet(); };
+  document.getElementById("dolStopBtn").onclick = () => { motorRunning = false; sync3D(); render2DSheet(); };
+
+
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    resizeThree(); updateUI(); animate();
+  </script>
+</body>
+</html>

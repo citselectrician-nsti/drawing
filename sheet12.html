@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>CITS ED | SHEET 12: Blueprint Reading & ISO Standards (Elec / IT)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root { --font-scale: 1; --bg-app: #f1f5f9; --bg-panel: #ffffff; --bg-canvas: #f8fafc; --bg-teleprompter: #0f172a; --text-teleprompter: #f8fafc; --text-primary: #0f172a; --text-secondary: #334155; --border-color: #cbd5e1; --accent: #0369a1; --accent-soft: #e0f2fe; --danger: #dc2626; --success: #15803d; }
+    [data-theme="projector"] { --bg-app: #ffffff; --bg-panel: #ffffff; --bg-canvas: #ffffff; --bg-teleprompter: #000000; --text-teleprompter: #ffff00; --text-primary: #000000; --text-secondary: #000000; --border-color: #000000; --accent: #003566; --accent-soft: #ffea00; --danger: #d90429; --success: #006400; }
+    [data-theme="dark"] { --bg-app: #090d16; --bg-panel: #111827; --bg-canvas: #0b1120; --bg-teleprompter: #020617; --text-teleprompter: #38bdf8; --text-primary: #f8fafc; --text-secondary: #cbd5e1; --border-color: #334155; --accent: #38bdf8; --accent-soft: #1e293b; --danger: #f87171; --success: #4ade80; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: calc(16px * var(--font-scale)); }
+    body { font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Malayalam', sans-serif; background: var(--bg-app); color: var(--text-primary); min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
+    header.topbar { background: var(--bg-panel); border-bottom: 2px solid var(--border-color); padding: 0.5rem 0.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; z-index: 30; }
+    .brand-area { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .brand-badge { background: var(--accent); color: #fff; font-weight: 700; padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.82rem; }
+    [data-theme="dark"] .brand-badge { color: #090d16; }
+    .brand-title { font-weight: 700; font-size: 0.96rem; }
+    .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .btn-group { display: inline-flex; border: 1.5px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--bg-panel); }
+    button, a.nav-home { font-family: inherit; cursor: pointer; border: none; background: transparent; color: var(--text-primary); font-weight: 600; font-size: 0.84rem; min-height: 40px; min-width: 40px; padding: 0.35rem 0.6rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; text-decoration: none; }
+    button:hover, a.nav-home:hover { background: var(--accent-soft); }
+    button.active { background: var(--accent); color: #ffffff; }
+    [data-theme="dark"] button.active { color: #090d16; }
+    .btn-outline { border: 1.5px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); }
+    .workspace { flex: 1; display: flex; position: relative; min-height: 0; }
+    aside.sidebar { width: 350px; max-width: 90vw; background: var(--bg-panel); border-right: 2px solid var(--border-color); display: flex; flex-direction: column; overflow-y: auto; transition: margin-left 0.25s ease, transform 0.25s ease; z-index: 20; }
+    aside.sidebar.collapsed { margin-left: -350px; }
+    details.accordion { border-bottom: 1.5px solid var(--border-color); }
+    details.accordion summary { list-style: none; padding: 0.72rem 0.85rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 46px; }
+    details.accordion summary::-webkit-details-marker { display: none; }
+    details.accordion[open] summary { background: var(--accent-soft); border-bottom: 1px solid var(--border-color); }
+    .accordion-body { padding: 0.8rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .step-item { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.48rem 0.65rem; line-height: 1.3; }
+    .dim-box { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.55rem; background: var(--bg-canvas); font-size: 0.83rem; line-height: 1.45; }
+    main.stage-container { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg-canvas); }
+    .view-switcher-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem; padding: 0.45rem 0.75rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); }
+    .dual-canvas-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; min-height: 400px; }
+    .dual-canvas-grid.mode-3d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-3d .pane-2d { display: none; }
+    .dual-canvas-grid.mode-2d { grid-template-columns: 1fr; }
+    .dual-canvas-grid.mode-2d .pane-3d { display: none; }
+    .viewport-pane { border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-canvas); overflow: hidden; display: flex; flex-direction: column; min-height: 350px; }
+    .pane-header { padding: 0.35rem 0.65rem; background: var(--bg-panel); border-bottom: 1.5px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem; font-weight: 700; font-size: 0.84rem; }
+    .pane-tools { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .pane-tools button { min-height: 34px; min-width: 34px; padding: 0.2rem 0.45rem; font-size: 0.78rem; border: 1px solid var(--border-color); border-radius: 6px; }
+    #threeContainer { flex: 1; width: 100%; height: 100%; touch-action: none; }
+    .sheet-scroll-area { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 0.5rem; touch-action: pan-x pan-y pinch-zoom; }
+    #drawingSvg { background: #ffffff; border: 2px solid #000000; transform-origin: center center; transition: transform 0.15s ease-out; max-width: none; }
+    [data-theme="dark"] #drawingSvg { background: #0f172a; border-color: #38bdf8; }
+    .teleprompter-bar { background: var(--bg-teleprompter); color: var(--text-teleprompter); padding: 0.65rem 0.9rem; border-top: 2px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .subtitle-box { flex: 1; min-width: 240px; }
+    .step-badge-live { display: inline-block; background: var(--accent); color: #ffffff; font-weight: 700; font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 4px; margin-bottom: 0.25rem; }
+    [data-theme="dark"] .step-badge-live { color: #090d16; }
+    .teleprompter-text { font-size: 1rem; font-weight: 600; line-height: 1.45; }
+    .voice-hint { font-size: 0.78rem; color: #fbbf24; margin-top: 0.2rem; display: none; }
+    .narration-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .narration-controls button { background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; }
+    .narration-controls button.active { background: var(--accent); }
+    .quiz-card { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .quiz-opt { justify-content: flex-start; text-align: left; border: 1.5px solid var(--border-color); border-radius: 6px; padding: 0.45rem 0.6rem; }
+    .quiz-opt.correct { background: var(--success); color: #fff; }
+    .quiz-opt.wrong { background: var(--danger); color: #fff; }
+    @media (max-width: 920px) {
+      aside.sidebar { position: fixed; top: 56px; bottom: 0; left: 0; box-shadow: 4px 0 20px rgba(0,0,0,0.25); }
+      aside.sidebar.collapsed { transform: translateX(-105%); margin-left: 0; }
+      .dual-canvas-grid { grid-template-columns: 1fr; }
+      .viewport-pane { min-height: 300px; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="topbar">
+    <div class="brand-area">
+      <a href="index.html" class="nav-home btn-outline" title="Home">🏠</a>
+      <button id="toggleSidebarBtn" class="btn-outline">☰ <span data-i18n="panelBtn">Panel</span></button>
+      <span class="brand-badge">SHEET 12</span>
+      <span class="brand-title" data-i18n="appTitle">Blueprint Reading & ISO Standards (Elec / IT)</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="btn-group">
+        <button class="lang-btn active" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        <button class="lang-btn" data-lang="ml">മലയാളം</button>
+      </div>
+      <div class="btn-group">
+        <button id="fontDownBtn">A-</button>
+        <button id="fontResetBtn">A</button>
+        <button id="fontUpBtn">A+</button>
+      </div>
+      <div class="btn-group">
+        <button class="theme-btn active" data-theme-val="light" data-i18n="light">Light</button>
+        <button class="theme-btn" data-theme-val="projector" data-i18n="projector">Projector</button>
+        <button class="theme-btn" data-theme-val="dark" data-i18n="dark">Dark</button>
+      </div>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar">
+      <details class="accordion" open>
+        <summary><span data-i18n="accSteps">📐 Step-by-Step Construction</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <div class="btn-group" style="width:100%;">
+            <button id="prevStepBtn" style="flex:1;">⏮ <span data-i18n="prev">Prev</span></button>
+            <button id="autoPlayBtn" style="flex:1;">▶ <span data-i18n="auto">Auto</span></button>
+            <button id="nextStepBtn" style="flex:1;"><span data-i18n="next">Next</span> ⏭</button>
+          </div>
+          <div id="stepListContainer" style="display:flex; flex-direction:column; gap:0.4rem;"></div>
+        </div>
+      </details>
+
+      <details class="accordion" open>
+        <summary><span data-i18n="accDims">📏 Interactive Controls & Specifications</span><span>▼</span></summary>
+        <div class="accordion-body">
+          
+  <div class="btn-group" style="width:100%;">
+    <button id="layerElecBtn" class="active" style="flex:1;">Electrical SLD</button>
+    <button id="layerItBtn" class="active" style="flex:1;">IT / Network Layer</button>
+  </div>
+
+          <div id="dimFormulaBox" class="dim-box"></div>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span data-i18n="accQuiz">🎯 Classroom Quiz (Roll No. 1–21)</span><span>▼</span></summary>
+        <div class="accordion-body">
+          <button id="pickRollBtn" class="btn-outline" style="width:100%; background:var(--accent-soft);">🎲 <span data-i18n="pickTrainee">Pick Random Trainee (1–21)</span></button>
+          <div id="rollDisplay" style="font-weight:700; text-align:center; padding:0.4rem; border:1.5px dashed var(--accent); border-radius:8px;">Roll No. 1–21</div>
+          <div id="quizContainer" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        </div>
+      </details>
+    </aside>
+
+    <main class="stage-container">
+      <div class="view-switcher-bar">
+        <div class="btn-group">
+          <button class="layout-btn active" data-layout="split" data-i18n="viewSplit">Split (3D + 2D)</button>
+          <button class="layout-btn" data-layout="3d" data-i18n="view3D">3D Only</button>
+          <button class="layout-btn" data-layout="2d" data-i18n="view2D">2D Sheet Only</button>
+        </div>
+        <div class="pane-tools">
+          <button id="camIsoBtn">Isometric</button>
+          <button id="camFrontBtn">Front</button>
+          <button id="camTopBtn">Top</button>
+          <button id="camResetBtn">↺</button>
+        </div>
+      </div>
+
+      <div id="dualCanvasGrid" class="dual-canvas-grid">
+        <section class="viewport-pane pane-3d">
+          <div class="pane-header"><span data-i18n="pane3dTitle">🧊 3D Model View</span><div class="pane-tools"><button id="zoom3dInBtn">+</button><button id="zoom3dOutBtn">−</button></div></div>
+          <div id="threeContainer"></div>
+        </section>
+
+        <section class="viewport-pane pane-2d">
+          <div class="pane-header"><span data-i18n="pane2dTitle">📄 2D Engineering Drawing Sheet</span><div class="pane-tools"><button id="zoom2dOutBtn">−</button><span id="zoom2dLabel" style="padding:0 0.35rem; align-self:center; font-size:0.78rem;">100%</span><button id="zoom2dInBtn">+</button><button id="zoom2dFitBtn">Fit</button></div></div>
+          <div class="sheet-scroll-area">
+            <svg id="drawingSvg" width="640" height="460" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="620" height="440" fill="none" stroke="currentColor" stroke-width="2.5" />
+              <rect x="16" y="16" width="608" height="428" fill="none" stroke="currentColor" stroke-width="1" />
+              <!-- Safe Drawing Canvas: x=[26..614], y=[26..350] -->
+              <g id="svgMainGroup"></g>
+              <!-- Flush Bottom-Right Title Block -->
+              <g transform="translate(342, 368)">
+                <rect x="0" y="0" width="282" height="76" fill="var(--bg-panel, #ffffff)" stroke="currentColor" stroke-width="1.8" />
+                <line x1="0" y1="25" x2="282" y2="25" stroke="currentColor" stroke-width="1.2" />
+                <line x1="0" y1="50" x2="282" y2="50" stroke="currentColor" stroke-width="1.2" />
+                <text x="8" y="17" fill="currentColor" font-weight="bold" font-size="11">CITS ELECTRICIAN • SHEET 12</text>
+                <text x="8" y="42" fill="currentColor" font-weight="bold" font-size="9.5">SUBSTATION SLD, IT NETWORK & BOM BLUEPRINT</text>
+                <text id="tbDynamicSub" x="8" y="67" fill="#dc2626" font-weight="bold" font-size="9.5">ISO 128 • DWG NO: NSTI/EL/2026/12</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </div>
+
+      <footer class="teleprompter-bar">
+        <div class="subtitle-box">
+          <span id="liveStepBadge" class="step-badge-live">STEP 1 / 6</span>
+          <div id="teleprompterText" class="teleprompter-text"></div>
+          <div id="voiceHint" class="voice-hint"></div>
+        </div>
+        <div class="narration-controls"><button id="narratePlayBtn" class="active">🔊 <span data-i18n="narrateBtn">Narrate</span></button><button id="narrateStopBtn">⏹ <span data-i18n="stopBtn">Stop</span></button><button id="speechRateBtn">1.0x</button></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    
+const I18N = {
+  en: {
+    panelBtn: "Panel", appTitle: "Blueprint Reading & ISO Standards (Elec / IT)", light: "Light", projector: "Projector", dark: "Dark",
+    accSteps: "📐 Step-by-Step Blueprint Inspection", prev: "Prev", auto: "Auto", next: "Next",
+    accDims: "📏 Layer Toggle & Bill of Materials (BOM)", pickTrainee: "Pick Random Trainee (1–21)", accQuiz: "🎯 Classroom Quiz (Roll No. 1–21)",
+    viewSplit: "Split (3D + 2D)", view3D: "3D Only", view2D: "2D Sheet Only",
+    pane3dTitle: "🧊 3D Substation & Server Rack Infrastructure", pane2dTitle: "📄 2D Industrial Electrical & IT Blueprint Sheet",
+    narrateBtn: "Narrate", stopBtn: "Stop",
+    voiceMissing: "Note: Offline voice pack not installed on device. Read subtitle above.",
+    steps: [
+      {
+        title: "Step 1: Read the ISO Title Block, Scale & Revision History",
+        getText: () => "Blueprint Reading Rule 1: Always read the bottom-right Title Block first! Verify Drawing Number, Scale (1:10), Projection Symbol (1st Angle), Unit (mm), and Revision Approval before starting work.",
+        dims: "<strong>Drawing No:</strong> NSTI/EL/2026/12 (Rev B)<br><strong>Standard:</strong> ISO 128 / IS 10711."
+      },
+      {
+        title: "Step 2: Trace 11kV / 415V Substation Single-Line Diagram (SLD)",
+        getText: () => "Substation SLD: Trace incoming 11kV overhead feeder → Gang Operated (GO) Air-Break Switch → Drop-Out (DO) Fuse → Lightning Arrester → 250 kVA 11kV/415V Delta-Star Transformer → 400A LT ACB.",
+        dims: "<strong>Transformer:</strong> 250 kVA, 11 kV / 415 V, Dyn11<br><strong>Main LT Breaker:</strong> 400 A, 4-Pole Air Circuit Breaker (ACB)."
+      },
+      {
+        title: "Step 3: Read Computer / IT Lab Structured Cabling Blueprint",
+        getText: () => "IT & Network Blueprint: Modern CITS/ITI labs integrate electrical and IT blueprints—showing 42U Server Rack, 24-Port PoE Switch, Cat-6 UTP LAN drops (RJ45), and 3 kVA Online UPS backup.",
+        dims: "<strong>IT Infrastructure:</strong> 3 kVA Online UPS + 42U Rack + Cat-6 UTP (Max 90 m run)."
+      },
+      {
+        title: "Step 4: Cross-Reference Wire Ferrules & Terminal Block Numbers",
+        getText: () => "Ferrule Reading: On industrial blueprints, every wire carries an alphanumeric ferrule tag (e.g., R1, Y1, B1, N, E, C1, C2) matching the terminal strip numbering inside the control cabinet.",
+        dims: "<strong>Ferrule Code:</strong> L1/L2/L3 (Power), 101–110 (Control), PE (Yellow-Green Earth)."
+      },
+      {
+        title: "Step 5: Inspect Bill of Materials (BOM) & Cable Schedule",
+        getText: () => "Bill of Materials (BOM): Every industrial blueprint includes a BOM table listing item number, component rating, make/standard, and exact quantity required for procurement.",
+        dims: "<strong>Key BOM Items:</strong> 1× 250kVA Tx, 1× 400A ACB, 1× 3kVA UPS, 12× Cat-6 Nodes."
+      },
+      {
+        title: "Step 6: Blueprint Fault-Finding & Safety Clearance Check",
+        getText: () => "Safety & Fault-Finding: Check earthing resistance (< 1 Ω for substation/IT), minimum 1.0 m front maintenance clearance around LT panels, and verify phase-sequence indicators.",
+        dims: "<strong>IS 3043 / IE Rules:</strong> Panel front clearance ≥ 1000 mm; Separate IT clean earth."
+      }
+    ],
+    quiz: [
+      { q: "What is the first section an electrician must inspect when reading a new industrial blueprint?", opts: ["Center of the drawing", "Bottom-right Title Block (Scale, Units, Projection, Revision)", "Back of the sheet"], ans: 1 },
+      { q: "In an 11kV / 415V distribution transformer blueprint, what does 'Dyn11' indicate?", opts: ["Transformer weight", "Delta HV, Star LV with Neutral brought out (30° phase shift)", "Cooling oil liters"], ans: 1 },
+      { q: "What is the maximum recommended horizontal cable run length for Cat-6 UTP network cabling on an IT blueprint?", opts: ["20 meters", "90 meters", "500 meters"], ans: 1 }
+    ]
+  },
+  hi: {
+    panelBtn: "पैनल", appTitle: "ब्लूप्रिंट रीडिंग और ISO मानक (Electrical / IT)", light: "लाइट", projector: "प्रोजेक्टर", dark: "डार्क",
+    accSteps: "📐 स्टेप-बाय-स्टेप ब्लूप्रिंट रीडिंग", prev: "पीछे", auto: "ऑटो", next: "आगे",
+    accDims: "📏 लेयर कंट्रोल और BOM विवरण", pickTrainee: "रैंडम ट्रेनी चुनें (1–21)", accQuiz: "🎯 क्लासरूम क्विज़ (रोल नं. 1–21)",
+    viewSplit: "स्प्लिट (3D + 2D)", view3D: "केवल 3D", view2D: "केवल 2D शीट",
+    pane3dTitle: "🧊 3D सबस्टेशन ट्रांसफार्मर और IT सर्वर रैक", pane2dTitle: "📄 2D इंडस्ट्रियल इलेक्ट्रिकल और IT ब्लूप्रिंट शीट",
+    narrateBtn: "आवाज़ सुनें", stopBtn: "रोकें",
+    voiceMissing: "नोट: डिवाइस में हिन्दी वॉइस इंस्टॉल नहीं है, कृपया सबटाइटल पढ़ें।",
+    steps: [
+      { title: "स्टेप 1: ISO टाइटल ब्लॉक, स्केल और रिवीजन पढ़ना", getText: () => "Blueprint Reading: किसी भी ब्लूप्रिंट को पढ़ने से पहले नीचे दाईं ओर Title Block में ड्राइंग नंबर, स्केल, यूनिट (mm) और 1st/3rd Angle सिंबल जरूर देखें।", dims: "<strong>Drawing No:</strong> NSTI/EL/2026/12 | मानक: ISO 128 / IS 10711." },
+      { title: "स्टेप 2: 11kV / 415V सबस्टेशन सिंगल-लाइन डायग्राम (SLD)", getText: () => "Substation SLD: 11kV सप्लाई GO स्विच, DO फ्यूज और लाइटनिंग अरेस्टर से होकर 250 kVA ट्रांसफार्मर और 400A LT ACB पैनल में आती है।", dims: "<strong>ट्रांसफार्मर:</strong> 250 kVA, 11 kV / 415 V, Dyn11 | LT ACB: 400 A." },
+      { title: "स्टेप 3: कंप्यूटर / IT लैब नेटवर्किंग ब्लूप्रिंट पढ़ना", getText: () => "IT Blueprint: कंप्यूटर लैब ब्लूप्रिंट में 3 kVA Online UPS, 42U सर्वर रैक, 24-पोर्ट स्विच और Cat-6 LAN केबल पॉइंट दिखाए जाते हैं।", dims: "<strong>IT लैब:</strong> 3 kVA Online UPS + 42U Rack + Cat-6 UTP (अधिकतम 90 m)।" },
+      { title: "स्टेप 4: वायर फेरूल नंबर और टर्मिनल स्ट्रिप मिलान", getText: () => "Ferrule Reading: पैनल के अंदर हर तार पर फेरूल नंबर (जैसे L1, L2, L3, 101, 102) लिखा होता है जो ब्लूप्रिंट के टर्मिनल नंबर से मेल खाता है।", dims: "<strong>फेरूल:</strong> L1/L2/L3 (पावर), 101–110 (कंट्रोल), PE (अर्थिंग)।" },
+      { title: "स्टेप 5: बिल ऑफ मटेरियल्स (BOM) और केबल शेड्यूल", getText: () => "Bill of Materials: ब्लूप्रिंट के साथ दी गई BOM टेबल से उपकरणों की रेटिंग, मानक और कुल संख्या की जानकारी मिलती है।", dims: "<strong>BOM:</strong> 250kVA Tx, 400A ACB, 3kVA UPS, Cat-6 पॉइंट्स।" },
+      { title: "स्टेप 6: सुरक्षा दूरी (Clearance) और अर्थिंग जांच", getText: () => "सुरक्षा नियम: LT पैनल के सामने कम से कम 1 मीटर (1000 mm) खाली जगह और IT लैब के लिए अलग क्लीन अर्थिंग (< 1 Ω) होनी चाहिए।", dims: "<strong>IS 3043:</strong> पैनल के सामने ≥ 1000 mm जगह अनिवार्य।" }
+    ],
+    quiz: [
+      { q: "नया इंडस्ट्रियल ब्लूप्रिंट पढ़ते समय सबसे पहले किस भाग को देखना चाहिए?", opts: ["शीट का बीच का हिस्सा", "नीचे दाईं ओर Title Block (स्केल, यूनिट, प्रोजेक्शन)", "शीट का पिछला हिस्सा"], ans: 1 },
+      { q: "11kV / 415V ट्रांसफार्मर ब्लूप्रिंट में 'Dyn11' का क्या अर्थ है?", opts: ["ट्रांसफार्मर का वजन", "Delta HV और Star LV कनेक्शन (न्यूट्रल सहित)", "तेल की मात्रा"], ans: 1 },
+      { q: "IT ब्लूप्रिंट में Cat-6 UTP नेटवर्क केबल की अधिकतम लंबाई कितनी रखी जाती है?", opts: ["20 मीटर", "90 मीटर", "500 मीटर"], ans: 1 }
+    ]
+  },
+  ml: {
+    panelBtn: "പാനൽ", appTitle: "ബ്ലൂപ്രിന്റ് റീഡിംഗ് & ISO സ്റ്റാൻഡേർഡുകൾ (Elec / IT)", light: "ലൈറ്റ്", projector: "പ്രൊജക്ടർ", dark: "ഡാർക്ക്",
+    accSteps: "📐 ഘട്ടം ഘട്ടമായുള്ള ബ്ലൂപ്രിന്റ് റീഡിംഗ്", prev: "പിന്നിലേക്ക്", auto: "ഓട്ടോ", next: "അടുത്തത്",
+    accDims: "📏 ലെയർ കൺട്രോളും BOM വിവരങ്ങളും", pickTrainee: "ട്രെയിനിയെ തിരഞ്ഞെടുക്കുക (1–21)", accQuiz: "🎯 ക്ലാസ് റൂം ക്വിസ് (റോൾ നമ്പർ 1–21)",
+    viewSplit: "സ്പ്ലിറ്റ് (3D + 2D)", view3D: "3D മാത്രം", view2D: "2D ഷീറ്റ് മാത്രം",
+    pane3dTitle: "🧊 3D സബ്സ്റ്റേഷൻ ട്രാൻസ്ഫോർമറും IT സെർവർ റാക്കും", pane2dTitle: "📄 2D ഇൻഡസ്ട്രിയൽ ഇലക്ട്രിക്കൽ & IT ബ്ലൂപ്രിന്റ്",
+    narrateBtn: "ശബ്ദം കേൾക്കുക", stopBtn: "നിർത്തുക",
+    voiceMissing: "ശ്രദ്ധിക്കുക: ഫോണിൽ മലയാളം വോയ്സ് ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. സബ്ടൈറ്റിൽ വായിക്കുക.",
+    steps: [
+      { title: "ഘട്ടം 1: ISO ടൈറ്റിൽ ബ്ലോക്ക്, സ്കെയിൽ & റിവിഷൻ വായിക്കുക", getText: () => "Blueprint Reading: ഏതൊരു ബ്ലൂപ്രിന്റും വായിക്കുമ്പോൾ ആദ്യം താഴെ വലതുവശത്തുള്ള Title Block-ൽ സ്കെയിൽ, യൂണിറ്റ് (mm), 1st/3rd Angle സിംബൽ എന്നിവ പരിശോധിക്കുക.", dims: "<strong>Drawing No:</strong> NSTI/EL/2026/12 | സ്റ്റാൻഡേർഡ്: ISO 128." },
+      { title: "ഘട്ടം 2: 11kV / 415V സബ്സ്റ്റേഷൻ സിംഗിൾ-ലൈൻ ഡയഗ്രം (SLD)", getText: () => "Substation SLD: 11kV സപ്ലൈ GO സ്വിച്ച്, DO ഫ്യൂസ്, ലൈറ്റ്നിംഗ് അറസ്റ്റർ എന്നിവയിലൂടെ 250 kVA ട്രാൻസ്ഫോർമറിലും 400A LT ACB പാനലിലും എത്തുന്നു.", dims: "<strong>ട്രാൻസ്ഫോർമർ:</strong> 250 kVA, 11 kV / 415 V, Dyn11 | LT ACB: 400 A." },
+      { title: "ഘട്ടം 3: കമ്പ്യൂട്ടർ / IT ലാബ് നെറ്റ്‌വർക്കിംഗ് ബ്ലൂപ്രിന്റ്", getText: () => "IT Blueprint: കമ്പ്യൂട്ടർ ലാബ് ബ്ലൂപ്രിന്റിൽ 3 kVA Online UPS, 42U സെർവർ റാക്ക്, 24-പോർട്ട് സ്വിച്ച്, Cat-6 LAN പോയിന്റുകൾ എന്നിവ കാണിക്കുന്നു.", dims: "<strong>IT ലാബ്:</strong> 3 kVA Online UPS + 42U Rack + Cat-6 UTP (പരമാവധി 90 m)." },
+      { title: "ഘട്ടം 4: വയർ ഫെറൂൾ നമ്പറുകളും ടെർമിനൽ സ്ട്രിപ്പും", getText: () => "Ferrule Reading: പാനലിനുള്ളിലെ ഓരോ വയറിലും L1, L2, L3, 101, 102 എന്നിങ്ങനെ ഫെറൂൾ നമ്പറുകൾ ബ്ലൂപ്രിന്റിന് അനുസരിച്ച് നൽകിയിരിക്കും.", dims: "<strong>ഫെറൂൾ:</strong> L1/L2/L3 (പവർ), 101–110 (കൺട്രോൾ), PE (എർത്തിംഗ്)." },
+      { title: "ഘട്ടം 5: ബിൽ ഓഫ് മെറ്റീരിയൽസ് (BOM) & കേബിൾ ഷെഡ്യൂൾ", getText: () => "Bill of Materials: ബ്ലൂപ്രിന്റിലെ BOM പട്ടികയിൽ നിന്ന് ഉപകരണങ്ങളുടെ റേറ്റിംഗും ആവശ്യമായ എണ്ണവും മനസ്സിലാക്കാം.", dims: "<strong>BOM:</strong> 250kVA Tx, 400A ACB, 3kVA UPS, Cat-6 പോയിന്റുകൾ." },
+      { title: "ഘട്ടം 6: സുരക്ഷാ അകലവും (Clearance) എർത്തിംഗ് പരിശോധനയും", getText: () => "സുരക്ഷാ നിയമം: LT പാനലിന് മുന്നിൽ കുറഞ്ഞത് 1 മീറ്റർ (1000 mm) സ്ഥലവും IT ലാബിന് പ്രത്യേക ക്ലീൻ എർത്തിംഗും (< 1 Ω) ഉണ്ടായിരിക്കണം.", dims: "<strong>IS 3043:</strong> പാനലിന് മുന്നിൽ ≥ 1000 mm അകലം നിർബന്ധം." }
+    ],
+    quiz: [
+      { q: "ഒരു പുതിയ ഇൻഡസ്ട്രിയൽ ബ്ലൂപ്രിന്റ് വായിക്കുമ്പോൾ ആദ്യം പരിശോധിക്കേണ്ട ഭാഗം ഏതാണ്?", opts: ["ഷീറ്റിന്റെ മധ്യഭാഗം", "താഴെ വലതുവശത്തുള്ള Title Block (സ്കെയിൽ, യൂണിറ്റ്, പ്രൊജക്ഷൻ)", "ഷീറ്റിന്റെ പിൻഭാഗം"], ans: 1 },
+      { q: "11kV / 415V ട്രാൻസ്ഫോർമർ ബ്ലൂപ്രിന്റിലെ 'Dyn11' എന്തിനെ സൂചിപ്പിക്കുന്നു?", opts: ["ട്രാൻസ്ഫോർമറിന്റെ ഭാരം", "Delta HV, Star LV കണക്ഷൻ (ന്യൂട്രൽ സഹിതം)", "ഓയിലിന്റെ അളവ്"], ans: 1 },
+      { q: "IT ബ്ലൂപ്രിന്റിൽ Cat-6 UTP നെറ്റ്‌വർക്ക് കേബിളിന്റെ പരമാവധി നീളം എത്രയാണ്?", opts: ["20 മീറ്റർ", "90 മീറ്റർ", "500 മീറ്റർ"], ans: 1 }
+    ]
+  }
+};
+
+
+    const state = { lang: "en", theme: "light", fontScale: 1, step: 0, modeVal: "A", zoom2d: 1, autoPlayTimer: null, speechRate: 1.0 };
+
+    const container = document.getElementById("threeContainer");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(5.4, 4.4, 6.6);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+    const dLight = new THREE.DirectionalLight(0xffffff, 0.65); dLight.position.set(5, 8, 7); scene.add(dLight);
+
+    
+  const subGroup = new THREE.Group();
+  scene.add(subGroup);
+  // 250 kVA Transformer Tank + Radiators + Bushings
+  const txTank = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.8, 1.3), new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.4 }));
+  txTank.position.set(-1.3, 0.9, 0);
+  const conservator = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.5, 20), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+  conservator.rotation.z = Math.PI / 2;
+  conservator.position.set(-1.3, 2.15, 0.3);
+  subGroup.add(txTank, conservator);
+
+  // 42U IT Server Rack
+  const rack = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.4, 1.1), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 }));
+  rack.position.set(1.5, 1.2, 0);
+  const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.08, 0.05), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+  ledStrip.position.set(1.5, 1.8, 0.56);
+  subGroup.add(rack, ledStrip);
+
+  let showElec = true, showIt = true;
+  function sync3D() {
+    txTank.visible = showElec; conservator.visible = showElec;
+    rack.visible = showIt; ledStrip.visible = showIt;
+  }
+  function onFrame() {}
+
+
+    function resizeThree() { const w = container.clientWidth || 400, h = container.clientHeight || 340; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
+    window.addEventListener("resize", resizeThree);
+    function animate() { requestAnimationFrame(animate); if (typeof onFrame === "function") onFrame(); controls.update(); renderer.render(scene, camera); }
+
+    
+  function render2DSheet() {
+    const g = document.getElementById("svgMainGroup");
+    const strokeMain = state.theme === "dark" ? "#f8fafc" : "#000000";
+    let html = "";
+
+    // Left Half: 11kV / 415V Substation Single-Line Diagram (x=[34..315], y=[36..345])
+    if (showElec) {
+      html += `
+        <text x="38" y="42" fill="#dc2626" font-weight="bold" font-size="10">1. 11kV/415V SUBSTATION SLD (ISO 128)</text>
+        <line x1="115" y1="54" x2="115" y2="255" stroke="#dc2626" stroke-width="2" />
+        <text x="124" y="64" fill="#dc2626" font-size="8.5" font-weight="bold">11 kV 3φ Incoming</text>
+        <!-- GO Switch & DO Fuse -->
+        <line x1="103" y1="78" x2="127" y2="72" stroke="${strokeMain}" stroke-width="2" />
+        <text x="132" y="80" fill="${strokeMain}" font-size="8.5" font-weight="bold">GO Switch + DO Fuse</text>
+        <!-- 250 kVA Transformer -->
+        <circle cx="115" cy="122" r="16" fill="#ffffff" stroke="#0369a1" stroke-width="2" />
+        <circle cx="115" cy="144" r="16" fill="#ffffff" stroke="#0369a1" stroke-width="2" />
+        <text x="138" y="136" fill="#0369a1" font-size="9" font-weight="bold">250 kVA (Dyn11)</text>
+        <!-- 400A LT ACB -->
+        <rect x="98" y="182" width="34" height="24" fill="#ffffff" stroke="#15803d" stroke-width="1.8" />
+        <text x="103" y="198" fill="#15803d" font-size="8.5" font-weight="bold">ACB</text>
+        <text x="138" y="198" fill="#15803d" font-size="8.5" font-weight="bold">400A 4P LT Breaker</text>
+        <!-- LT Busbar -->
+        <line x1="48" y1="235" x2="265" y2="235" stroke="#0369a1" stroke-width="3" />
+        <text x="50" y="250" fill="#0369a1" font-size="8.5" font-weight="bold">415V Main LT Busbar (R-Y-B-N)</text>
+      `;
+    }
+
+    // Right Half: Computer / IT Lab Structured Network Blueprint (x=[325..608], y=[36..245])
+    if (showIt) {
+      html += `
+        <text x="330" y="42" fill="#0369a1" font-weight="bold" font-size="10">2. COMPUTER / IT LAB NETWORK BLUEPRINT</text>
+        <rect x="335" y="56" width="265" height="175" fill="rgba(3,105,161,0.05)" stroke="${strokeMain}" stroke-width="1.5" />
+        <!-- 3 kVA Online UPS -->
+        <rect x="348" y="72" width="68" height="34" fill="#ffffff" stroke="#dc2626" stroke-width="1.6" />
+        <text x="355" y="93" fill="#dc2626" font-size="8.5" font-weight="bold">3kVA UPS</text>
+        <line x1="416" y1="89" x2="455" y2="89" stroke="#dc2626" stroke-width="1.5" />
+        <!-- 42U Server Rack -->
+        <rect x="455" y="68" width="128" height="44" fill="#ffffff" stroke="#0369a1" stroke-width="1.8" />
+        <text x="466" y="88" fill="#0369a1" font-size="9" font-weight="bold">42U SERVER RACK</text>
+        <text x="466" y="102" fill="#15803d" font-size="8" font-weight="bold">24-Port PoE Switch</text>
+        <!-- Cat-6 LAN Nodes -->
+        <line x1="518" y1="112" x2="518" y2="155" stroke="#15803d" stroke-width="1.6" stroke-dasharray="4,2" />
+        <line x1="375" y1="155" x2="575" y2="155" stroke="#15803d" stroke-width="1.6" />
+        <rect x="360" y="172" width="56" height="34" fill="#ffffff" stroke="${strokeMain}" stroke-width="1.4" />
+        <text x="368" y="193" fill="${strokeMain}" font-size="8.5" font-weight="bold">PC-01</text>
+        <rect x="448" y="172" width="56" height="34" fill="#ffffff" stroke="${strokeMain}" stroke-width="1.4" />
+        <text x="456" y="193" fill="${strokeMain}" font-size="8.5" font-weight="bold">PC-02</text>
+        <rect x="532" y="172" width="56" height="34" fill="#ffffff" stroke="${strokeMain}" stroke-width="1.4" />
+        <text x="538" y="193" fill="${strokeMain}" font-size="8.5" font-weight="bold">PC-12</text>
+        <text x="348" y="222" fill="#15803d" font-size="8.5" font-weight="bold">Cat-6 UTP Structured Cabling (RJ45)</text>
+      `;
+    }
+
+    // Bottom Left: Bill of Materials (BOM) Table (x=[38..328], y=[262..348])
+    if (state.step >= 4) {
+      html += `
+        <text x="38" y="268" fill="#15803d" font-weight="bold" font-size="9.5">3. BILL OF MATERIALS (BOM)</text>
+        <rect x="38" y="274" width="288" height="72" fill="#ffffff" stroke="${strokeMain}" stroke-width="1.4" />
+        <line x1="38" y1="292" x2="326" y2="292" stroke="${strokeMain}" stroke-width="1" />
+        <line x1="38" y1="310" x2="326" y2="310" stroke="${strokeMain}" stroke-width="1" />
+        <line x1="38" y1="328" x2="326" y2="328" stroke="${strokeMain}" stroke-width="1" />
+        <text x="44" y="286" fill="${strokeMain}" font-size="8" font-weight="bold">ITEM  |  DESCRIPTION & RATING        | QTY</text>
+        <text x="44" y="304" fill="${strokeMain}" font-size="8">01    |  250 kVA, 11kV/415V Transformer | 01</text>
+        <text x="44" y="322" fill="${strokeMain}" font-size="8">02    |  400A 4P LT ACB + OLR Panel     | 01</text>
+        <text x="44" y="340" fill="${strokeMain}" font-size="8">03    |  3kVA Online UPS + 42U IT Rack  | 01</text>
+      `;
+    }
+    g.innerHTML = html;
+  }
+
+
+    function getStepText() {
+      const s = I18N[state.lang].steps[state.step];
+      return typeof s.getText === "function" ? s.getText(state) : s.text;
+    }
+
+    function speakCurrentStep() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(getStepText());
+      utter.lang = { en: "en-IN", hi: "hi-IN", ml: "ml-IN" }[state.lang] || "en-IN";
+      utter.rate = state.speechRate;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find((v) => v.lang.toLowerCase().startsWith(state.lang));
+      const hintEl = document.getElementById("voiceHint");
+      if (matched) { utter.voice = matched; hintEl.style.display = "none"; }
+      else if (state.lang !== "en" && voices.length > 0) { hintEl.textContent = I18N[state.lang].voiceMissing; hintEl.style.display = "block"; }
+      else { hintEl.style.display = "none"; }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateUI() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+      const stepList = document.getElementById("stepListContainer"); stepList.innerHTML = "";
+      dict.steps.forEach((st, idx) => {
+        const b = document.createElement("button");
+        b.className = "step-item" + (idx === state.step ? " active" : "");
+        b.textContent = st.title;
+        b.onclick = () => { state.step = idx; updateUI(); speakCurrentStep(); };
+        stepList.appendChild(b);
+      });
+      document.getElementById("liveStepBadge").textContent = `STEP ${state.step + 1} / ${dict.steps.length}`;
+      document.getElementById("teleprompterText").textContent = getStepText();
+      document.getElementById("dimFormulaBox").innerHTML = dict.steps[state.step].dims;
+
+      const qContainer = document.getElementById("quizContainer"); qContainer.innerHTML = "";
+      dict.quiz.forEach((item, qIdx) => {
+        const card = document.createElement("div"); card.className = "quiz-card";
+        card.innerHTML = `<div style="font-weight:700; font-size:0.85rem;">Q${qIdx + 1}. ${item.q}</div>`;
+        item.opts.forEach((opt, oIdx) => {
+          const ob = document.createElement("button"); ob.className = "quiz-opt"; ob.textContent = opt;
+          ob.onclick = () => ob.classList.add(oIdx === item.ans ? "correct" : "wrong");
+          card.appendChild(ob);
+        });
+        qContainer.appendChild(card);
+      });
+      if (typeof sync3D === "function") sync3D();
+      render2DSheet();
+    }
+
+    document.getElementById("toggleSidebarBtn").onclick = () => { document.getElementById("sidebar").classList.toggle("collapsed"); setTimeout(resizeThree, 260); };
+    document.querySelectorAll(".lang-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".lang-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.lang = b.dataset.lang; updateUI(); speakCurrentStep(); }; });
+    document.querySelectorAll(".theme-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".theme-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.theme = b.dataset.themeVal; document.body.setAttribute("data-theme", state.theme); render2DSheet(); }; });
+    document.getElementById("fontDownBtn").onclick = () => { state.fontScale = Math.max(0.85, +(state.fontScale - 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.getElementById("fontResetBtn").onclick = () => { state.fontScale = 1; document.documentElement.style.setProperty("--font-scale", 1); };
+    document.getElementById("fontUpBtn").onclick = () => { state.fontScale = Math.min(1.5, +(state.fontScale + 0.1).toFixed(2)); document.documentElement.style.setProperty("--font-scale", state.fontScale); };
+    document.querySelectorAll(".layout-btn").forEach((b) => { b.onclick = () => { document.querySelectorAll(".layout-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); const g = document.getElementById("dualCanvasGrid"); g.className = "dual-canvas-grid"; if (b.dataset.layout === "3d") g.classList.add("mode-3d"); if (b.dataset.layout === "2d") g.classList.add("mode-2d"); setTimeout(resizeThree, 50); }; });
+    document.getElementById("prevStepBtn").onclick = () => { state.step = (state.step + 5) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("nextStepBtn").onclick = () => { state.step = (state.step + 1) % 6; updateUI(); speakCurrentStep(); };
+    document.getElementById("autoPlayBtn").onclick = (e) => { if (state.autoPlayTimer) { clearInterval(state.autoPlayTimer); state.autoPlayTimer = null; e.currentTarget.classList.remove("active"); } else { e.currentTarget.classList.add("active"); speakCurrentStep(); state.autoPlayTimer = setInterval(() => document.getElementById("nextStepBtn").click(), 6000); } };
+
+    document.getElementById("camIsoBtn").onclick = () => { camera.position.set(5.4, 4.4, 6.6); controls.update(); };
+    document.getElementById("camFrontBtn").onclick = () => { camera.position.set(0, 1.5, 8.2); controls.update(); };
+    document.getElementById("camTopBtn").onclick = () => { camera.position.set(0, 8.5, 0.2); controls.update(); };
+    document.getElementById("camResetBtn").onclick = () => { camera.position.set(5.4, 4.4, 6.6); controls.update(); };
+    document.getElementById("zoom3dInBtn").onclick = () => { camera.position.multiplyScalar(0.85); controls.update(); };
+    document.getElementById("zoom3dOutBtn").onclick = () => { camera.position.multiplyScalar(1.15); controls.update(); };
+    const svgEl = document.getElementById("drawingSvg");
+    function apply2DZoom() { svgEl.style.transform = `scale(${state.zoom2d})`; document.getElementById("zoom2dLabel").textContent = `${Math.round(state.zoom2d * 100)}%`; }
+    document.getElementById("zoom2dInBtn").onclick = () => { state.zoom2d = Math.min(3, +(state.zoom2d + 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dOutBtn").onclick = () => { state.zoom2d = Math.max(0.5, +(state.zoom2d - 0.2).toFixed(2)); apply2DZoom(); };
+    document.getElementById("zoom2dFitBtn").onclick = () => { state.zoom2d = 1; apply2DZoom(); };
+    document.getElementById("narratePlayBtn").onclick = speakCurrentStep;
+    document.getElementById("narrateStopBtn").onclick = () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
+    document.getElementById("speechRateBtn").onclick = (e) => { const rates = [0.8, 1.0, 1.2]; state.speechRate = rates[(rates.indexOf(state.speechRate) + 1) % rates.length]; e.target.textContent = `${state.speechRate.toFixed(1)}x`; };
+    document.getElementById("pickRollBtn").onclick = () => { const roll = Math.floor(Math.random() * 21) + 1; document.getElementById("rollDisplay").textContent = `🎓 Roll No. #${roll}`; };
+
+    
+  document.getElementById("layerElecBtn").onclick = (e) => { showElec = !showElec; e.target.classList.toggle("active", showElec); sync3D(); render2DSheet(); };
+  document.getElementById("layerItBtn").onclick = (e) => { showIt = !showIt; e.target.classList.toggle("active", showIt); sync3D(); render2DSheet(); };
+
+
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    resizeThree(); updateUI(); animate();
+  </script>
+</body>
+</html>
