@@ -472,6 +472,8 @@ const I18N = {
   [[-0.85, -0.85], [0.85, -0.85], [-0.85, 0.85], [0.85, 0.85]].forEach(([lx, lz]) => addWood(0.28, 2.1, 0.28, lx, 1.05, lz));
   addWood(1.7, 0.25, 0.16, 0, 1.55, 0.85);
   addWood(1.7, 0.25, 0.16, 0, 1.55, -0.85);
+  addWood(0.16, 0.25, 1.7, 0.85, 1.55, 0);
+  addWood(0.16, 0.25, 1.7, -0.85, 1.55, 0);
 
   const panelGroup = new THREE.Group();
   panelGroup.visible = false;
@@ -511,18 +513,33 @@ const I18N = {
       // Left: Given 2D Views of Stool; Right: 3D Isometric Stool (All inside y=[48..330])
       html += `
         <text x="48" y="46" fill="#0369a1" font-weight="bold" font-size="10.5">GIVEN ORTHOGRAPHIC VIEWS (1:5)</text>
-        <!-- Front View of Stool -->
+        <!-- Front View of Stool (with hidden dashed lines for side cross-rails behind legs) -->
         <rect x="65" y="62" width="90" height="12" fill="rgba(217,119,6,0.15)" stroke="${strokeMain}" stroke-width="${sw}" />
         <rect x="72" y="74" width="12" height="95" fill="rgba(217,119,6,0.15)" stroke="${strokeMain}" stroke-width="${sw}" />
         <rect x="136" y="74" width="12" height="95" fill="rgba(217,119,6,0.15)" stroke="${strokeMain}" stroke-width="${sw}" />
-        <rect x="84" y="92" width="52" height="16" fill="none" stroke="${strokeMain}" stroke-width="1.5" />
+        <rect x="84" y="92" width="52" height="16" fill="rgba(217,119,6,0.12)" stroke="${strokeMain}" stroke-width="1.5" />
+        <!-- Hidden lines of perpendicular side rails across left/right legs -->
+        <line x1="72" y1="92" x2="84" y2="92" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <line x1="72" y1="108" x2="84" y2="108" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <line x1="136" y1="92" x2="148" y2="92" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <line x1="136" y1="108" x2="148" y2="108" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
         <line x1="45" y1="182" x2="185" y2="182" stroke="#dc2626" stroke-width="1.4" />
-        <!-- Top View of Stool -->
+        <!-- Top View of Stool (4 Corner Legs + 4 Connecting Cross-Rails in Red Dashed Hidden Lines) -->
         <rect x="65" y="198" width="90" height="90" fill="rgba(217,119,6,0.12)" stroke="${strokeMain}" stroke-width="${sw}" />
+        <!-- 4 Legs -->
         <rect x="72" y="205" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
         <rect x="136" y="205" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
         <rect x="72" y="269" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
         <rect x="136" y="269" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <!-- 4 Hidden Cross-Rails (Stretchers) between Legs -->
+        <line x1="84" y1="208" x2="136" y2="208" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <line x1="84" y1="214" x2="136" y2="214" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <line x1="84" y1="272" x2="136" y2="272" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <line x1="84" y1="278" x2="136" y2="278" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <line x1="75" y1="217" x2="75" y2="269" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <line x1="81" y1="217" x2="81" y2="269" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <line x1="139" y1="217" x2="139" y2="269" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
+        <line x1="145" y1="217" x2="145" y2="269" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" />
         <text x="65" y="305" fill="#15803d" font-size="10" font-weight="bold">Top: 300 × 300 • H: 450 mm</text>
       `;
       if (state.step >= 1) {

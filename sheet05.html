@@ -548,8 +548,14 @@ const I18N = {
         <rect x="${sx}" y="${fy}" width="${td}" height="${fh}" fill="rgba(3,105,161,0.08)" stroke="${strokeMain}" stroke-width="${sw}" />
       `;
       if (state.step >= 4) {
-        // 45° Mitre Line
-        html += `<line x1="420" y1="185" x2="540" y2="305" stroke="#15803d" stroke-width="1.5" stroke-dasharray="5,3" />`;
+        // 45° Mitre Line + Top-to-Side Projection Transfer Lines
+        html += `
+          <line x1="420" y1="185" x2="545" y2="310" stroke="#15803d" stroke-width="1.6" stroke-dasharray="5,3" />
+          <line x1="${fx+fw}" y1="${ty}" x2="450" y2="${ty}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" />
+          <line x1="450" y1="${ty}" x2="450" y2="${fy+fh}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" />
+          <line x1="${fx+fw}" y1="${ty+td}" x2="530" y2="${ty+td}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" />
+          <line x1="530" y1="${ty+td}" x2="530" y2="${fy+fh}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" />
+        `;
       }
       if (showMissing) {
         html += `

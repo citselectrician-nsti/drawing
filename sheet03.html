@@ -471,9 +471,11 @@ const I18N = {
     m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), eMat));
     vBlockGroup.add(m);
   }
-  // 60x40x40 stepped V-block (scaled 1 unit = 20mm -> 3 x 2 x 2)
-  addBox(3.0, 1.0, 2.0, 0, 0.5, 0);          // Bottom base 60x20x40
-  addBox(2.0, 1.0, 2.0, -0.5, 1.5, 0);       // Upper rear block 40x20x40
+  // 60x40x40 stepped V-block with V-groove (scaled 1 unit = 20mm -> 3 x 2 x 2)
+  addBox(3.0, 1.0, 2.0, 0, 0.5, 0);           // Bottom base 60x20x40
+  addBox(2.0, 1.0, 0.65, -0.5, 1.5, -0.675);  // Left upper wall
+  addBox(2.0, 1.0, 0.65, -0.5, 1.5, 0.675);   // Right upper wall
+  addBox(2.0, 0.45, 0.7, -0.5, 1.225, 0);     // Center V-groove floor
   // Axes helper lines
   const axMat = new THREE.LineBasicMaterial({ color: 0xdc2626 });
   scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1.5,0,1), new THREE.Vector3(2.4,0,1)]), axMat));
@@ -553,6 +555,9 @@ const I18N = {
           <polygon points="${ox},${oy-hs} ${pR[0]},${pR[1]-hs} ${pStep2[0]},${pStep2[1]} ${pStep1[0]},${pStep1[1]}" />
           <polygon points="${pStep1[0]},${pStep1[1]} ${pStep2[0]},${pStep2[1]} ${pTop4[0]},${pTop4[1]} ${pTop1[0]},${pTop1[1]}" />
           <polygon points="${pTop1[0]},${pTop1[1]} ${pTop4[0]},${pTop4[1]} ${pTop3[0]},${pTop3[1]} ${pTop2[0]},${pTop2[1]}" />
+          <!-- Center V-Groove Cutout on Top Face -->
+          <polyline points="${(pTop1[0]+W*0.32*c30).toFixed(1)},${(pTop1[1]-W*0.32*s30).toFixed(1)} ${(pTop1[0]+W*0.5*c30).toFixed(1)},${(pTop1[1]-W*0.5*s30+11).toFixed(1)} ${(pTop1[0]+W*0.68*c30).toFixed(1)},${(pTop1[1]-W*0.68*s30).toFixed(1)}" fill="none" stroke="#dc2626" stroke-width="1.6" />
+          <line x1="${(pTop1[0]+W*0.5*c30).toFixed(1)}" y1="${(pTop1[1]-W*0.5*s30+11).toFixed(1)}" x2="${(pTop2[0]+W*0.5*c30).toFixed(1)}" y2="${(pTop2[1]-W*0.5*s30+11).toFixed(1)}" stroke="#dc2626" stroke-width="1.4" />
         </g>
       `;
     }
