@@ -394,7 +394,7 @@
           {
             title: "Step 3: Project Front View onto VP",
             getText: (m) => m === "1st"
-              ? "Front View in 1st Angle: Look straight from the front. Parallel rays project the L-shaped profile onto the Vertical Plane (VP) ABOVE the XY line."
+              ? "Front View in 1st Angle: Look straight from the front. Parallel rays project the stepped U-slot face onto the Vertical Plane (VP) ABOVE the XY line."
               : "Front View in 3rd Angle: Look straight from the front through the transparent plane. The Front View is projected onto VP BELOW the XY line."
           },
           {
@@ -482,7 +482,7 @@
           {
             title: "ഘട്ടം 3: VP-യിലേക്ക് Front View വരയ്ക്കുക",
             getText: (m) => m === "1st"
-              ? "1st Angle Front View: മുന്നിൽ നിന്ന് നോക്കുമ്പോൾ ബ്ലോക്കിന്റെ L-ഷേപ്പ് Front View XY ലൈനിന് മുകളിൽ VP-യിൽ വരുന്നു."
+              ? "1st Angle Front View: മുന്നിൽ നിന്ന് നോക്കുമ്പോൾ ബ്ലോക്കിന്റെ സ്റ്റെപ്പ്ഡ് U-സ്ലോട്ട് Front View XY ലൈനിന് മുകളിൽ VP-യിൽ വരുന്നു."
               : "3rd Angle Front View: മുന്നിൽ നിന്ന് പ്ലെയിനിലൂടെ നോക്കുമ്പോൾ Front View XY ലൈനിന് താഴെ VP-യിൽ വരുന്നു."
           },
           {
@@ -566,12 +566,56 @@
       const g = document.getElementById("svgProjectionsGroup"), is1st = state.projMode === "1st", sw = state.theme === "projector" ? 3.2 : 2.2, strokeMain = state.theme === "dark" ? "#f8fafc" : "#000000", hiddenDash = state.showHidden ? 'stroke-dasharray="6,4"' : 'opacity="0"';
       const fvY = is1st ? 62 : 228, tvY = is1st ? 235 : 58;
       let html = "";
-      if (state.step >= 2) html += `<g stroke="${strokeMain}" stroke-width="${sw}" fill="rgba(220,38,38,0.08)"><polygon points="65,${fvY} 105,${fvY} 105,${fvY+52} 200,${fvY+52} 200,${fvY+90} 65,${fvY+90}" /><line x1="105" y1="${fvY+42}" x2="200" y2="${fvY+42}" /></g><text x="90" y="${fvY - 7}" fill="#dc2626" font-weight="bold" font-size="11.5">FRONT VIEW (VP)</text><line x1="65" y1="${fvY+104}" x2="200" y2="${fvY+104}" stroke="#0369a1" stroke-width="1.2" /><text x="114" y="${fvY+101}" fill="#0369a1" font-size="10.5" font-weight="bold">80 mm</text>`;
-      if (state.step >= 3) {
-        html += `<g stroke="${strokeMain}" stroke-width="${sw}" fill="rgba(22,163,74,0.08)"><rect x="65" y="${tvY}" width="135" height="90" /><line x1="105" y1="${tvY}" x2="105" y2="${tvY+90}" /><line x1="105" y1="${tvY+28}" x2="200" y2="${tvY+28}" /><line x1="105" y1="${tvY+62}" x2="200" y2="${tvY+62}" /></g><text x="95" y="${tvY + 106}" fill="#15803d" font-weight="bold" font-size="11.5">TOP VIEW (HP)</text>`;
-        if (state.showRays) { const yTop = is1st ? fvY + 90 : tvY + 90, yBot = is1st ? tvY : fvY; html += `<line x1="65" y1="${yTop}" x2="65" y2="${yBot}" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4" /><line x1="105" y1="${yTop}" x2="105" y2="${yBot}" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4" /><line x1="200" y1="${yTop}" x2="200" y2="${yBot}" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4" />`; }
+      if (state.step >= 2) {
+        // True Front View looking from +Z (Rear full wall + Left & Right front ribs + Center U-slot)
+        html += `
+          <g stroke="${strokeMain}" stroke-width="${sw}" fill="rgba(220,38,38,0.08)">
+            <rect x="65" y="${fvY}" width="135" height="90" />
+            <!-- Left & Right Front Ribs rising to fvY+38, Center Slot floor at fvY+52 -->
+            <polyline points="65,${fvY+38} 107,${fvY+38} 107,${fvY+52} 158,${fvY+52} 158,${fvY+38} 200,${fvY+38}" fill="none" />
+            <!-- Base Plate top edge across full width -->
+            <line x1="65" y1="${fvY+52}" x2="200" y2="${fvY+52}" />
+          </g>
+          <text x="90" y="${fvY - 7}" fill="#dc2626" font-weight="bold" font-size="11.5">FRONT VIEW (VP)</text>
+          <line x1="65" y1="${fvY+104}" x2="200" y2="${fvY+104}" stroke="#0369a1" stroke-width="1.2" />
+          <text x="114" y="${fvY+101}" fill="#0369a1" font-size="10.5" font-weight="bold">80 mm</text>
+        `;
       }
-      if (state.step >= 5) html += `<g stroke="${strokeMain}" stroke-width="${sw}" fill="rgba(245,158,11,0.08)"><rect x="282" y="${fvY}" width="90" height="90" /><polyline points="282,${fvY+42} 310,${fvY+42} 310,${fvY+52} 344,${fvY+52} 344,${fvY+42} 372,${fvY+42}" fill="none" /><line x1="310" y1="${fvY+42}" x2="344" y2="${fvY+42}" stroke="#dc2626" stroke-width="1.8" ${hiddenDash} /></g><text x="286" y="${fvY - 7}" fill="#d97706" font-weight="bold" font-size="11.5">SIDE VIEW (PP)</text><text x="278" y="${fvY + 106}" fill="#dc2626" font-size="9.5" font-weight="bold">--- Slot Floor / Rib Edge</text>`;
+      if (state.step >= 3) {
+        // True Top View looking down from +Y (Rear wall strip + Front left/right ribs & center slot aligned vertically with Front View!)
+        const wallY = is1st ? tvY + 34 : tvY + 56;
+        const ribStartY = is1st ? tvY + 34 : tvY;
+        const ribEndY = is1st ? tvY + 90 : tvY + 56;
+        html += `
+          <g stroke="${strokeMain}" stroke-width="${sw}" fill="rgba(22,163,74,0.08)">
+            <rect x="65" y="${tvY}" width="135" height="90" />
+            <line x1="65" y1="${wallY}" x2="200" y2="${wallY}" />
+            <line x1="107" y1="${ribStartY}" x2="107" y2="${ribEndY}" />
+            <line x1="158" y1="${ribStartY}" x2="158" y2="${ribEndY}" />
+          </g>
+          <text x="95" y="${tvY + 106}" fill="#15803d" font-weight="bold" font-size="11.5">TOP VIEW (HP)</text>
+        `;
+        if (state.showRays) {
+          const yTop = is1st ? fvY + 90 : tvY + 90, yBot = is1st ? tvY : fvY;
+          html += `
+            <line x1="65" y1="${yTop}" x2="65" y2="${yBot}" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4" />
+            <line x1="107" y1="${yTop}" x2="107" y2="${yBot}" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4" />
+            <line x1="158" y1="${yTop}" x2="158" y2="${yBot}" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4" />
+            <line x1="200" y1="${yTop}" x2="200" y2="${yBot}" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4" />
+          `;
+        }
+      }
+      if (state.step >= 5) {
+        // True Side View (L-Profile with rib step at fvY+38 and dashed hidden slot floor at fvY+52)
+        html += `
+          <g stroke="${strokeMain}" stroke-width="${sw}" fill="rgba(245,158,11,0.08)">
+            <polygon points="282,${fvY} 316,${fvY} 316,${fvY+38} 372,${fvY+38} 372,${fvY+90} 282,${fvY+90}" />
+            <line x1="316" y1="${fvY+52}" x2="372" y2="${fvY+52}" stroke="#dc2626" stroke-width="2" ${hiddenDash} />
+          </g>
+          <text x="286" y="${fvY - 7}" fill="#d97706" font-weight="bold" font-size="11.5">SIDE VIEW (PP)</text>
+          <text x="278" y="${fvY + 106}" fill="#dc2626" font-size="9.5" font-weight="bold">--- Hidden Slot Floor</text>
+        `;
+      }
       g.innerHTML = html;
       document.getElementById("titleBlockAngleText").textContent = is1st ? "1ST ANGLE PROJECTION (BIS)" : "3RD ANGLE PROJECTION";
       const sym = document.getElementById("bisSymbolGroup");

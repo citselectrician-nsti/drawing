@@ -533,7 +533,7 @@ const I18N = {
     if (state.step >= 4) {
       // Woodruff Key
       html += `
-        <path d="M 65,275 L 135,275 A 35,35 0 0 1 65,275" /><path d="M 65,275 L 135,275 C 135,322 65,322 65,275 Z" fill="rgba(22,163,74,0.2)" stroke="${strokeMain}" stroke-width="${sw}" />
+        <path d="M 65,275 L 135,275 A 35,35 0 0 1 100,310 A 35,35 0 0 1 65,275 Z" fill="rgba(22,163,74,0.2)" stroke="${strokeMain}" stroke-width="${sw}" />
         <text x="52" y="325" fill="#15803d" font-size="9" font-weight="bold">Woodruff Key (Taper Shaft)</text>
       `;
     }
@@ -541,7 +541,7 @@ const I18N = {
     // Bottom Right (above Title Block): Sectional Shaft-Key-Hub Assembly inside x=[195..335], y=[248..348]
     if (state.step >= 5) {
       html += `
-        <circle cx="255" cy="292" r="38" fill="rgba(3,105,161,0.1)" stroke="${strokeMain}" stroke-width="${sw}" />
+        <circle cx="255" cy="292" r="38" fill="rgba(3,105,161,0.12)" stroke="${strokeMain}" stroke-width="${sw}" /><line x1="224" y1="274" x2="238" y2="260" stroke="#0369a1" stroke-width="1" /><line x1="272" y1="260" x2="286" y2="274" stroke="#0369a1" stroke-width="1" /><line x1="222" y1="306" x2="240" y2="324" stroke="#0369a1" stroke-width="1" /><line x1="270" y1="324" x2="288" y2="306" stroke="#0369a1" stroke-width="1" />
         <circle cx="255" cy="292" r="20" fill="#ffffff" stroke="${strokeMain}" stroke-width="${sw}" />
         <rect x="250" y="266" width="10" height="12" fill="#dc2626" stroke="${strokeMain}" stroke-width="1.2" />
         <text x="205" y="344" fill="#dc2626" font-size="9" font-weight="bold">Shaft + Sunk Key + Hub</text>
