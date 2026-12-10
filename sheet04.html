@@ -515,7 +515,7 @@
     const container = document.getElementById("threeContainer");
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-    camera.position.set(6.5, 5.2, 7.2);
+    camera.position.set(-7.2, 4.8, 6.2);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
@@ -539,6 +539,61 @@
     const blockMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.35, metalness: 0.15 }), edgeMat = new THREE.LineBasicMaterial({ color: 0x0f172a });
     function addPart(w, h, d, x, y, z) { const g = new THREE.BoxGeometry(w, h, d), m = new THREE.Mesh(g, blockMat); m.position.set(x, y, z); m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), edgeMat)); blockGroup.add(m); }
     addPart(1.6, 0.45, 1.1, 0, 0.225, 0); addPart(1.6, 0.75, 0.45, 0, 0.825, -0.325); addPart(0.5, 0.35, 0.65, -0.55, 0.625, 0.225); addPart(0.5, 0.35, 0.65, 0.55, 0.625, 0.225);
+    
+    function makeLabelSprite(title, sub, bgColor) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 320;
+      canvas.height = 96;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.roundRect(6, 6, 308, 84, 16);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 26px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(title, 160, 42);
+      if (sub) {
+        ctx.font = "600 18px sans-serif";
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillText(sub, 160, 72);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(2.1, 0.63, 1);
+      return sp;
+    }
+
+    const q1Label = makeLabelSprite("1st QUADRANT (I)", "Above HP • Front of VP", "rgba(3, 105, 161, 0.92)");
+    q1Label.position.set(0.2, 1.85, 1.75);
+    worldGroup.add(q1Label);
+
+    const q2Label = makeLabelSprite("2nd QUADRANT (II)", "Above HP • Behind VP", "rgba(71, 85, 105, 0.85)");
+    q2Label.position.set(0.2, 1.85, -1.75);
+    worldGroup.add(q2Label);
+
+    const q3Label = makeLabelSprite("3rd QUADRANT (III)", "Below HP • Behind VP", "rgba(21, 128, 61, 0.92)");
+    q3Label.position.set(0.2, -1.85, -1.75);
+    worldGroup.add(q3Label);
+
+    const q4Label = makeLabelSprite("4th QUADRANT (IV)", "Below HP • Front of VP", "rgba(71, 85, 105, 0.85)");
+    q4Label.position.set(0.2, -1.85, 1.75);
+    worldGroup.add(q4Label);
+
+    const vpTag = makeLabelSprite("V.P.", "Vertical Plane", "rgba(2, 132, 199, 0.9)");
+    vpTag.scale.set(1.2, 0.38, 1);
+    vpTag.position.set(-2.2, 2.35, 0);
+    worldGroup.add(vpTag);
+
+    const hpTag = makeLabelSprite("H.P.", "Horizontal Plane", "rgba(22, 163, 74, 0.9)");
+    hpTag.scale.set(1.25, 0.38, 1);
+    hpTag.position.set(-2.2, 0.15, 2.35);
+    hpPivot.add(hpTag);
+
     const vpProjGroup = new THREE.Group(); worldGroup.add(vpProjGroup);
     const hpProjGroup = new THREE.Group(); hpPivot.add(hpProjGroup);
     const raysGroup = new THREE.Group(); worldGroup.add(raysGroup);
@@ -705,11 +760,11 @@
     document.getElementById("toggleRaysChk").onchange = (e) => { state.showRays = e.target.checked; rebuild3DProjections(); render2DSheet(); };
     document.getElementById("toggleHiddenChk").onchange = (e) => { state.showHidden = e.target.checked; render2DSheet(); };
     function setCam(x, y, z) { camera.position.set(x, y, z); controls.target.set(0, 0, 0); controls.update(); }
-    document.getElementById("camIsoBtn").onclick = () => setCam(6.5, 5.2, 7.2);
+    document.getElementById("camIsoBtn").onclick = () => setCam(-7.2, 4.8, 6.2);
     document.getElementById("camFrontBtn").onclick = () => setCam(0, 0.5, 9.5);
     document.getElementById("camTopBtn").onclick = () => setCam(0, 9.5, 0.2);
     document.getElementById("camSideBtn").onclick = () => setCam(9.5, 0.5, 0);
-    document.getElementById("camResetBtn").onclick = () => setCam(6.5, 5.2, 7.2);
+    document.getElementById("camResetBtn").onclick = () => setCam(-7.2, 4.8, 6.2);
     document.getElementById("zoom3dInBtn").onclick = () => { camera.position.multiplyScalar(0.85); controls.update(); };
     document.getElementById("zoom3dOutBtn").onclick = () => { camera.position.multiplyScalar(1.15); controls.update(); };
     const svgEl = document.getElementById("drawingSvg");
